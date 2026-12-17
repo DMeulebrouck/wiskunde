@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De cirkel — Goniometrie</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$', right:'$$', display:true},
+    {left:'$',  right:'$',  display:false},
+    {left:'\\[', right:'\\]', display:true},
+    {left:'\\(', right:'\\)', display:false}
+  ], throwOnError:false});"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root {
+  --primary: #1e3a8a;
+  --secondary: #3b82f6;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --light: #f3f4f6;
+  --dark: #1f2937;
+  --border: #d1d5db;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--dark);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fafafa;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+header h1::before { content: "📐 "; }
+header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+header .duration {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  color: white;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+  margin-top: 8px;
+}
+header .ai-warning {
+  background: rgba(255,255,255,0.18);
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin: 12px 0 4px 0;
+  font-size: 0.88em;
+  font-style: italic;
+  border-left: 3px solid rgba(255,255,255,0.6);
+}
+header .ai-warning::before { content: "⚠️ "; font-style: normal; }
+
+/* ===== NAVIGATIE ===== */
+nav {
+  background: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+nav a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  font-size: 0.9em;
+}
+nav a:hover { background: var(--secondary); color: white; }
+
+/* ===== SECTIES ===== */
+section {
+  background: white;
+  padding: 25px 30px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--secondary);
+}
+section h2 {
+  color: var(--primary);
+  border-bottom: 2px solid var(--light);
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+section h3 {
+  color: var(--secondary);
+  margin-top: 25px;
+}
+
+/* Sectie-icoontjes via ::before */
+#definitie h2::before { content: "📖 "; }
+#begrippen h2::before { content: "🧩 "; }
+#hoeken h2::before { content: "📐 "; }
+#booglengte h2::before { content: "🌀 "; }
+#omtrek h2::before { content: "⭕ "; }
+#oefeningen h2::before { content: "✏️ "; }
+
+/* ===== DEFINITIE-BLOK ===== */
+.definitie {
+  background: #dbeafe;
+  border-left: 4px solid var(--primary);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.definitie h4 {
+  color: var(--primary);
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.definitie h4::before { content: "📖 "; }
+.definitie p:last-child { margin-bottom: 0; }
+.definitie ul { margin: 8px 0; }
+.definitie li { margin: 4px 0; }
+
+/* ===== EIGENSCHAP / STELLING ===== */
+.eigenschap {
+  background: #d1fae5;
+  border-left: 4px solid var(--success);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.eigenschap h4 {
+  color: #065f46;
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.eigenschap h4::before { content: "🎯 "; }
+.eigenschap p:last-child { margin-bottom: 0; }
+
+/* ===== FORMULE ===== */
+.formule {
+  text-align: center;
+  padding: 12px 0;
+  margin: 10px 0;
+}
+
+/* ===== VISUALISATIES ===== */
+.visualization {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 20px 0;
+}
+.visualization h4 { margin: 0 0 10px 0; color: var(--primary); }
+.visualization h4::before { content: "🔍 "; }
+.instructions {
+  background: #dbeafe;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--secondary);
+}
+.instructions::before { content: "💡 "; }
+.jxgbox {
+  width: 100%;
+  height: 380px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 0 auto;
+  touch-action: none;
+}
+
+/* ===== READOUT / CONTROLS ===== */
+.controls {
+  background: var(--light);
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin: 12px 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-size: 0.92em;
+}
+.controls .value {
+  color: var(--primary);
+  font-weight: 700;
+}
+.controls input[type="range"] {
+  flex: 1;
+  min-width: 150px;
+  accent-color: var(--secondary);
+}
+.controls label {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+/* ===== OEFENING ===== */
+.question-block {
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.question-block p.question { font-weight: 600; margin: 0 0 8px 0; color: var(--primary); }
+.question-block .duration {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.btn {
+  background: var(--secondary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  margin: 8px 5px 0 0;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.btn:hover { background: var(--primary); }
+.btn.solution { background: var(--success); }
+.btn.solution::before { content: "✅ "; }
+.btn.solution:hover { background: #059669; }
+
+.feedback {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 4px;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.solution {
+  background: #d1fae5;
+  color: #065f46;
+  border-left: 3px solid var(--success);
+}
+.feedback.solution::before { content: "💡 "; font-weight: bold; }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #6b7280;
+  font-size: 0.9em;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  header { padding: 20px; }
+  header h1 { font-size: 1.6em; }
+  section { padding: 18px 20px; }
+  .jxgbox { height: 320px; }
+  .controls { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>De cirkel</h1>
+  <p class="subtitle">Formules en eigenschappen van de cirkel</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#definitie">📖 Definitie</a>
+  <a href="#begrippen">🧩 Begrippen</a>
+  <a href="#hoeken">📐 Hoeken</a>
+  <a href="#booglengte">🌀 Booglengte</a>
+  <a href="#omtrek">⭕ Omtrek & oppervlakte</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 DEFINITIE ============================= -->
+<section id="definitie">
+  <h2>1. Definitie van een cirkel</h2>
+
+  <p>Alvorens we hoeken en goniometrische getallen op de eenheidscirkel bekijken, herhalen we de meetkunde van de cirkel zelf.</p>
+
+  <div class="definitie">
+    <h4>Definitie · cirkel</h4>
+    <p>De <strong>cirkel</strong> met middelpunt $M$ en straal $r > 0$ is de verzameling van alle punten $P$ in het vlak waarvoor de afstand tot $M$ gelijk is aan $r$:</p>
+    <p class="formule">$$\mathcal{C}(M,r) \;=\; \{\, P \in \mathbb{R}^2 \;\mid\; |MP| = r \,\}.$$</p>
+  </div>
+
+  <p>Kies je een cartesiaans assenstelsel met $M = (a,b)$, dan wordt de definitie een vergelijking. Een punt $P=(x,y)$ ligt op $\mathcal{C}(M,r)$ als en slechts als</p>
+  <p class="formule">$$(x-a)^2 + (y-b)^2 = r^2.$$</p>
+  <p>Ligt het middelpunt in de oorsprong, dan reduceert dit tot $x^2 + y^2 = r^2$. Het bijzondere geval $r=1$ heet de <strong>goniometrische cirkel</strong> of <em>eenheidscirkel</em>; dat is het model waarop we sinus en cosinus zullen definiëren.</p>
+
+  <div class="visualization">
+    <h4>Applet 1.1 — Cirkelvergelijking</h4>
+    <div class="instructions">Sleep het middelpunt $M$ of het randpunt op de cirkel om $(a,b)$ en $r$ te wijzigen. De vergelijking hieronder past zich automatisch aan.</div>
+    <div id="app-def" class="jxgbox"></div>
+    <div class="controls">
+      <span>$M = (\,$<span class="value" id="def-a">0.0</span>,&nbsp;<span class="value" id="def-b">0.0</span>$\,)$</span>
+      <span>$r = $ <span class="value" id="def-r">2.00</span></span>
+      <span>vergelijking: <span class="value" id="def-eq">x² + y² = 4.00</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §2 BEGRIPPEN ============================= -->
+<section id="begrippen">
+  <h2>2. Straal, diameter, koorde en raaklijn</h2>
+
+  <p>Rond een cirkel horen een aantal standaardobjecten. Onthou dat de <em>straal</em> zowel een lijnstuk (van $M$ naar een randpunt) als de lengte $r$ van dat lijnstuk aanduidt; welke betekenis bedoeld is, blijkt uit de context.</p>
+
+  <div class="definitie">
+    <h4>Definities · begrippen</h4>
+    <p>Zij $\mathcal{C}$ een cirkel met middelpunt $M$ en straal $r$, en zij $A,B$ twee verschillende punten op $\mathcal{C}$.</p>
+    <ul>
+      <li>De <strong>straal</strong> is het lijnstuk $[MA]$; zijn lengte is $r$.</li>
+      <li>Een <strong>koorde</strong> is het lijnstuk $[AB]$.</li>
+      <li>Een <strong>diameter</strong> (of <em>middellijn</em>) is een koorde die door $M$ gaat; haar lengte is $2r$. Dit is de langst mogelijke koorde.</li>
+      <li>Een <strong>raaklijn</strong> in het punt $A$ is de rechte die $\mathcal{C}$ enkel snijdt in $A$. Ze staat loodrecht op de straal $[MA]$.</li>
+      <li>De <strong>boog</strong> $\widehat{AB}$ is het deel van $\mathcal{C}$ tussen $A$ en $B$.</li>
+    </ul>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Begrippen op de cirkel</h4>
+    <div class="instructions">Sleep $A$, $B$ of $T$ over de cirkel. Merk op dat de raaklijn in $T$ altijd loodrecht op $[MT]$ staat.</div>
+    <div id="app-begrippen" class="jxgbox"></div>
+    <div class="controls">
+      <span>koorde $|AB| = $ <span class="value" id="beg-ab">0.00</span></span>
+      <span>diameter $= 2r = $ <span class="value" id="beg-diam">4.00</span></span>
+      <span>hoek raaklijn/straal $= $ <span class="value" id="beg-tan">90°</span></span>
+    </div>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Eigenschap · loodrechte raaklijn</h4>
+    <p>De raaklijn aan een cirkel in een punt $T$ staat loodrecht op de straal $[MT]$. Omgekeerd: staat een rechte $\ell$ door $T \in \mathcal{C}$ loodrecht op $[MT]$, dan is $\ell$ de raaklijn in $T$.</p>
+  </div>
+</section>
+
+<!-- ============================= §3 HOEKEN ============================= -->
+<section id="hoeken">
+  <h2>3. Middelpuntshoek en omtrekshoek</h2>
+
+  <p>Een <strong>middelpuntshoek</strong> is een hoek met zijn hoekpunt in $M$. Een <strong>omtrekshoek</strong> is een hoek met zijn hoekpunt op de cirkel zelf, en beide benen die de cirkel snijden. Wanneer een middelpuntshoek en een omtrekshoek dezelfde boog onderspannen, bestaat er een opmerkelijk verband tussen hun grootte.</p>
+
+  <div class="eigenschap">
+    <h4>Stelling · omtrekshoek</h4>
+    <p>Een omtrekshoek is <strong>de helft</strong> van de middelpuntshoek die dezelfde boog onderspant:</p>
+    <p class="formule">$$\angle \text{omtreks} \;=\; \tfrac{1}{2}\,\angle \text{middelpunts}.$$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Middelpuntshoek versus omtrekshoek</h4>
+    <div class="instructions">Sleep de punten $A$, $B$ (koorde-uiteinden) en $P$ (hoekpunt van de omtrekshoek). Bekijk hoe de verhouding tussen de twee hoeken altijd $2:1$ blijft.</div>
+    <div id="app-omtrek" class="jxgbox" style="height:420px"></div>
+    <div class="controls">
+      <span>middelpuntshoek $\angle AMB = $ <span class="value" id="om-mid">0°</span></span>
+      <span>omtrekshoek $\angle APB = $ <span class="value" id="om-omt">0°</span></span>
+      <span>verhouding: <span class="value" id="om-ratio">—</span></span>
+    </div>
+  </div>
+
+  <h3>Gevolg: stelling van Thales</h3>
+
+  <div class="eigenschap">
+    <h4>Stelling van Thales</h4>
+    <p>Als de koorde $[AB]$ een <em>diameter</em> is, dan is de middelpuntshoek $180°$, en elke omtrekshoek $\angle APB$ boven die diameter is dus $90°$. Met andere woorden: <strong>elke driehoek ingeschreven in een cirkel met één zijde als diameter, is rechthoekig</strong>, met de rechte hoek tegenover de diameter.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.2 — Stelling van Thales</h4>
+    <div class="instructions">Sleep $P$ over de cirkel. Merk op dat $\angle APB$ altijd $90°$ blijft, zolang $[AB]$ een diameter is.</div>
+    <div id="app-thales" class="jxgbox"></div>
+    <div class="controls">
+      <span>$\angle APB = $ <span class="value" id="th-hoek">90.0°</span></span>
+      <span>(diameter $|AB|$ blijft vast)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §4 BOOGLENGTE ============================= -->
+<section id="booglengte">
+  <h2>4. Booglengte</h2>
+
+  <p>Als we hoeken in <strong>radialen</strong> uitdrukken, wordt de formule voor de lengte van een cirkelboog opmerkelijk eenvoudig. Per definitie van de radiaal is de lengte van een boog gelijk aan de hoek, keer de straal.</p>
+
+  <div class="eigenschap">
+    <h4>Formule · booglengte</h4>
+    <p>Voor een middelpuntshoek $\alpha$ (in <em>radialen</em>) op een cirkel met straal $r$ is de bijhorende booglengte:</p>
+    <p class="formule">$$s \;=\; r \cdot \alpha.$$</p>
+    <p>Wil je met een hoek in graden werken, gebruik dan $\alpha_{\text{rad}} = \alpha_{\text{graden}} \cdot \dfrac{\pi}{180}$, dus $s = r \cdot \alpha_{\text{graden}} \cdot \dfrac{\pi}{180}$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 4.1 — Booglengte als functie van de hoek</h4>
+    <div class="instructions">Verplaats de schuifknop om de middelpuntshoek $\alpha$ te wijzigen. De booglengte $s = r\alpha$ wordt in het oranje weergegeven.</div>
+    <div id="app-boog" class="jxgbox"></div>
+    <div class="controls">
+      <label for="boog-hoek">$\alpha = $</label>
+      <input id="boog-hoek" type="range" min="0" max="360" value="90" step="1">
+      <span class="value" id="boog-graden">90°</span>
+    </div>
+    <div class="controls">
+      <span>$\alpha = $ <span class="value" id="boog-rad">1.571</span> rad</span>
+      <span>$r = 2$</span>
+      <span>booglengte $s = r\alpha = $ <span class="value" id="boog-s">3.142</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §5 OMTREK & OPPERVLAKTE ============================= -->
+<section id="omtrek">
+  <h2>5. Omtrek en oppervlakte</h2>
+
+  <p>De volledige cirkel komt overeen met een middelpuntshoek van $2\pi$ radialen. Uit de booglengteformule volgt dan meteen de omtrek; de oppervlakte krijg je met integratie of via limietbenadering met veelhoeken.</p>
+
+  <div class="eigenschap">
+    <h4>Formules · omtrek en oppervlakte</h4>
+    <p>Voor een cirkel met straal $r$ geldt:</p>
+    <p class="formule">$$\text{omtrek} \;=\; 2\pi r, \qquad \text{oppervlakte} \;=\; \pi r^2.$$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Omtrek en oppervlakte</h4>
+    <div class="instructions">Sleep het randpunt om de straal $r$ aan te passen. Bekijk hoe omtrek en oppervlakte mee schalen.</div>
+    <div id="app-opp" class="jxgbox"></div>
+    <div class="controls">
+      <span>$r = $ <span class="value" id="opp-r">2.00</span></span>
+      <span>omtrek $= 2\pi r = $ <span class="value" id="opp-om">12.57</span></span>
+      <span>oppervlakte $= \pi r^2 = $ <span class="value" id="opp-opp">12.57</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §6 OEFENINGEN ============================= -->
+<section id="oefeningen">
+  <h2>6. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Een cirkel heeft als vergelijking $(x-3)^2 + (y+1)^2 = 25$. Wat zijn het middelpunt en de straal?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Vergelijk met $(x-a)^2 + (y-b)^2 = r^2$: dus $a=3$, $b=-1$ en $r^2 = 25$, dus $r=5$. Het middelpunt is $M=(3,-1)$ en de straal $r=5$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">middel</span></p>
+    <p>Op een cirkel met straal $r = 4\,\text{cm}$ hoort bij een middelpuntshoek van $60°$ een bepaalde boog. Bereken de lengte van die boog.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Eerst de hoek in radialen: $\alpha = 60° \cdot \dfrac{\pi}{180} = \dfrac{\pi}{3}$. Vervolgens $s = r\alpha = 4 \cdot \dfrac{\pi}{3} = \dfrac{4\pi}{3} \approx 4{,}19\,\text{cm}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">redeneren</span></p>
+    <p>De punten $A$ en $B$ liggen op een cirkel en $[AB]$ is een diameter. Punt $P$ ligt ook op de cirkel, verschillend van $A$ en $B$. Wat kan je zeggen over $\angle APB$? Waarom?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Omdat $[AB]$ een diameter is, is de middelpuntshoek $\angle AMB = 180°$. De omtrekshoek $\angle APB$ die dezelfde boog onderspant is de helft, dus $\angle APB = 90°$. Dit is de <em>stelling van Thales</em>: de driehoek $APB$ is rechthoekig in $P$.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+/* Toggle van de oplossings-feedback in oefeningen */
+function toggleFeedback(btn) {
+  const fb = btn.nextElementSibling;
+  fb.classList.toggle('show');
+  btn.textContent = fb.classList.contains('show') ? 'Verberg oplossing' : 'Toon oplossing';
+  if (fb.classList.contains('show') && window.renderMathInElement) {
+    renderMathInElement(fb, {delimiters:[
+      {left:'$$', right:'$$', display:true},
+      {left:'$',  right:'$',  display:false}
+    ], throwOnError:false});
+  }
+}
+
+/* =================================================================== */
+/* JSXGraph-applets                                                     */
+/* =================================================================== */
+
+/* ------------- §1 DEFINITIE ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-def',{
+    boundingbox:[-6,5,6,-5], axis:true, showNavigation:false, showCopyright:false,
+    keepAspectRatio:true, defaultAxes:{
+      x:{ticks:{majorHeight:6,minorHeight:0,ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,minorHeight:0,ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'M',size:3,color:'#1e3a8a',label:{offset:[8,-8]}});
+  const R = b.create('point',[2,0],{name:'',size:3,color:'#f59e0b',withLabel:false});
+  b.create('circle',[M,R],{strokeColor:'#3b82f6',strokeWidth:2,fillColor:'#3b82f6',fillOpacity:0.06});
+  b.create('segment',[M,R],{strokeColor:'#f59e0b',strokeWidth:1.6,dash:2});
+  b.create('text',[
+    function(){return (M.X()+R.X())/2 + 0.15;},
+    function(){return (M.Y()+R.Y())/2 + 0.25;},
+    function(){return 'r';}
+  ],{fontSize:14,color:'#f59e0b',cssStyle:'font-style:italic;font-weight:bold'});
+
+  function update(){
+    const a=M.X(), bb=M.Y(), r=Math.hypot(R.X()-a,R.Y()-bb);
+    document.getElementById('def-a').textContent = a.toFixed(2);
+    document.getElementById('def-b').textContent = bb.toFixed(2);
+    document.getElementById('def-r').textContent = r.toFixed(2);
+    document.getElementById('def-eq').textContent =
+      `(x − ${a.toFixed(2)})² + (y − ${bb.toFixed(2)})² = ${(r*r).toFixed(2)}`;
+  }
+  M.on('drag',update); R.on('drag',update); update();
+})();
+
+/* ------------- §2 BEGRIPPEN ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-begrippen',{
+    boundingbox:[-4,3.5,4,-3.5], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'M',size:3,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,2],{strokeColor:'#3b82f6',strokeWidth:2});
+
+  const A = b.create('glider',[Math.cos(2.2)*2,Math.sin(2.2)*2,c],{name:'A',size:3,color:'#ef4444'});
+  const B = b.create('glider',[Math.cos(-0.7)*2,Math.sin(-0.7)*2,c],{name:'B',size:3,color:'#ef4444'});
+  const T = b.create('glider',[Math.cos(1.0)*2,Math.sin(1.0)*2,c],{name:'T',size:3,color:'#10b981'});
+
+  // straal MA
+  b.create('segment',[M,A],{strokeColor:'#f59e0b',strokeWidth:1.6,dash:2});
+  // koorde AB
+  b.create('segment',[A,B],{strokeColor:'#1e3a8a',strokeWidth:1.8});
+  // diameter door B
+  const D1 = b.create('point',[function(){return -B.X();},function(){return -B.Y();}],{visible:false});
+  b.create('segment',[B,D1],{strokeColor:'#6b7280',strokeWidth:1.4,dash:1});
+  // raaklijn in T
+  b.create('tangent',[T,c],{strokeColor:'#10b981',strokeWidth:1.6});
+  // straal MT
+  b.create('segment',[M,T],{strokeColor:'#6b7280',strokeWidth:1});
+  // rechte-hoek-markering bij T
+  b.create('angle',[M,T,
+    b.create('point',[function(){return T.X()+ (-(T.Y()));},function(){return T.Y()+ (T.X());}],{visible:false})
+  ],{radius:0.3,type:'square',fillColor:'#10b981',fillOpacity:0.3,name:'',label:{visible:false}});
+
+  // labels
+  b.create('text',[
+    function(){return (A.X()+B.X())/2 + 0.1;},
+    function(){return (A.Y()+B.Y())/2 - 0.25;},
+    function(){return 'koorde';}
+  ],{fontSize:12,color:'#1e3a8a',cssStyle:'font-style:italic;font-weight:bold'});
+  b.create('text',[
+    function(){return (B.X()+D1.X())/2 - 0.35;},
+    function(){return (B.Y()+D1.Y())/2 + 0.25;},
+    function(){return 'diameter';}
+  ],{fontSize:12,color:'#6b7280',cssStyle:'font-style:italic'});
+  b.create('text',[
+    function(){return T.X()*1.5 + 0.1;},
+    function(){return T.Y()*1.5;},
+    function(){return 'raaklijn';}
+  ],{fontSize:12,color:'#10b981',cssStyle:'font-style:italic;font-weight:bold'});
+  b.create('text',[
+    function(){return (M.X()+A.X())/2 + 0.15;},
+    function(){return (M.Y()+A.Y())/2 + 0.2;},
+    function(){return 'straal';}
+  ],{fontSize:11,color:'#f59e0b',cssStyle:'font-style:italic'});
+
+  function update(){
+    const ab = Math.hypot(A.X()-B.X(),A.Y()-B.Y());
+    document.getElementById('beg-ab').textContent = ab.toFixed(2);
+    document.getElementById('beg-diam').textContent = '4.00';
+    document.getElementById('beg-tan').textContent = '90°';
+  }
+  A.on('drag',update); B.on('drag',update); T.on('drag',update); update();
+})();
+
+/* ------------- §3.1 OMTREKSHOEK ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-omtrek',{
+    boundingbox:[-3.5,3.2,3.5,-3.2], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'M',size:3,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,2],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  const A = b.create('glider',[Math.cos(3.6)*2,Math.sin(3.6)*2,c],{name:'A',size:3,color:'#ef4444'});
+  const B = b.create('glider',[Math.cos(-0.5)*2,Math.sin(-0.5)*2,c],{name:'B',size:3,color:'#ef4444'});
+  const P = b.create('glider',[Math.cos(1.4)*2,Math.sin(1.4)*2,c],{name:'P',size:3,color:'#10b981'});
+
+  // middelpuntshoek (oranje = accent = attentie/belangrijk)
+  b.create('segment',[M,A],{strokeColor:'#f59e0b',strokeWidth:1.6});
+  b.create('segment',[M,B],{strokeColor:'#f59e0b',strokeWidth:1.6});
+  b.create('angle',[A,M,B],{radius:0.5,fillColor:'#f59e0b',fillOpacity:0.3,strokeColor:'#f59e0b',name:'',label:{visible:false}});
+
+  // omtrekshoek (groen = actief studie-object)
+  b.create('segment',[P,A],{strokeColor:'#10b981',strokeWidth:1.6});
+  b.create('segment',[P,B],{strokeColor:'#10b981',strokeWidth:1.6});
+  b.create('angle',[A,P,B],{radius:0.4,fillColor:'#10b981',fillOpacity:0.25,strokeColor:'#10b981',name:'',label:{visible:false}});
+
+  // koorde
+  b.create('segment',[A,B],{strokeColor:'#6b7280',strokeWidth:0.9,dash:1});
+
+  function angleDeg(v1x,v1y,v2x,v2y){
+    const dot = v1x*v2x + v1y*v2y;
+    const n1 = Math.hypot(v1x,v1y), n2 = Math.hypot(v2x,v2y);
+    let cosv = dot/(n1*n2);
+    cosv = Math.max(-1,Math.min(1,cosv));
+    return Math.acos(cosv)*180/Math.PI;
+  }
+  function update(){
+    const mid = angleDeg(A.X()-M.X(),A.Y()-M.Y(),B.X()-M.X(),B.Y()-M.Y());
+    const omt = angleDeg(A.X()-P.X(),A.Y()-P.Y(),B.X()-P.X(),B.Y()-P.Y());
+    document.getElementById('om-mid').textContent = mid.toFixed(1)+'°';
+    document.getElementById('om-omt').textContent = omt.toFixed(1)+'°';
+    document.getElementById('om-ratio').textContent = omt>0.5 ? (mid/omt).toFixed(2)+' × zo groot' : '—';
+  }
+  A.on('drag',update); B.on('drag',update); P.on('drag',update); update();
+})();
+
+/* ------------- §3.2 THALES ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-thales',{
+    boundingbox:[-3.2,3,3.2,-3], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'M',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,2],{strokeColor:'#3b82f6',strokeWidth:1.6});
+  const A = b.create('point',[-2,0],{name:'A',size:3,color:'#ef4444',fixed:true,label:{offset:[-14,-6]}});
+  const B = b.create('point',[2,0],{name:'B',size:3,color:'#ef4444',fixed:true,label:{offset:[8,-6]}});
+  b.create('segment',[A,B],{strokeColor:'#f59e0b',strokeWidth:1.8,name:'diameter',withLabel:false});
+  b.create('text',[0,-0.25,'diameter'],{fontSize:11,color:'#f59e0b',cssStyle:'font-style:italic;font-weight:bold',anchorX:'middle'});
+
+  const P = b.create('glider',[Math.cos(1.1)*2,Math.sin(1.1)*2,c],{name:'P',size:4,color:'#10b981'});
+  b.create('segment',[A,P],{strokeColor:'#10b981',strokeWidth:1.6});
+  b.create('segment',[B,P],{strokeColor:'#10b981',strokeWidth:1.6});
+  b.create('angle',[A,P,B],{radius:0.4,type:'square',fillColor:'#f59e0b',fillOpacity:0.35,strokeColor:'#f59e0b',name:'',label:{visible:false}});
+
+  function angleDeg(v1x,v1y,v2x,v2y){
+    const dot = v1x*v2x + v1y*v2y;
+    const n1 = Math.hypot(v1x,v1y), n2 = Math.hypot(v2x,v2y);
+    let cosv = dot/(n1*n2);
+    cosv = Math.max(-1,Math.min(1,cosv));
+    return Math.acos(cosv)*180/Math.PI;
+  }
+  function update(){
+    const h = angleDeg(A.X()-P.X(),A.Y()-P.Y(),B.X()-P.X(),B.Y()-P.Y());
+    document.getElementById('th-hoek').textContent = h.toFixed(1)+'°';
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §4 BOOGLENGTE ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-boog',{
+    boundingbox:[-3.2,3,3.2,-3], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'M',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const r = 2;
+  b.create('circle',[M,r],{strokeColor:'#3b82f6',strokeWidth:1.2,dash:1});
+
+  const A = b.create('point',[r,0],{name:'A',size:2,color:'#ef4444',fixed:true,label:{offset:[8,-4]}});
+
+  let alphaRad = Math.PI/2;
+  const P = b.create('point',[
+    function(){return r*Math.cos(alphaRad);},
+    function(){return r*Math.sin(alphaRad);}
+  ],{name:'P',size:3,color:'#ef4444'});
+
+  b.create('segment',[M,A],{strokeColor:'#6b7280',strokeWidth:1});
+  b.create('segment',[M,P],{strokeColor:'#f59e0b',strokeWidth:1.6});
+
+  // boog van A naar P — oranje = accent
+  b.create('curve',[
+    function(t){return r*Math.cos(t);},
+    function(t){return r*Math.sin(t);},
+    0,
+    function(){return alphaRad;}
+  ],{strokeColor:'#f59e0b',strokeWidth:5});
+
+  b.create('sector',[M,A,P],{fillColor:'#f59e0b',fillOpacity:0.12,strokeWidth:0,name:'',label:{visible:false}});
+
+  const slider = document.getElementById('boog-hoek');
+  function update(){
+    const deg = parseFloat(slider.value);
+    alphaRad = deg*Math.PI/180;
+    document.getElementById('boog-graden').textContent = deg+'°';
+    document.getElementById('boog-rad').textContent = alphaRad.toFixed(3);
+    document.getElementById('boog-s').textContent = (r*alphaRad).toFixed(3);
+    b.update();
+  }
+  slider.addEventListener('input',update); update();
+})();
+
+/* ------------- §5 OMTREK/OPPERVLAKTE ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-opp',{
+    boundingbox:[-5,4,5,-4], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'M',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const R = b.create('point',[2,0],{name:'',size:3,color:'#f59e0b',withLabel:false});
+  b.create('circle',[M,R],{strokeColor:'#3b82f6',strokeWidth:2,fillColor:'#f59e0b',fillOpacity:0.12});
+  b.create('segment',[M,R],{strokeColor:'#f59e0b',strokeWidth:1.6,dash:2});
+  b.create('text',[
+    function(){return (M.X()+R.X())/2;},
+    function(){return (M.Y()+R.Y())/2 + 0.3;},
+    function(){return 'r';}
+  ],{fontSize:14,color:'#f59e0b',cssStyle:'font-style:italic;font-weight:bold'});
+
+  function update(){
+    const r = Math.hypot(R.X()-M.X(),R.Y()-M.Y());
+    document.getElementById('opp-r').textContent = r.toFixed(2);
+    document.getElementById('opp-om').textContent = (2*Math.PI*r).toFixed(2);
+    document.getElementById('opp-opp').textContent = (Math.PI*r*r).toFixed(2);
+  }
+  R.on('drag',update); update();
+})();
+</script>
+
+</body>
+</html>

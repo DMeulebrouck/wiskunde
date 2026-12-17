@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyclometrische functies</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+    {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}
+  ],throwOnError:false});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root{--primary:#1e3a8a;--secondary:#3b82f6;--accent:#f59e0b;--success:#10b981;--danger:#ef4444;--purple:#8b5cf6;--light:#f3f4f6;--dark:#1f2937;--border:#d1d5db}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:var(--dark);max-width:1100px;margin:0 auto;padding:20px;background:#fafafa}
+header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:30px;border-radius:12px;margin-bottom:30px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+header h1{margin:0 0 8px 0;font-size:2.2em}
+header h1::before{content:"↩️ "}
+header .subtitle{font-size:1.05em;opacity:0.95;margin:4px 0}
+header .ai-warning{background:rgba(255,255,255,0.18);padding:8px 14px;border-radius:6px;margin:12px 0 4px 0;font-size:0.88em;font-style:italic;border-left:3px solid rgba(255,255,255,0.6)}
+header .ai-warning::before{content:"⚠️ ";font-style:normal}
+nav{background:white;padding:15px 20px;border-radius:10px;margin-bottom:25px;box-shadow:0 2px 6px rgba(0,0,0,0.05);display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:var(--secondary);text-decoration:none;font-weight:600;padding:5px 12px;border-radius:20px;transition:all 0.2s;font-size:0.9em}
+nav a:hover{background:var(--secondary);color:white}
+section{background:white;padding:25px 30px;margin-bottom:25px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.05);border-left:5px solid var(--secondary)}
+section h2{color:var(--primary);border-bottom:2px solid var(--light);padding-bottom:10px;margin-top:0}
+section h3{color:var(--secondary);margin-top:25px}
+#inl h2::before{content:"📖 "}
+#asin h2::before{content:"🔄 "}
+#acos h2::before{content:"🔃 "}
+#atan h2::before{content:"↪️ "}
+#eig h2::before{content:"🎯 "}
+#oef h2::before{content:"✏️ "}
+.definitie,.eigenschap,.voorbeeld,.opmerking,.waarschuwing{padding:15px 20px;margin:15px 0;border-radius:6px}
+.definitie{background:#dbeafe;border-left:4px solid var(--primary)}
+.eigenschap{background:#d1fae5;border-left:4px solid var(--success)}
+.voorbeeld{background:#fef3c7;border-left:4px solid var(--accent);padding:12px 18px;margin:12px 0}
+.opmerking{background:#f3f4f6;border-left:4px solid #6b7280;padding:12px 18px;margin:12px 0;font-size:0.95em}
+.waarschuwing{background:#fee2e2;border-left:4px solid var(--danger)}
+.definitie h4,.eigenschap h4,.voorbeeld h4,.opmerking h4,.waarschuwing h4{margin:0 0 8px 0;font-size:0.95em;text-transform:uppercase;letter-spacing:0.5px}
+.definitie h4{color:var(--primary)} .definitie h4::before{content:"📖 "}
+.eigenschap h4{color:#065f46} .eigenschap h4::before{content:"🎯 "}
+.voorbeeld h4{color:#78350f;font-size:0.9em} .voorbeeld h4::before{content:"📌 "}
+.opmerking h4{color:#374151;font-size:0.9em} .opmerking h4::before{content:"💬 "}
+.waarschuwing h4{color:#991b1b} .waarschuwing h4::before{content:"⚠️ "}
+.definitie p:last-child,.eigenschap p:last-child,.voorbeeld p:last-child,.opmerking p:last-child,.waarschuwing p:last-child{margin-bottom:0}
+.definitie ul,.eigenschap ul{margin:8px 0}
+.definitie li,.eigenschap li{margin:4px 0}
+.formule{text-align:center;padding:12px 0;margin:10px 0}
+.katex{text-transform:none !important}
+.visualization{background:white;border:1px solid var(--border);border-radius:8px;padding:15px;margin:20px 0}
+.visualization h4{margin:0 0 10px 0;color:var(--primary)}
+.visualization h4::before{content:"🔍 "}
+.instructions{background:#dbeafe;padding:10px 15px;border-radius:6px;font-size:0.9em;margin-bottom:12px;border-left:3px solid var(--secondary)}
+.instructions::before{content:"💡 "}
+.jxgbox{width:100%;height:400px;background:#fff;border:1px solid var(--border);border-radius:6px;margin:0 auto;touch-action:none}
+.controls{background:var(--light);padding:12px 15px;border-radius:6px;margin:12px 0 0 0;display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:0.92em}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 12px;background:#f9fafb;border:1px solid var(--border);border-radius:6px;margin-top:10px;font-size:0.85em}
+.legend .item{display:flex;align-items:center;gap:5px}
+.legend .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px currentColor}
+.kenmerken{margin-top:10px;padding:10px 14px;background:#f9fafb;border-left:3px solid var(--secondary);border-radius:4px;font-size:0.92em}
+.kenmerken .row{margin:3px 0}
+.kenmerken b{color:var(--primary)}
+.table-wrap{overflow-x:auto;margin:15px 0}
+table.overz{border-collapse:collapse;width:100%;min-width:600px;font-size:0.92em}
+table.overz th,table.overz td{border:1px solid var(--border);padding:8px 10px;text-align:center;vertical-align:top}
+table.overz th{background:var(--primary);color:white;font-weight:600}
+table.overz tr:nth-child(even) td{background:#f9fafb}
+table.overz td.naam{font-weight:600;color:var(--primary);text-align:left}
+.question-block{background:#f9fafb;border:1px solid var(--border);padding:18px 22px;margin:15px 0;border-radius:6px}
+.question-block p.question{font-weight:600;margin:0 0 8px 0;color:var(--primary)}
+.question-block .duration{display:inline-block;background:var(--accent);color:white;padding:2px 10px;border-radius:12px;font-size:0.8em;font-weight:bold;margin-left:10px}
+.btn{background:var(--secondary);color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:0.9em;margin:8px 5px 0 0;transition:background 0.2s;font-family:inherit}
+.btn:hover{background:var(--primary)}
+.btn.solution{background:var(--success)} .btn.solution::before{content:"✅ "}
+.btn.solution:hover{background:#059669}
+.feedback{margin-top:12px;padding:12px 15px;border-radius:4px;display:none}
+.feedback.show{display:block}
+.feedback.solution{background:#d1fae5;color:#065f46;border-left:3px solid var(--success)}
+.feedback.solution::before{content:"💡 ";font-weight:bold}
+footer{text-align:center;padding:20px;color:#6b7280;font-size:0.9em;border-top:1px solid var(--border);margin-top:30px}
+footer a{color:var(--secondary);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+@media (max-width:640px){body{padding:10px}header{padding:20px}header h1{font-size:1.6em}section{padding:18px 20px}.jxgbox{height:340px}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <h1>Cyclometrische functies</h1>
+  <p class="subtitle">De inverse functies van sinus, cosinus en tangens</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#inl">📖 Inleiding</a>
+  <a href="#asin">🔄 Boogsinus</a>
+  <a href="#acos">🔃 Boogcosinus</a>
+  <a href="#atan">↪️ Boogtangens</a>
+  <a href="#eig">🎯 Overzicht</a>
+  <a href="#oef">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 INLEIDING ============================= -->
+<section id="inl">
+  <h2>1. Waarom cyclometrische functies?</h2>
+
+  <p>De goniometrische functies zijn <em>niet injectief</em> (elke horizontale lijn snijdt de sinusgrafiek oneindig vaak), dus in hun oorspronkelijke vorm hebben ze géén inverse. Om toch een inverse te kunnen maken, beperken we het domein tot een deelinterval waar de functie <em>strikt monotoon</em> is.</p>
+
+  <div class="definitie">
+    <h4>Definitie · cyclometrische functies</h4>
+    <p>De <strong>cyclometrische functies</strong> (of <em>inverse goniometrische functies</em>) zijn de inversen van sinus, cosinus en tangens, beperkt tot geschikte deelintervallen:</p>
+    <ul>
+      <li>$\operatorname{Bgsin}: [-1, 1] \to \left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$, inverse van $\sin$ op $\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$.</li>
+      <li>$\operatorname{Bgcos}: [-1, 1] \to [0, \pi]$, inverse van $\cos$ op $[0, \pi]$.</li>
+      <li>$\operatorname{Bgtan}: \mathbb{R} \to \left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$, inverse van $\tan$ op $\left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$.</li>
+    </ul>
+    <p>Notatie: in deze cursus gebruiken we $\operatorname{Bgsin}$, $\operatorname{Bgcos}$, $\operatorname{Bgtan}$ (van "boogsinus" enz.). Internationaal komen ook $\arcsin, \arccos, \arctan$ of $\sin^{-1}, \cos^{-1}, \tan^{-1}$ voor. <strong>Let op:</strong> $\sin^{-1} x \ne \dfrac{1}{\sin x}$!</p>
+  </div>
+
+  <div class="opmerking">
+    <h4>Meetkundige betekenis</h4>
+    <p>$\operatorname{Bgsin} y$ = "de hoek in $\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$ waarvan de sinus gelijk is aan $y$", enz. Op de goniometrische cirkel: welk beeldpunt heeft coördinaat $y$?</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Waarschuwing · niet elke waarde is toegestaan</h4>
+    <p>$\operatorname{Bgsin}$ en $\operatorname{Bgcos}$ zijn <em>enkel</em> gedefinieerd voor $x \in [-1, 1]$. Bijvoorbeeld $\operatorname{Bgsin} 2$ bestaat niet als reëel getal &mdash; zelfs geen enkele hoek heeft sinus 2, want $\sin$ blijft tussen $-1$ en $1$.</p>
+  </div>
+</section>
+
+<!-- ============================= §2 ARCSINUS ============================= -->
+<section id="asin">
+  <h2>2. De boogsinusfunctie: $f(x) = \operatorname{Bgsin} x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Voor $x \in [-1, 1]$ is $\operatorname{Bgsin} x$ de <em>unieke</em> hoek $y \in \left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$ waarvoor $\sin y = x$.</p>
+    <p>Domein: $[-1, 1]$ &nbsp;·&nbsp; Bereik: $\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$ &nbsp;·&nbsp; <em>Oneven functie</em>: $\operatorname{Bgsin}(-x) = -\operatorname{Bgsin} x$.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, 0)$.</li>
+      <li>Nulpunt: $x = 0$ (want $\operatorname{Bgsin} 0 = 0$).</li>
+      <li>Extrema: absolute max $\dfrac{\pi}{2}$ in $x = 1$, absolute min $-\dfrac{\pi}{2}$ in $x = -1$. Geen inwendige (lokale) extrema.</li>
+      <li>Buigpunt: $(0, 0)$ &mdash; de kromming wisselt daar van teken.</li>
+      <li>Strikt stijgend op zijn hele domein.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\operatorname{Bgsin} 0 = 0, \; \operatorname{Bgsin} \dfrac{1}{2} = \dfrac{\pi}{6}, \; \operatorname{Bgsin} \dfrac{\sqrt{2}}{2} = \dfrac{\pi}{4}, \; \operatorname{Bgsin} 1 = \dfrac{\pi}{2}, \; \operatorname{Bgsin}(-1) = -\dfrac{\pi}{2}.$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Grafiek van $y = \operatorname{Bgsin} x$</h4>
+    <div class="instructions">De grafiek is de spiegeling van de sinusgrafiek (beperkt tot $\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$) over de rechte $y = x$. Ze loopt van $\left(-1, -\dfrac{\pi}{2}\right)$ tot $\left(1, \dfrac{\pi}{2}\right)$.</div>
+    <div id="app-asin" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> randextrema</div>
+      <div class="item"><span class="dot" style="background:var(--purple);color:var(--purple)"></span> buigpunt</div>
+    </div>
+    <div class="kenmerken" id="asin-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §3 ARCCOSINUS ============================= -->
+<section id="acos">
+  <h2>3. De boogcosinusfunctie: $f(x) = \operatorname{Bgcos} x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Voor $x \in [-1, 1]$ is $\operatorname{Bgcos} x$ de unieke hoek $y \in [0, \pi]$ waarvoor $\cos y = x$.</p>
+    <p>Domein: $[-1, 1]$ &nbsp;·&nbsp; Bereik: $[0, \pi]$.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $\left(0, \dfrac{\pi}{2}\right)$ (want $\operatorname{Bgcos} 0 = \dfrac{\pi}{2}$).</li>
+      <li>Nulpunt: $x = 1$ (want $\operatorname{Bgcos} 1 = 0$).</li>
+      <li>Extrema: absolute max $\pi$ in $x = -1$, absolute min $0$ in $x = 1$. Geen inwendige extrema.</li>
+      <li>Buigpunt: $\left(0, \dfrac{\pi}{2}\right)$.</li>
+      <li>Strikt <em>dalend</em> op zijn hele domein.</li>
+    </ul>
+  </div>
+
+  <div class="opmerking">
+    <h4>Verband met boogsinus</h4>
+    <p>Voor $x \in [-1, 1]$ geldt de identiteit</p>
+    <p class="formule">$$\operatorname{Bgsin} x + \operatorname{Bgcos} x = \dfrac{\pi}{2}.$$</p>
+    <p>Dat is meteen ook een handige manier om $\operatorname{Bgcos}$ uit $\operatorname{Bgsin}$ te berekenen (of omgekeerd).</p>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\operatorname{Bgcos} 1 = 0, \; \operatorname{Bgcos} \dfrac{\sqrt{2}}{2} = \dfrac{\pi}{4}, \; \operatorname{Bgcos} 0 = \dfrac{\pi}{2}, \; \operatorname{Bgcos}(-1) = \pi.$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Grafiek van $y = \operatorname{Bgcos} x$</h4>
+    <div class="instructions">Loopt dalend van $(-1, \pi)$ tot $(1, 0)$. Het buigpunt ligt precies op de $y$-as.</div>
+    <div id="app-acos" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> randextrema</div>
+      <div class="item"><span class="dot" style="background:var(--purple);color:var(--purple)"></span> buigpunt</div>
+    </div>
+    <div class="kenmerken" id="acos-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §4 ARCTANGENS ============================= -->
+<section id="atan">
+  <h2>4. De boogtangensfunctie: $f(x) = \operatorname{Bgtan} x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Voor $x \in \mathbb{R}$ is $\operatorname{Bgtan} x$ de unieke hoek $y \in \left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$ waarvoor $\tan y = x$.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $\left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$ &nbsp;·&nbsp; <em>Oneven functie</em>.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, 0)$.</li>
+      <li>Nulpunt: $x = 0$.</li>
+      <li>Extrema: geen (strikt stijgend, maar begrensd).</li>
+      <li>Buigpunt: $(0, 0)$.</li>
+      <li><strong>Horizontale asymptoten:</strong> $y = \dfrac{\pi}{2}$ (voor $x \to +\infty$) en $y = -\dfrac{\pi}{2}$ (voor $x \to -\infty$).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\operatorname{Bgtan} 0 = 0, \; \operatorname{Bgtan} 1 = \dfrac{\pi}{4}, \; \operatorname{Bgtan} \sqrt{3} = \dfrac{\pi}{3}, \; \operatorname{Bgtan}(-1) = -\dfrac{\pi}{4}.$</p>
+    <p>Voor grote $x$: $\operatorname{Bgtan} 100 \approx 1{,}561$ &mdash; heel dicht bij $\dfrac{\pi}{2} \approx 1{,}5708$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 4.1 — Grafiek van $y = \operatorname{Bgtan} x$</h4>
+    <div class="instructions">De grafiek is een 'S'-vormige kromme die van $-\dfrac{\pi}{2}$ (onderaan) tot $\dfrac{\pi}{2}$ (bovenaan) loopt. De twee horizontale asymptoten zijn als grijze streepjeslijnen aangeduid.</div>
+    <div id="app-atan" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--purple);color:var(--purple)"></span> buigpunt</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">horizontale asymptoten</span></div>
+    </div>
+    <div class="kenmerken" id="atan-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §5 OVERZICHT ============================= -->
+<section id="eig">
+  <h2>5. Overzichtstabel</h2>
+
+  <div class="table-wrap">
+    <table class="overz">
+      <thead>
+        <tr><th>Functie</th><th>Domein</th><th>Bereik</th><th>Nulpunt</th><th>Snijpunt $y$-as</th><th>Buigpunt</th><th>Monotonie</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="naam">$\operatorname{Bgsin} x$</td>
+          <td>$[-1, 1]$</td>
+          <td>$\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$</td>
+          <td>$(0, 0)$</td>
+          <td>$(0, 0)$</td>
+          <td>$(0, 0)$</td>
+          <td>stijgend</td>
+        </tr>
+        <tr>
+          <td class="naam">$\operatorname{Bgcos} x$</td>
+          <td>$[-1, 1]$</td>
+          <td>$[0, \pi]$</td>
+          <td>$(1, 0)$</td>
+          <td>$\left(0, \dfrac{\pi}{2}\right)$</td>
+          <td>$\left(0, \dfrac{\pi}{2}\right)$</td>
+          <td>dalend</td>
+        </tr>
+        <tr>
+          <td class="naam">$\operatorname{Bgtan} x$</td>
+          <td>$\mathbb{R}$</td>
+          <td>$\left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$</td>
+          <td>$(0, 0)$</td>
+          <td>$(0, 0)$</td>
+          <td>$(0, 0)$</td>
+          <td>stijgend</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="opmerking">
+    <h4>Enkele identiteiten</h4>
+    <ul>
+      <li>$\sin(\operatorname{Bgsin} x) = x$ voor $x \in [-1, 1]$; maar $\operatorname{Bgsin}(\sin y) = y$ alleen voor $y \in \left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$.</li>
+      <li>$\cos(\operatorname{Bgsin} x) = \sqrt{1 - x^2}$ voor $x \in [-1, 1]$.</li>
+      <li>$\operatorname{Bgtan} x + \operatorname{Bgtan}\!\left(\dfrac{1}{x}\right) = \dfrac{\pi}{2}$ voor $x &gt; 0$.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================= §6 OEFENINGEN ============================= -->
+<section id="oef">
+  <h2>6. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Bereken (indien mogelijk): $\operatorname{Bgsin}\!\left(\dfrac{\sqrt{3}}{2}\right)$, $\operatorname{Bgcos}(-1)$, $\operatorname{Bgtan}(1)$, $\operatorname{Bgsin} 2$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $\operatorname{Bgsin}\!\left(\dfrac{\sqrt{3}}{2}\right) = \dfrac{\pi}{3}$ (want $\sin\dfrac{\pi}{3} = \dfrac{\sqrt{3}}{2}$).
+      <br>$\operatorname{Bgcos}(-1) = \pi$ (want $\cos \pi = -1$).
+      <br>$\operatorname{Bgtan}(1) = \dfrac{\pi}{4}$ (want $\tan \dfrac{\pi}{4} = 1$).
+      <br>$\operatorname{Bgsin} 2$: bestaat niet (2 zit buiten het domein $[-1, 1]$).
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">middel</span></p>
+    <p>Bereken $\cos(\operatorname{Bgsin} \dfrac{1}{3})$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Zij $\alpha = \operatorname{Bgsin} \dfrac{1}{3}$, dan $\sin\alpha = \dfrac{1}{3}$ en $\alpha \in \left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$, dus $\cos\alpha \ge 0$.
+      <br>Uit $\sin^2\alpha + \cos^2\alpha = 1$: $\cos\alpha = \sqrt{1 - \dfrac{1}{9}} = \sqrt{\dfrac{8}{9}} = \dfrac{2\sqrt{2}}{3}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Bereken $\operatorname{Bgsin}\!\left(\sin \dfrac{5\pi}{6}\right)$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $\sin \dfrac{5\pi}{6} = \sin\!\left(\pi - \dfrac{\pi}{6}\right) = \sin \dfrac{\pi}{6} = \dfrac{1}{2}$.
+      <br>Dus $\operatorname{Bgsin}\!\left(\sin \dfrac{5\pi}{6}\right) = \operatorname{Bgsin} \dfrac{1}{2} = \dfrac{\pi}{6}$.
+      <br><em>Let op:</em> het antwoord is <strong>niet</strong> $\dfrac{5\pi}{6}$ &mdash; die zit buiten het bereik $\left[-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right]$ van $\operatorname{Bgsin}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">redeneren</span></p>
+    <p>Waarom is $\operatorname{Bgtan} x$ begrensd, terwijl $\tan x$ dat niet is?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $\tan y$ neemt op $\left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$ elke reële waarde precies één keer aan &mdash; dus de <em>uitvoer</em> is onbegrensd. Bij $\operatorname{Bgtan}$ wisselen we de rollen om: elke reële $x$ (invoer) wordt afgebeeld op een hoek in $\left]-\dfrac{\pi}{2}, \dfrac{\pi}{2}\right[$ (uitvoer). Die hoeken vormen een <em>begrensd</em> interval, dus is de uitvoer van $\operatorname{Bgtan}$ begrensd.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+function fmt(x,n=2){if(!isFinite(x))return '∞';if(Math.abs(x)<1e-10)return '0';return(Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);}
+function drawMarker(board,x,y,color,size=4){return board.create('point',[x,y],{name:'',size:size,color:color,fillColor:color,strokeColor:'white',strokeWidth:2,fixed:true,withLabel:false,highlight:false});}
+function toggleFeedback(btn){const fb=btn.nextElementSibling;fb.classList.toggle('show');btn.textContent=fb.classList.contains('show')?'Verberg oplossing':'Toon oplossing';if(fb.classList.contains('show')&&window.renderMathInElement)renderMathInElement(fb,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+const PI=Math.PI;
+function piLabel(v){const r=v/PI;if(Math.abs(r)<1e-6)return '0';if(Math.abs(r-Math.round(r))<1e-6){const n=Math.round(r);return(n===1?'π':(n===-1?'-π':n+'π'));}const d2=Math.round(1/(r-Math.floor(r)));if(Math.abs(1/d2-(r-Math.floor(r)))<0.01){const num=Math.round(r*d2);return num+'π/'+d2;}return v.toFixed(2);}
+
+/* ================= ARCSINUS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-asin',{boundingbox:[-1.5,PI/2+0.4,1.5,-PI/2-0.4],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:0.5,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},y:{ticks:{ticksDistance:PI/4,drawLabels:true,label:{fontSize:9,offset:[-16,-4]},generateLabelText:function(t){return piLabel(t.usrCoords[2]);}}}}});
+  b.create('functiongraph',[Math.asin,-1,1],{strokeColor:'#3b82f6',strokeWidth:2.5});
+  drawMarker(b,0,0,'#f59e0b');
+  drawMarker(b,0,0,'#10b981');
+  drawMarker(b,-1,-PI/2,'#ef4444',5);
+  drawMarker(b,1,PI/2,'#ef4444',5);
+  drawMarker(b,0,0,'#8b5cf6',5);
+  document.getElementById('asin-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> [-1, 1] &nbsp;·&nbsp; <b>Bereik:</b> [-π/2, π/2]</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, 0) &nbsp;·&nbsp; <b>Nulpunt:</b> (0, 0)</div>`+
+    `<div class="row"><b>Randextrema:</b> min = -π/2 bij x = -1, max = π/2 bij x = 1</div>`+
+    `<div class="row"><b>Buigpunt:</b> (0, 0) &nbsp;·&nbsp; <b>Monotonie:</b> strikt stijgend</div>`;
+})();
+
+/* ================= ARCCOSINUS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-acos',{boundingbox:[-1.5,PI+0.4,1.5,-0.4],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:0.5,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},y:{ticks:{ticksDistance:PI/4,drawLabels:true,label:{fontSize:9,offset:[-16,-4]},generateLabelText:function(t){return piLabel(t.usrCoords[2]);}}}}});
+  b.create('functiongraph',[Math.acos,-1,1],{strokeColor:'#3b82f6',strokeWidth:2.5});
+  drawMarker(b,0,PI/2,'#f59e0b');
+  drawMarker(b,1,0,'#10b981');
+  drawMarker(b,-1,PI,'#ef4444',5);
+  drawMarker(b,1,0,'#ef4444',5);
+  drawMarker(b,0,PI/2,'#8b5cf6',5);
+  document.getElementById('acos-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> [-1, 1] &nbsp;·&nbsp; <b>Bereik:</b> [0, π]</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, π/2) &nbsp;·&nbsp; <b>Nulpunt:</b> (1, 0)</div>`+
+    `<div class="row"><b>Randextrema:</b> max = π bij x = -1, min = 0 bij x = 1</div>`+
+    `<div class="row"><b>Buigpunt:</b> (0, π/2) &nbsp;·&nbsp; <b>Monotonie:</b> strikt dalend</div>`;
+})();
+
+/* ================= ARCTANGENS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-atan',{boundingbox:[-8,PI/2+0.5,8,-PI/2-0.5],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},y:{ticks:{ticksDistance:PI/4,drawLabels:true,label:{fontSize:9,offset:[-16,-4]},generateLabelText:function(t){return piLabel(t.usrCoords[2]);}}}}});
+  b.create('functiongraph',[Math.atan,-8,8],{strokeColor:'#3b82f6',strokeWidth:2.5});
+  b.create('line',[[-10,PI/2],[10,PI/2]],{strokeColor:'#6b7280',strokeWidth:1.5,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false});
+  b.create('line',[[-10,-PI/2],[10,-PI/2]],{strokeColor:'#6b7280',strokeWidth:1.5,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false});
+  drawMarker(b,0,0,'#f59e0b');
+  drawMarker(b,0,0,'#10b981');
+  drawMarker(b,0,0,'#8b5cf6',5);
+  document.getElementById('atan-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> ℝ &nbsp;·&nbsp; <b>Bereik:</b> ]-π/2, π/2[</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, 0) &nbsp;·&nbsp; <b>Nulpunt:</b> (0, 0)</div>`+
+    `<div class="row"><b>Extrema:</b> geen (strikt stijgend, maar begrensd)</div>`+
+    `<div class="row"><b>Buigpunt:</b> (0, 0) &nbsp;·&nbsp; <b>Asymptoten:</b> y = π/2 (x→+∞), y = -π/2 (x→-∞)</div>`;
+})();
+</script>
+
+</body>
+</html>

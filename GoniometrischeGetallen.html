@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goniometrische getallen</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$', right:'$$', display:true},
+    {left:'$',  right:'$',  display:false},
+    {left:'\\[', right:'\\]', display:true},
+    {left:'\\(', right:'\\)', display:false}
+  ], throwOnError:false});"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root {
+  --primary: #1e3a8a;
+  --secondary: #3b82f6;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --light: #f3f4f6;
+  --dark: #1f2937;
+  --border: #d1d5db;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--dark);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fafafa;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+header h1::before { content: "📐 "; }
+header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+header .ai-warning {
+  background: rgba(255,255,255,0.18);
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin: 12px 0 4px 0;
+  font-size: 0.88em;
+  font-style: italic;
+  border-left: 3px solid rgba(255,255,255,0.6);
+}
+header .ai-warning::before { content: "⚠️ "; font-style: normal; }
+
+/* ===== NAVIGATIE ===== */
+nav {
+  background: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+nav a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  font-size: 0.9em;
+}
+nav a:hover { background: var(--secondary); color: white; }
+
+/* ===== SECTIES ===== */
+section {
+  background: white;
+  padding: 25px 30px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--secondary);
+}
+section h2 {
+  color: var(--primary);
+  border-bottom: 2px solid var(--light);
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+section h3 {
+  color: var(--secondary);
+  margin-top: 25px;
+}
+
+/* Sectie-icoontjes via ::before */
+#cirkel h2::before { content: "⭕ "; }
+#sincos h2::before { content: "📖 "; }
+#tancot h2::before { content: "📐 "; }
+#driehoek h2::before { content: "🔺 "; }
+#hoofdformule h2::before { content: "🎯 "; }
+#kwadranten h2::before { content: "🧭 "; }
+#standaard h2::before { content: "📊 "; }
+#oefeningen h2::before { content: "✏️ "; }
+
+/* ===== DEFINITIE-BLOK ===== */
+.definitie {
+  background: #dbeafe;
+  border-left: 4px solid var(--primary);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.definitie h4 {
+  color: var(--primary);
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.definitie h4::before { content: "📖 "; }
+.definitie p:last-child { margin-bottom: 0; }
+.definitie ul { margin: 8px 0; }
+.definitie li { margin: 4px 0; }
+
+/* ===== EIGENSCHAP / STELLING ===== */
+.eigenschap {
+  background: #d1fae5;
+  border-left: 4px solid var(--success);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.eigenschap h4 {
+  color: #065f46;
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.eigenschap h4::before { content: "🎯 "; }
+.eigenschap p:last-child { margin-bottom: 0; }
+
+/* ===== FORMULE ===== */
+.formule {
+  text-align: center;
+  padding: 12px 0;
+  margin: 10px 0;
+}
+
+/* ===== VISUALISATIES ===== */
+.visualization {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 20px 0;
+}
+.visualization h4 { margin: 0 0 10px 0; color: var(--primary); }
+.visualization h4::before { content: "🔍 "; }
+.instructions {
+  background: #dbeafe;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--secondary);
+}
+.instructions::before { content: "💡 "; }
+.jxgbox {
+  width: 100%;
+  height: 420px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 0 auto;
+  touch-action: none;
+}
+
+/* ===== READOUT / CONTROLS ===== */
+.controls {
+  background: var(--light);
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin: 12px 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-size: 0.92em;
+}
+.controls .value {
+  color: var(--primary);
+  font-weight: 700;
+}
+.controls .value.sin { color: var(--danger); }
+.controls .value.cos { color: var(--success); }
+.controls .value.tan { color: var(--accent); }
+.controls input[type="range"] {
+  flex: 1;
+  min-width: 150px;
+  accent-color: var(--secondary);
+}
+.controls label {
+  font-weight: 600;
+  color: var(--dark);
+}
+
+/* ===== TABEL ===== */
+.table-wrap {
+  overflow-x: auto;
+  margin: 15px 0;
+}
+table.std {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 500px;
+  font-size: 0.95em;
+}
+table.std th, table.std td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: center;
+}
+table.std th {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+table.std tr:nth-child(even) td { background: #f9fafb; }
+table.std td.hoek { font-weight: 600; color: var(--primary); background: #dbeafe; }
+
+/* ===== KWADRANTEN-BOX ===== */
+.kwadrant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.kwadrant-cell {
+  background: var(--light);
+  padding: 12px;
+  border-radius: 6px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.kwadrant-cell .nr {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.85em;
+}
+.kwadrant-cell .pos { color: var(--success); font-weight: 600; }
+.kwadrant-cell .neg { color: var(--danger); font-weight: 600; }
+
+/* ===== OEFENING ===== */
+.question-block {
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.question-block p.question { font-weight: 600; margin: 0 0 8px 0; color: var(--primary); }
+.question-block .duration {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.btn {
+  background: var(--secondary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  margin: 8px 5px 0 0;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.btn:hover { background: var(--primary); }
+.btn.solution { background: var(--success); }
+.btn.solution::before { content: "✅ "; }
+.btn.solution:hover { background: #059669; }
+
+.feedback {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 4px;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.solution {
+  background: #d1fae5;
+  color: #065f46;
+  border-left: 3px solid var(--success);
+}
+.feedback.solution::before { content: "💡 "; font-weight: bold; }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #6b7280;
+  font-size: 0.9em;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  header { padding: 20px; }
+  header h1 { font-size: 1.6em; }
+  section { padding: 18px 20px; }
+  .jxgbox { height: 340px; }
+  .controls { gap: 12px; }
+  .kwadrant-grid { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Goniometrische getallen</h1>
+  <p class="subtitle">Sinus, cosinus, tangens en cotangens op de eenheidscirkel</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#cirkel">⭕ Goniometrische cirkel</a>
+  <a href="#sincos">📖 Sinus en cosinus</a>
+  <a href="#tancot">📐 Tangens en cotangens</a>
+  <a href="#driehoek">🔺 Rechthoekige driehoek</a>
+  <a href="#hoofdformule">🎯 Hoofdformule</a>
+  <a href="#kwadranten">🧭 Tekens per kwadrant</a>
+  <a href="#standaard">📊 Standaardhoeken</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 GONIOMETRISCHE CIRKEL ============================= -->
+<section id="cirkel">
+  <h2>1. De goniometrische cirkel</h2>
+
+  <p>Om sinus en cosinus voor alle hoeken (dus ook stompe en negatieve hoeken) op een eenvoudige manier te definiëren, gebruiken we een cirkel met straal 1, gecentreerd in de oorsprong van een orthonormaal assenstelsel.</p>
+
+  <div class="definitie">
+    <h4>Definitie · goniometrische cirkel</h4>
+    <p>De <strong>goniometrische cirkel</strong> (of <em>eenheidscirkel</em>) is de cirkel met straal $1$ en middelpunt in de oorsprong. Zijn vergelijking is:</p>
+    <p class="formule">$$x^2 + y^2 = 1.$$</p>
+    <p>Voor een hoek $\alpha$ zetten we het <strong>beginbeen</strong> langs de positieve $x$-as. Het <strong>eindbeen</strong> snijdt de goniometrische cirkel in één punt $P_\alpha$; dit heet het <strong>beeldpunt</strong> van de hoek $\alpha$.</p>
+    <p>Positieve hoeken meten we <strong>tegen de wijzers van de klok in</strong>, negatieve hoeken <strong>met de wijzers mee</strong>.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 1.1 — Beeldpunt op de goniometrische cirkel</h4>
+    <div class="instructions">Sleep punt $P_\alpha$ over de cirkel. De hoek $\alpha$ (gemeten vanaf de positieve $x$-as) wordt in graden en in radialen weergegeven.</div>
+    <div id="app-cirkel" class="jxgbox"></div>
+    <div class="controls">
+      <span>$\alpha = $ <span class="value" id="cir-deg">45°</span></span>
+      <span>= <span class="value" id="cir-rad">0.785</span> rad</span>
+      <span>$P_\alpha = $ <span class="value" id="cir-P">(0.71,&nbsp;0.71)</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §2 SINUS EN COSINUS ============================= -->
+<section id="sincos">
+  <h2>2. Sinus en cosinus</h2>
+
+  <p>De coördinaten van het beeldpunt $P_\alpha$ definiëren meteen de sinus en cosinus van de hoek $\alpha$.</p>
+
+  <div class="definitie">
+    <h4>Definitie · sinus en cosinus</h4>
+    <p>Zij $P_\alpha = (x,y)$ het beeldpunt van de hoek $\alpha$ op de goniometrische cirkel. Dan is per definitie:</p>
+    <p class="formule">$$\cos \alpha = x, \qquad \sin \alpha = y,$$</p>
+    <p>zodat we compact kunnen schrijven:</p>
+    <p class="formule">$$P_\alpha = (\cos \alpha,\;\sin \alpha).$$</p>
+    <p>Met andere woorden: de <span style="color:var(--success);font-weight:600">cosinus</span> lees je af op de <strong>$x$-as</strong> (horizontale projectie), en de <span style="color:var(--danger);font-weight:600">sinus</span> op de <strong>$y$-as</strong> (verticale projectie).</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Sinus en cosinus als projecties</h4>
+    <div class="instructions">Sleep $P_\alpha$ over de cirkel. De <span style="color:var(--success);font-weight:600">groene</span> projectie op de $x$-as toont $\cos\alpha$, de <span style="color:var(--danger);font-weight:600">rode</span> projectie op de $y$-as toont $\sin\alpha$.</div>
+    <div id="app-sincos" class="jxgbox"></div>
+    <div class="controls">
+      <span>$\alpha = $ <span class="value" id="sc-deg">45°</span></span>
+      <span>$\cos\alpha = $ <span class="value cos" id="sc-cos">0.707</span></span>
+      <span>$\sin\alpha = $ <span class="value sin" id="sc-sin">0.707</span></span>
+    </div>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Eigenschap · grenzen van sinus en cosinus</h4>
+    <p>Omdat $P_\alpha$ altijd op de cirkel met straal 1 ligt, geldt voor <em>elke</em> hoek $\alpha$:</p>
+    <p class="formule">$$-1 \le \cos\alpha \le 1, \qquad -1 \le \sin\alpha \le 1.$$</p>
+  </div>
+</section>
+
+<!-- ============================= §3 TANGENS EN COTANGENS ============================= -->
+<section id="tancot">
+  <h2>3. Tangens en cotangens</h2>
+
+  <p>Uit de sinus en cosinus definiëren we twee bijkomende goniometrische getallen.</p>
+
+  <div class="definitie">
+    <h4>Definitie · tangens en cotangens</h4>
+    <p>Voor een hoek $\alpha$ waarvoor de betrokken noemer verschilt van nul:</p>
+    <p class="formule">$$\tan \alpha \;=\; \dfrac{\sin \alpha}{\cos \alpha}, \qquad \cot \alpha \;=\; \dfrac{\cos \alpha}{\sin \alpha} \;=\; \dfrac{1}{\tan \alpha}.$$</p>
+    <p>De tangens is dus <em>niet gedefinieerd</em> als $\cos\alpha = 0$, wat gebeurt bij $\alpha = \tfrac{\pi}{2} + k\pi$ ($k\in\mathbb{Z}$). Analoog is $\cot\alpha$ niet gedefinieerd als $\sin\alpha = 0$.</p>
+  </div>
+
+  <p>Meetkundig lees je $\tan\alpha$ af op de <strong>raaklijn aan de cirkel in $(1,0)$</strong>: verleng de rechte $OP_\alpha$ tot ze deze raaklijn snijdt; de $y$-coördinaat van dat snijpunt is $\tan\alpha$.</p>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Tangens op de raaklijn</h4>
+    <div class="instructions">Sleep $P_\alpha$ over de cirkel. De <span style="color:var(--accent);font-weight:600">oranje</span> lijnstuk op de verticale raaklijn $x=1$ toont $\tan\alpha$. Let op: bij $\alpha=90°$ en $\alpha=270°$ is de tangens niet gedefinieerd (de lijn wordt evenwijdig aan de raaklijn).</div>
+    <div id="app-tan" class="jxgbox"></div>
+    <div class="controls">
+      <span>$\alpha = $ <span class="value" id="tan-deg">45°</span></span>
+      <span>$\sin\alpha = $ <span class="value sin" id="tan-sin">0.707</span></span>
+      <span>$\cos\alpha = $ <span class="value cos" id="tan-cos">0.707</span></span>
+      <span>$\tan\alpha = $ <span class="value tan" id="tan-tan">1.000</span></span>
+    </div>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Eigenschap · grenzen van tangens</h4>
+    <p>In tegenstelling tot sinus en cosinus is de tangens <strong>niet begrensd</strong>: als $\alpha$ nadert tot $\tfrac{\pi}{2}$, dan gaat $\tan\alpha$ naar $+\infty$ (of $-\infty$ langs de andere kant). Voor $\alpha \in \left(-\tfrac{\pi}{2},\tfrac{\pi}{2}\right)$ neemt $\tan\alpha$ elke reële waarde precies één keer aan.</p>
+  </div>
+</section>
+
+<!-- ============================= §4 RECHTHOEKIGE DRIEHOEK ============================= -->
+<section id="driehoek">
+  <h2>4. Sinus en cosinus in een rechthoekige driehoek</h2>
+
+  <p>Voor <strong>scherpe</strong> hoeken $\alpha \in \left(0,\tfrac{\pi}{2}\right)$ vind je de bekende definities uit de rechthoekige driehoek terug. Beschouw op de goniometrische cirkel de driehoek met hoekpunten $O$, $P_\alpha$ en de projectie van $P_\alpha$ op de $x$-as.</p>
+
+  <div class="visualization">
+    <h4>Applet 4.1 — Verband met de rechthoekige driehoek</h4>
+    <div class="instructions">Sleep $P_\alpha$ over het eerste kwadrant om een scherpe hoek te bekijken. De schuine zijde $[OP_\alpha]$ heeft lengte 1; de aanliggende zijde meet $\cos\alpha$, de overstaande zijde meet $\sin\alpha$.</div>
+    <div id="app-driehoek" class="jxgbox"></div>
+    <div class="controls">
+      <span>schuine zijde $= $ <span class="value">1</span></span>
+      <span>aanliggend $= \cos\alpha = $ <span class="value cos" id="dr-cos">0.707</span></span>
+      <span>overstaand $= \sin\alpha = $ <span class="value sin" id="dr-sin">0.707</span></span>
+    </div>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Formules · rechthoekige driehoek (SOS-CAS-TOA)</h4>
+    <p>In een rechthoekige driehoek met scherpe hoek $\alpha$, overstaande zijde $O$, aanliggende zijde $A$ en schuine zijde $H$:</p>
+    <p class="formule">$$\sin\alpha = \dfrac{O}{H}, \qquad \cos\alpha = \dfrac{A}{H}, \qquad \tan\alpha = \dfrac{O}{A}.$$</p>
+    <p>Een handig ezelsbruggetje: <strong>SOS-CAS-TOA</strong> (Sinus = Overstaand/Schuin, Cosinus = Aanliggend/Schuin, Tangens = Overstaand/Aanliggend).</p>
+  </div>
+</section>
+
+<!-- ============================= §5 HOOFDFORMULE ============================= -->
+<section id="hoofdformule">
+  <h2>5. De hoofdformule van de goniometrie</h2>
+
+  <p>Omdat $P_\alpha = (\cos\alpha, \sin\alpha)$ op de eenheidscirkel ligt, geldt $\cos^2\alpha + \sin^2\alpha = 1$. Dit is niets anders dan de stelling van Pythagoras toegepast op de rechthoekige driehoek uit de vorige sectie.</p>
+
+  <div class="eigenschap">
+    <h4>Stelling · hoofdformule van de goniometrie</h4>
+    <p>Voor <em>elke</em> hoek $\alpha \in \mathbb{R}$ geldt:</p>
+    <p class="formule">$$\boxed{\;\sin^2 \alpha + \cos^2 \alpha = 1\;}$$</p>
+    <p>Uit deze fundamentele identiteit volgen tal van andere goniometrische identiteiten. Enkele nuttige gevolgen (mits de noemers niet nul zijn):</p>
+    <p class="formule">$$1 + \tan^2\alpha = \dfrac{1}{\cos^2\alpha}, \qquad 1 + \cot^2\alpha = \dfrac{1}{\sin^2\alpha}.$$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Verificatie van de hoofdformule</h4>
+    <div class="instructions">Verander de hoek met de schuifknop en controleer dat $\sin^2\alpha + \cos^2\alpha$ altijd gelijk is aan 1, ongeacht de hoek.</div>
+    <div id="app-hoofd" class="jxgbox"></div>
+    <div class="controls">
+      <label for="hoofd-hoek">$\alpha = $</label>
+      <input id="hoofd-hoek" type="range" min="0" max="360" value="45" step="1">
+      <span class="value" id="hoofd-deg">45°</span>
+    </div>
+    <div class="controls">
+      <span>$\sin^2\alpha = $ <span class="value sin" id="hoofd-sin2">0.500</span></span>
+      <span>$\cos^2\alpha = $ <span class="value cos" id="hoofd-cos2">0.500</span></span>
+      <span>som $= $ <span class="value" id="hoofd-som">1.000</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §6 KWADRANTEN ============================= -->
+<section id="kwadranten">
+  <h2>6. Tekens per kwadrant</h2>
+
+  <p>Naargelang in welk kwadrant het beeldpunt $P_\alpha$ ligt, hebben sinus, cosinus en tangens een positief of negatief teken. Dat volgt onmiddellijk uit hun definitie als coördinaten.</p>
+
+  <div class="kwadrant-grid">
+    <div class="kwadrant-cell">
+      <div class="nr">II · $90° &lt; \alpha &lt; 180°$</div>
+      $\sin$ <span class="pos">+</span> &nbsp; $\cos$ <span class="neg">−</span> &nbsp; $\tan$ <span class="neg">−</span>
+    </div>
+    <div class="kwadrant-cell">
+      <div class="nr">I · $0° &lt; \alpha &lt; 90°$</div>
+      $\sin$ <span class="pos">+</span> &nbsp; $\cos$ <span class="pos">+</span> &nbsp; $\tan$ <span class="pos">+</span>
+    </div>
+    <div class="kwadrant-cell">
+      <div class="nr">III · $180° &lt; \alpha &lt; 270°$</div>
+      $\sin$ <span class="neg">−</span> &nbsp; $\cos$ <span class="neg">−</span> &nbsp; $\tan$ <span class="pos">+</span>
+    </div>
+    <div class="kwadrant-cell">
+      <div class="nr">IV · $270° &lt; \alpha &lt; 360°$</div>
+      $\sin$ <span class="neg">−</span> &nbsp; $\cos$ <span class="pos">+</span> &nbsp; $\tan$ <span class="neg">−</span>
+    </div>
+  </div>
+
+  <p style="text-align:center;margin-top:12px"><em>Ezelsbruggetje:</em> <strong>All · Sin · Tan · Cos</strong> (welke functies positief zijn in kwadrant I, II, III, IV).</p>
+
+  <div class="visualization">
+    <h4>Applet 6.1 — Tekens interactief</h4>
+    <div class="instructions">Sleep $P_\alpha$ tussen de kwadranten. De tekens van $\sin$, $\cos$ en $\tan$ verkleuren mee (<span style="color:var(--success);font-weight:600">groen = positief</span>, <span style="color:var(--danger);font-weight:600">rood = negatief</span>).</div>
+    <div id="app-kwadrant" class="jxgbox"></div>
+    <div class="controls">
+      <span>kwadrant: <span class="value" id="kw-nr">I</span></span>
+      <span>$\sin\alpha = $ <span class="value" id="kw-sin">+0.71</span></span>
+      <span>$\cos\alpha = $ <span class="value" id="kw-cos">+0.71</span></span>
+      <span>$\tan\alpha = $ <span class="value" id="kw-tan">+1.00</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §7 STANDAARDHOEKEN ============================= -->
+<section id="standaard">
+  <h2>7. Standaardhoeken</h2>
+
+  <p>Voor een aantal veel voorkomende hoeken kan je de exacte waarden van sinus, cosinus en tangens uit het hoofd leren. Ze zijn af te leiden uit meetkundige eigenschappen van de gelijkzijdige driehoek en het vierkant.</p>
+
+  <div class="table-wrap">
+    <table class="std">
+      <thead>
+        <tr>
+          <th>$\alpha$ (graden)</th>
+          <th>$\alpha$ (radialen)</th>
+          <th>$\sin \alpha$</th>
+          <th>$\cos \alpha$</th>
+          <th>$\tan \alpha$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="hoek">$0°$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$0$</td></tr>
+        <tr><td class="hoek">$30°$</td><td>$\dfrac{\pi}{6}$</td><td>$\dfrac{1}{2}$</td><td>$\dfrac{\sqrt{3}}{2}$</td><td>$\dfrac{\sqrt{3}}{3}$</td></tr>
+        <tr><td class="hoek">$45°$</td><td>$\dfrac{\pi}{4}$</td><td>$\dfrac{\sqrt{2}}{2}$</td><td>$\dfrac{\sqrt{2}}{2}$</td><td>$1$</td></tr>
+        <tr><td class="hoek">$60°$</td><td>$\dfrac{\pi}{3}$</td><td>$\dfrac{\sqrt{3}}{2}$</td><td>$\dfrac{1}{2}$</td><td>$\sqrt{3}$</td></tr>
+        <tr><td class="hoek">$90°$</td><td>$\dfrac{\pi}{2}$</td><td>$1$</td><td>$0$</td><td>—</td></tr>
+        <tr><td class="hoek">$180°$</td><td>$\pi$</td><td>$0$</td><td>$-1$</td><td>$0$</td></tr>
+        <tr><td class="hoek">$270°$</td><td>$\dfrac{3\pi}{2}$</td><td>$-1$</td><td>$0$</td><td>—</td></tr>
+        <tr><td class="hoek">$360°$</td><td>$2\pi$</td><td>$0$</td><td>$1$</td><td>$0$</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 7.1 — Standaardhoeken op de cirkel</h4>
+    <div class="instructions">Klik op een van de knoppen om het beeldpunt van een standaardhoek te tonen. Zo zie je waar $(\cos\alpha, \sin\alpha)$ ligt.</div>
+    <div id="app-std" class="jxgbox"></div>
+    <div class="controls" id="std-btns">
+      <button class="btn" data-deg="0">0°</button>
+      <button class="btn" data-deg="30">30°</button>
+      <button class="btn" data-deg="45">45°</button>
+      <button class="btn" data-deg="60">60°</button>
+      <button class="btn" data-deg="90">90°</button>
+      <button class="btn" data-deg="120">120°</button>
+      <button class="btn" data-deg="135">135°</button>
+      <button class="btn" data-deg="150">150°</button>
+      <button class="btn" data-deg="180">180°</button>
+      <button class="btn" data-deg="270">270°</button>
+    </div>
+    <div class="controls">
+      <span>gekozen hoek: <span class="value" id="std-deg">45°</span></span>
+      <span>$\cos\alpha = $ <span class="value cos" id="std-cos">0.707</span></span>
+      <span>$\sin\alpha = $ <span class="value sin" id="std-sin">0.707</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §8 OEFENINGEN ============================= -->
+<section id="oefeningen">
+  <h2>8. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Bepaal met behulp van de goniometrische cirkel de exacte waarden van:</p>
+    <p class="formule">$\sin 0°,\quad \cos 90°,\quad \sin 180°,\quad \cos 270°.$</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Het beeldpunt bij $0°$ is $(1,0)$, dus $\sin 0° = 0$. Bij $90°$ is dit $(0,1)$, dus $\cos 90° = 0$. Bij $180°$ is dit $(-1,0)$, dus $\sin 180° = 0$. Bij $270°$ is dit $(0,-1)$, dus $\cos 270° = 0$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">basis</span></p>
+    <p>Bereken $\tan \dfrac{\pi}{4}$ en $\tan \dfrac{\pi}{3}$ zonder rekenmachine.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $\tan \dfrac{\pi}{4} = \dfrac{\sin(\pi/4)}{\cos(\pi/4)} = \dfrac{\sqrt{2}/2}{\sqrt{2}/2} = 1$.
+      <br>
+      $\tan \dfrac{\pi}{3} = \dfrac{\sin(\pi/3)}{\cos(\pi/3)} = \dfrac{\sqrt{3}/2}{1/2} = \sqrt{3}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Gegeven is dat $\cos \alpha = \dfrac{3}{5}$ en dat $\alpha$ in het vierde kwadrant ligt. Bereken $\sin\alpha$ en $\tan\alpha$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Uit de hoofdformule volgt $\sin^2\alpha = 1 - \cos^2\alpha = 1 - \dfrac{9}{25} = \dfrac{16}{25}$, dus $\sin\alpha = \pm \dfrac{4}{5}$.
+      <br>
+      In het vierde kwadrant is $\sin\alpha &lt; 0$, dus $\sin\alpha = -\dfrac{4}{5}$.
+      <br>
+      Verder: $\tan\alpha = \dfrac{\sin\alpha}{\cos\alpha} = \dfrac{-4/5}{3/5} = -\dfrac{4}{3}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">redeneren</span></p>
+    <p>Toon aan dat de identiteit $\; 1 + \tan^2\alpha = \dfrac{1}{\cos^2\alpha}\;$ volgt uit de hoofdformule van de goniometrie.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Deel beide leden van de hoofdformule $\sin^2\alpha + \cos^2\alpha = 1$ door $\cos^2\alpha$ (dit mag als $\cos\alpha \ne 0$):
+      $$\dfrac{\sin^2\alpha}{\cos^2\alpha} + \dfrac{\cos^2\alpha}{\cos^2\alpha} = \dfrac{1}{\cos^2\alpha}.$$
+      Omdat $\dfrac{\sin\alpha}{\cos\alpha} = \tan\alpha$, wordt dit $\tan^2\alpha + 1 = \dfrac{1}{\cos^2\alpha}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 5 <span class="duration">middel</span></p>
+    <p>Bereken $\sin 150°$ zonder rekenmachine, door gebruik te maken van de standaardhoeken en de tekenregels per kwadrant.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      De hoek $150°$ ligt in kwadrant II, waar $\sin &gt; 0$. Bovendien is $150° = 180° - 30°$; via de symmetrie t.o.v. de $y$-as geldt $\sin(180° - \alpha) = \sin \alpha$. Dus $\sin 150° = \sin 30° = \dfrac{1}{2}$.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+/* Toggle van de oplossings-feedback in oefeningen */
+function toggleFeedback(btn) {
+  const fb = btn.nextElementSibling;
+  fb.classList.toggle('show');
+  btn.textContent = fb.classList.contains('show') ? 'Verberg oplossing' : 'Toon oplossing';
+  if (fb.classList.contains('show') && window.renderMathInElement) {
+    renderMathInElement(fb, {delimiters:[
+      {left:'$$', right:'$$', display:true},
+      {left:'$',  right:'$',  display:false}
+    ], throwOnError:false});
+  }
+}
+
+/* =================================================================== */
+/* JSXGraph-applets                                                     */
+/* =================================================================== */
+
+/* ------------- Hulpfunctie ------------- */
+function fmt(x, n=2) { return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n); }
+
+/* ------------- §1 GONIOMETRISCHE CIRKEL ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-cirkel',{
+    boundingbox:[-1.6,1.6,1.6,-1.6], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:2});
+  b.create('point',[1,0],{name:'',size:2,color:'#6b7280',fixed:true,label:{visible:false}});
+
+  const P = b.create('glider',[Math.cos(Math.PI/4),Math.sin(Math.PI/4),c],{
+    name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}
+  });
+
+  // beginbeen (positieve x-as tot 1)
+  b.create('segment',[[0,0],[1,0]],{strokeColor:'#f59e0b',strokeWidth:2.5,name:'',fixed:true});
+  // eindbeen (van O naar P)
+  b.create('segment',[M,P],{strokeColor:'#f59e0b',strokeWidth:2});
+
+  // Boogje voor de hoek α
+  b.create('sector',[M,[0.3,0],P],{
+    fillColor:'#f59e0b',fillOpacity:0.25,strokeColor:'#f59e0b',strokeWidth:1.5,
+    name:'α',label:{fontSize:14,color:'#f59e0b',offset:[3,3]}
+  });
+
+  function update(){
+    let deg = Math.atan2(P.Y(),P.X())*180/Math.PI;
+    if (deg < 0) deg += 360;
+    const rad = deg*Math.PI/180;
+    document.getElementById('cir-deg').textContent = fmt(deg,1)+'°';
+    document.getElementById('cir-rad').textContent = fmt(rad,3);
+    document.getElementById('cir-P').textContent = `(${fmt(P.X())}, ${fmt(P.Y())})`;
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §2 SINUS EN COSINUS ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-sincos',{
+    boundingbox:[-1.6,1.6,1.6,-1.6], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  const P = b.create('glider',[Math.cos(Math.PI/4),Math.sin(Math.PI/4),c],{
+    name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}
+  });
+
+  // Projecties (hulppunten)
+  const Px = b.create('point',[function(){return P.X();},0],{visible:false});
+  const Py = b.create('point',[0,function(){return P.Y();}],{visible:false});
+
+  // Straal OP
+  b.create('segment',[M,P],{strokeColor:'#6b7280',strokeWidth:1.5,dash:1});
+  // cos-projectie (GROEN) op x-as
+  b.create('segment',[M,Px],{strokeColor:'#10b981',strokeWidth:4,name:'',label:{visible:false}});
+  b.create('segment',[Px,P],{strokeColor:'#10b981',strokeWidth:1,dash:2});
+  // sin-projectie (ROOD) op y-as
+  b.create('segment',[M,Py],{strokeColor:'#ef4444',strokeWidth:4,name:'',label:{visible:false}});
+  b.create('segment',[Py,P],{strokeColor:'#ef4444',strokeWidth:1,dash:2});
+
+  // Labels
+  b.create('text',[
+    function(){return P.X()/2 - 0.05;},
+    function(){return -0.15;},
+    function(){return 'cos α';}
+  ],{fontSize:12,color:'#10b981',cssStyle:'font-weight:bold',anchorX:'middle'});
+  b.create('text',[
+    function(){return -0.35;},
+    function(){return P.Y()/2;},
+    function(){return 'sin α';}
+  ],{fontSize:12,color:'#ef4444',cssStyle:'font-weight:bold'});
+
+  function update(){
+    let deg = Math.atan2(P.Y(),P.X())*180/Math.PI;
+    if (deg < 0) deg += 360;
+    document.getElementById('sc-deg').textContent = fmt(deg,1)+'°';
+    document.getElementById('sc-cos').textContent = fmt(P.X(),3);
+    document.getElementById('sc-sin').textContent = fmt(P.Y(),3);
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §3 TANGENS ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-tan',{
+    boundingbox:[-2,2.5,2.5,-2.5], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:1,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:1,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+  // Verticale raaklijn x=1
+  b.create('line',[[1,-5],[1,5]],{strokeColor:'#f59e0b',strokeWidth:1,dash:2,straightFirst:true,straightLast:true});
+
+  const P = b.create('glider',[Math.cos(Math.PI/4),Math.sin(Math.PI/4),c],{
+    name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}
+  });
+
+  // Lijn OP verlengd
+  b.create('line',[M,P],{strokeColor:'#6b7280',strokeWidth:1,dash:1,straightFirst:false,straightLast:true});
+
+  // Snijpunt met raaklijn x=1 (dus y = tan α)
+  const T = b.create('point',[
+    1,
+    function(){
+      const c = P.X();
+      if (Math.abs(c) < 1e-6) return NaN;
+      return P.Y()/c;
+    }
+  ],{name:'T',size:3,color:'#f59e0b',label:{offset:[8,0],fontSize:12}});
+
+  // tan-lijnstuk (van (1,0) tot T)
+  b.create('segment',[[1,0],T],{strokeColor:'#f59e0b',strokeWidth:5});
+
+  b.create('text',[1.1,function(){return T.Y()/2;},function(){return 'tan α';}],
+    {fontSize:12,color:'#f59e0b',cssStyle:'font-weight:bold'});
+
+  function update(){
+    let deg = Math.atan2(P.Y(),P.X())*180/Math.PI;
+    if (deg < 0) deg += 360;
+    document.getElementById('tan-deg').textContent = fmt(deg,1)+'°';
+    document.getElementById('tan-sin').textContent = fmt(P.Y(),3);
+    document.getElementById('tan-cos').textContent = fmt(P.X(),3);
+    if (Math.abs(P.X()) < 0.01) {
+      document.getElementById('tan-tan').textContent = '± ∞ (ongedef.)';
+    } else {
+      document.getElementById('tan-tan').textContent = fmt(P.Y()/P.X(),3);
+    }
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §4 RECHTHOEKIGE DRIEHOEK ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-driehoek',{
+    boundingbox:[-0.3,1.3,1.3,-0.3], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:0.25,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:0.25,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-12,-8]}});
+  const c = b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  // Glider beperkt tot eerste kwadrant via helft-cirkel
+  const P = b.create('glider',[Math.cos(Math.PI/4),Math.sin(Math.PI/4),c],{
+    name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}
+  });
+
+  const Px = b.create('point',[function(){return Math.max(0.001, P.X());},0],
+    {name:'',size:2,color:'#6b7280',fixed:true,label:{visible:false}});
+
+  // Zijden van de driehoek
+  b.create('segment',[M,Px],{strokeColor:'#10b981',strokeWidth:3.5});  // aanliggend
+  b.create('segment',[Px,P],{strokeColor:'#ef4444',strokeWidth:3.5});  // overstaand
+  b.create('segment',[M,P],{strokeColor:'#f59e0b',strokeWidth:3.5});   // schuine
+
+  // Rechte hoek
+  b.create('angle',[M,Px,P],{radius:0.08,type:'square',fillColor:'#6b7280',fillOpacity:0.3,name:'',label:{visible:false}});
+  // Hoek α
+  b.create('angle',[Px,M,P],{radius:0.18,fillColor:'#f59e0b',fillOpacity:0.25,strokeColor:'#f59e0b',name:'α',label:{fontSize:13,color:'#f59e0b'}});
+
+  // Labels
+  b.create('text',[
+    function(){return P.X()/2;},
+    function(){return -0.08;},
+    function(){return 'cos α';}
+  ],{fontSize:12,color:'#10b981',cssStyle:'font-weight:bold',anchorX:'middle'});
+  b.create('text',[
+    function(){return P.X()+0.03;},
+    function(){return P.Y()/2;},
+    function(){return 'sin α';}
+  ],{fontSize:12,color:'#ef4444',cssStyle:'font-weight:bold'});
+  b.create('text',[
+    function(){return P.X()/2 - 0.1;},
+    function(){return P.Y()/2 + 0.1;},
+    function(){return '1';}
+  ],{fontSize:13,color:'#f59e0b',cssStyle:'font-weight:bold'});
+
+  // Ensure glider stays in first quadrant
+  P.on('drag', function(){
+    if (P.X() < 0.01) P.moveTo([0.01, Math.sqrt(1-0.01*0.01)]);
+    if (P.Y() < 0.01) P.moveTo([Math.sqrt(1-0.01*0.01), 0.01]);
+  });
+
+  function update(){
+    document.getElementById('dr-cos').textContent = fmt(Math.max(0,P.X()),3);
+    document.getElementById('dr-sin').textContent = fmt(Math.max(0,P.Y()),3);
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §5 HOOFDFORMULE ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-hoofd',{
+    boundingbox:[-1.6,1.6,1.6,-1.6], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  let alpha = Math.PI/4;
+  const P = b.create('point',[
+    function(){return Math.cos(alpha);},
+    function(){return Math.sin(alpha);}
+  ],{name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}});
+
+  const Px = b.create('point',[function(){return Math.cos(alpha);},0],{visible:false});
+  const Py = b.create('point',[0,function(){return Math.sin(alpha);}],{visible:false});
+
+  b.create('segment',[M,P],{strokeColor:'#6b7280',strokeWidth:1.5,dash:1});
+  b.create('segment',[M,Px],{strokeColor:'#10b981',strokeWidth:4});
+  b.create('segment',[Px,P],{strokeColor:'#ef4444',strokeWidth:4});
+  b.create('angle',[Px,M,P],{radius:0.2,fillColor:'#f59e0b',fillOpacity:0.25,strokeColor:'#f59e0b',name:'α',label:{fontSize:12,color:'#f59e0b'}});
+
+  const slider = document.getElementById('hoofd-hoek');
+  function update(){
+    const deg = parseFloat(slider.value);
+    alpha = deg*Math.PI/180;
+    const s = Math.sin(alpha), c = Math.cos(alpha);
+    document.getElementById('hoofd-deg').textContent = deg+'°';
+    document.getElementById('hoofd-sin2').textContent = fmt(s*s,3);
+    document.getElementById('hoofd-cos2').textContent = fmt(c*c,3);
+    document.getElementById('hoofd-som').textContent = fmt(s*s + c*c,3);
+    b.update();
+  }
+  slider.addEventListener('input',update); update();
+})();
+
+/* ------------- §6 KWADRANTEN ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-kwadrant',{
+    boundingbox:[-1.6,1.6,1.6,-1.6], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  const c = b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  // Achtergrondsectoren voor de kwadranten
+  b.create('sector',[M,[0.6,0],[0,0.6]],{fillColor:'#10b981',fillOpacity:0.08,strokeWidth:0,name:'',label:{visible:false}});
+  b.create('sector',[M,[0,0.6],[-0.6,0]],{fillColor:'#f59e0b',fillOpacity:0.08,strokeWidth:0,name:'',label:{visible:false}});
+  b.create('sector',[M,[-0.6,0],[0,-0.6]],{fillColor:'#ef4444',fillOpacity:0.08,strokeWidth:0,name:'',label:{visible:false}});
+  b.create('sector',[M,[0,-0.6],[0.6,0]],{fillColor:'#3b82f6',fillOpacity:0.08,strokeWidth:0,name:'',label:{visible:false}});
+
+  // Kwadrant-nummers als labels
+  b.create('text',[0.75,0.75,'I'],{fontSize:16,color:'#065f46',cssStyle:'font-weight:bold',anchorX:'middle'});
+  b.create('text',[-0.75,0.75,'II'],{fontSize:16,color:'#78350f',cssStyle:'font-weight:bold',anchorX:'middle'});
+  b.create('text',[-0.75,-0.75,'III'],{fontSize:16,color:'#7f1d1d',cssStyle:'font-weight:bold',anchorX:'middle'});
+  b.create('text',[0.75,-0.75,'IV'],{fontSize:16,color:'#1e3a8a',cssStyle:'font-weight:bold',anchorX:'middle'});
+
+  const P = b.create('glider',[Math.cos(Math.PI/4),Math.sin(Math.PI/4),c],{
+    name:'P_α',size:5,color:'#ef4444',label:{offset:[10,5],fontSize:14}
+  });
+  b.create('segment',[M,P],{strokeColor:'#6b7280',strokeWidth:1.5,dash:1});
+
+  function update(){
+    const x = P.X(), y = P.Y();
+    let kw = 'I';
+    if (x < 0 && y > 0) kw = 'II';
+    else if (x < 0 && y < 0) kw = 'III';
+    else if (x > 0 && y < 0) kw = 'IV';
+    document.getElementById('kw-nr').textContent = kw;
+    const sinEl = document.getElementById('kw-sin');
+    const cosEl = document.getElementById('kw-cos');
+    const tanEl = document.getElementById('kw-tan');
+    sinEl.textContent = (y>=0?'+':'') + fmt(y,2);
+    sinEl.style.color = y>=0 ? 'var(--success)' : 'var(--danger)';
+    cosEl.textContent = (x>=0?'+':'') + fmt(x,2);
+    cosEl.style.color = x>=0 ? 'var(--success)' : 'var(--danger)';
+    if (Math.abs(x) < 0.01) {
+      tanEl.textContent = '± ∞';
+      tanEl.style.color = '#6b7280';
+    } else {
+      const t = y/x;
+      tanEl.textContent = (t>=0?'+':'') + fmt(t,2);
+      tanEl.style.color = t>=0 ? 'var(--success)' : 'var(--danger)';
+    }
+  }
+  P.on('drag',update); update();
+})();
+
+/* ------------- §7 STANDAARDHOEKEN ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-std',{
+    boundingbox:[-1.6,1.6,1.6,-1.6], axis:true, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true,
+    defaultAxes:{
+      x:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-4,-10]}}},
+      y:{ticks:{majorHeight:6,ticksDistance:0.5,drawLabels:true,label:{fontSize:9,offset:[-14,-4]}}}
+    }
+  });
+  const M = b.create('point',[0,0],{name:'O',size:2,color:'#1e3a8a',fixed:true,label:{offset:[-14,-6]}});
+  b.create('circle',[M,1],{strokeColor:'#3b82f6',strokeWidth:1.6});
+
+  // Toon alle standaardhoek-punten in het lichtgrijs
+  const std = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+  std.forEach(d => {
+    const r = d*Math.PI/180;
+    b.create('point',[Math.cos(r),Math.sin(r)],{name:'',size:1.5,color:'#c7d2fe',fixed:true,withLabel:false});
+  });
+
+  let alpha = Math.PI/4;
+  const P = b.create('point',[
+    function(){return Math.cos(alpha);},
+    function(){return Math.sin(alpha);}
+  ],{name:'P_α',size:6,color:'#ef4444',label:{offset:[10,5],fontSize:14}});
+
+  const Px = b.create('point',[function(){return Math.cos(alpha);},0],{visible:false});
+  const Py = b.create('point',[0,function(){return Math.sin(alpha);}],{visible:false});
+
+  b.create('segment',[M,P],{strokeColor:'#f59e0b',strokeWidth:2});
+  b.create('segment',[M,Px],{strokeColor:'#10b981',strokeWidth:3});
+  b.create('segment',[Px,P],{strokeColor:'#ef4444',strokeWidth:3});
+
+  document.querySelectorAll('#std-btns .btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const deg = parseFloat(this.dataset.deg);
+      alpha = deg*Math.PI/180;
+      document.getElementById('std-deg').textContent = deg+'°';
+      document.getElementById('std-cos').textContent = fmt(Math.cos(alpha),3);
+      document.getElementById('std-sin').textContent = fmt(Math.sin(alpha),3);
+      b.update();
+    });
+  });
+  // init
+  document.getElementById('std-deg').textContent = '45°';
+  document.getElementById('std-cos').textContent = fmt(Math.cos(alpha),3);
+  document.getElementById('std-sin').textContent = fmt(Math.sin(alpha),3);
+})();
+</script>
+
+</body>
+</html>

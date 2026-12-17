@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexe getallen: definitie</title>
+
+<!-- KaTeX voor mooie formules -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+<!-- JSXGraph voor interactieve applets -->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #d1d5db;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--dark);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fafafa;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+  header h1::before { content: "🧮 "; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+  header .warning {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 0.9em;
+    font-style: italic;
+  }
+  header .warning::before { content: "⚠️ "; }
+
+  /* ===== NAV ===== */
+  nav {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  nav a {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  nav a:hover { background: var(--secondary); color: white; }
+
+  /* ===== SECTIES ===== */
+  section {
+    background: white;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--secondary);
+  }
+  section h2 {
+    color: var(--primary);
+    border-bottom: 2px solid var(--light);
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  section h3 { color: var(--secondary); margin-top: 25px; }
+
+  /* Sectie-icoontjes */
+  #intro h2::before      { content: "🚀 "; }
+  #imaginair h2::before  { content: "📐 "; }
+  #complex h2::before    { content: "📚 "; }
+  #delen h2::before      { content: "🧩 "; }
+  #gelijk h2::before     { content: "⚖️ "; }
+  #speciaal h2::before   { content: "✨ "; }
+  #vlak h2::before       { content: "🗺️ "; }
+  #misconcepties h2::before { content: "⚠️ "; }
+  #oefeningen h2::before { content: "✏️ "; }
+  #exit h2::before       { content: "🎯 "; }
+
+  /* ===== DEFINITIE-BLOK ===== */
+  .definition {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-left: 5px solid var(--primary);
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin: 18px 0;
+  }
+  .definition::before {
+    content: "📖 Definitie";
+    display: block;
+    font-size: 0.8em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .definition h4 { margin: 0 0 8px 0; color: var(--primary); }
+
+  /* ===== VOORBEELD-BLOK ===== */
+  .example {
+    background: #f0fdf4;
+    border-left: 5px solid var(--success);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .example::before {
+    content: "🔎 Voorbeeld";
+    display: block;
+    font-size: 0.8em;
+    color: #065f46;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .example h4 { margin: 0 0 8px 0; color: #065f46; }
+
+  /* ===== EIGENSCHAP-BLOK ===== */
+  .property {
+    background: #fefce8;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .property::before {
+    content: "🔔 Eigenschap";
+    display: block;
+    font-size: 0.8em;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* ===== NOTATIE-BLOK ===== */
+  .notation {
+    background: var(--light);
+    border-left: 4px solid var(--secondary);
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 0.95em;
+  }
+  .notation::before {
+    content: "📎 Notatie";
+    display: block;
+    font-size: 0.75em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* ===== MISCONCEPTIE ===== */
+  .misconception {
+    background: #fef3c7;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+  }
+  .misconception h4 { color: #92400e; margin-top: 0; }
+  .misconception h4::before { content: "❗ "; }
+  .misconception .fix {
+    background: #d1fae5;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+    border-left: 3px solid var(--success);
+  }
+  .misconception .fix::before { content: "✅ "; font-weight: bold; }
+
+  /* ===== VISUALISATIES ===== */
+  .visualization {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+  }
+  .visualization h4 { margin-top: 0; color: var(--primary); }
+  .visualization h4::before { content: "🔍 "; }
+  .controls {
+    background: var(--light);
+    padding: 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+  }
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9em;
+    font-weight: 600;
+    gap: 4px;
+  }
+  .controls input[type="range"] { width: 160px; }
+  .controls input[type="number"] {
+    width: 70px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .instructions {
+    background: #dbeafe;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--secondary);
+  }
+  .instructions::before { content: "📝 "; }
+  .readout {
+    background: var(--dark);
+    color: #e5e7eb;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.95em;
+    margin-top: 10px;
+  }
+  .jxgbox { border-radius: 6px; border: 1px solid var(--border); }
+
+  /* ===== VRAAG / OEFENING ===== */
+  .question-block {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 6px;
+  }
+  .question-block p.question { font-weight: 600; margin-top: 0; }
+
+  .options { list-style: none; padding: 0; }
+  .options li {
+    padding: 8px 12px;
+    margin: 5px 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .options li:hover { background: #e0e7ff; border-color: var(--secondary); }
+  .options li.correct { background: #d1fae5; border-color: var(--success); }
+  .options li.wrong { background: #fee2e2; border-color: var(--danger); }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d1fae5; color: #065f46; }
+  .feedback.wrong { background: #fee2e2; color: #991b1b; }
+  .feedback.hint-box {
+    background: #ffedd5;
+    color: #9a3412;
+    border-left: 3px solid #f59e0b;
+  }
+  .feedback.correct::before { content: "✅ "; }
+  .feedback.wrong::before { content: "❌ "; }
+  .feedback.hint-box::before { content: "💡 "; }
+  .hidden { display: none !important; }
+
+  /* ===== KNOPPEN ===== */
+  .btn {
+    background: var(--secondary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin: 5px 5px 5px 0;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--primary); }
+  .btn.hint { background: var(--accent); }
+  .btn.hint::before { content: "💡 "; }
+  .btn.solution { background: var(--success); }
+  .btn.solution.locked { display: none; }
+  .btn.solution::before { content: "✅ "; }
+  .btn.update-btn { background: var(--secondary); }
+  .btn.update-btn::before { content: "🔄 "; }
+
+  /* ===== EXIT-TICKET ===== */
+  .exit-ticket {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-left: 5px solid var(--accent);
+    padding: 20px 25px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .exit-ticket h3 { color: #92400e; margin-top: 0; }
+
+  /* ===== TABELLEN ===== */
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+  th { background: var(--light); color: var(--primary); }
+
+  /* ===== INLINE NOTITIES ===== */
+  .note-rationale::before { content: "💡 "; }
+  .note-context::before   { content: "📎 "; }
+  .note-warning::before   { content: "⚠️ "; }
+  .note-submit::before    { content: "💬 "; }
+  .tips-header::before    { content: "📌 "; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #6b7280;
+    font-size: 0.9em;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+  footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  /* KaTeX iets groter */
+  .katex { font-size: 1.05em; }
+  .katex-display { margin: 0.8em 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Complexe getallen: definitie</h1>
+  <p class="subtitle">Van reële getallen naar het complexe vlak — met interactieve visualisaties</p>
+  <div class="warning">Werk de interactieve applets grondig door: sleep punten, verander waarden en observeer.</div>
+</header>
+
+<nav>
+  <a href="#intro">🚀 Waarom?</a>
+  <a href="#imaginair">📐 Imaginaire eenheid</a>
+  <a href="#complex">📚 Complex getal</a>
+  <a href="#delen">🧩 Reëel & imaginair deel</a>
+  <a href="#gelijk">⚖️ Gelijkheid</a>
+  <a href="#speciaal">✨ Speciale gevallen</a>
+  <a href="#vlak">🗺️ Complexe vlak</a>
+  <a href="#misconcepties">⚠️ Misconcepties</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+  <a href="#exit">🎯 Exit-ticket</a>
+</nav>
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <h2>Waarom complexe getallen?</h2>
+
+  <p>Veeltermvergelijkingen hebben niet altijd reële oplossingen. Zo heeft de vergelijking
+    $$x^2 = -1$$
+    <strong>geen</strong> oplossing in $\mathbb{R}$, want het kwadraat van een reëel getal is altijd positief of nul.</p>
+
+  <p>De <em>complexe getallen</em> vormen een uitbreiding van de reële getallen. We voegen aan $\mathbb{R}$ een nieuw &lsquo;getal&rsquo; toe dat traditioneel $i$ genoemd wordt en dat per definitie een oplossing is van $x^2 = -1$.</p>
+
+  <p class="note-rationale">Het merkwaardige feit is: door <em>één</em> zo'n oplossing toe te voegen, blijken meteen <strong>alle</strong> veeltermvergelijkingen met reële coëfficiënten oplossingen te hebben. Dit is de <strong>hoofdstelling van de algebra</strong>.</p>
+
+  <p class="note-context">Vertrekkend van de natuurlijke getallen worden in de wiskunde steeds nieuwe soorten getallen toegevoegd. Complexe getallen worden gebruikt in systeemtheorie, elektrische netwerken, trillingen en golfverschijnselen.</p>
+
+  <div class="visualization">
+    <h4>De uitbreiding van getalverzamelingen</h4>
+    <p style="text-align:center; font-size:1.15em; margin: 15px 0;">
+      $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \subset \mathbb{C}$
+    </p>
+    <p style="text-align:center; color:#6b7280; font-size:0.9em;">Elke uitbreiding maakt méér vergelijkingen oplosbaar.</p>
+  </div>
+</section>
+
+<!-- ============ IMAGINAIRE EENHEID ============ -->
+<section id="imaginair">
+  <h2>De imaginaire eenheid $i$</h2>
+
+  <div class="definition">
+    <h4>Imaginaire eenheid</h4>
+    <p>Het symbool $i$ noemen we de <strong>imaginaire eenheid</strong>. Per definitie geldt:</p>
+    $$i^2 = -1$$
+  </div>
+
+  <div class="example">
+    <h4>Machten van $i$</h4>
+    <p>Uit $i^2 = -1$ volgen alle hogere machten:</p>
+    <p>
+      $i^1 = i, \quad i^2 = -1, \quad i^3 = i^2 \cdot i = -i, \quad i^4 = i^2 \cdot i^2 = (-1)(-1) = 1$
+    </p>
+    <p>Daarna herhaalt het patroon zich: $i^5 = i, \; i^6 = -1, \; \ldots$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: machten van $i$ in het vlak</h4>
+    <p class="instructions">Vermenigvuldigen met $i$ komt geometrisch overeen met een rotatie van $90°$ tegen de wijzers van de klok. Klik op de knop om de volgende macht te zien.</p>
+    <div id="jxg-machten" class="jxgbox" style="width:100%; height:380px;"></div>
+    <div class="controls">
+      <button class="btn update-btn" onclick="nextPower()">Volgende macht van $i$</button>
+      <button class="btn" onclick="resetPower()">Reset</button>
+    </div>
+    <div class="readout" id="power-readout">$i^1 = i$ — punt $(0, 1)$</div>
+  </div>
+</section>
+
+<!-- ============ COMPLEX GETAL ============ -->
+<section id="complex">
+  <h2>Wat is een complex getal?</h2>
+
+  <div class="definition">
+    <h4>Complex getal (cartesische schrijfwijze)</h4>
+    <p>De uitdrukking
+      $$z = a + bi \quad \text{met } a, b \in \mathbb{R} \text{ en } i^2 = -1$$
+      noemen we een <strong>complex getal</strong>. De verzameling van alle complexe getallen noteren we met $\mathbb{C}$.</p>
+    <p>De schrijfwijze $a + bi$ heet de <strong>cartesische schrijfwijze</strong> van $z$.</p>
+  </div>
+
+  <div class="notation">
+    Een willekeurig complex getal noteren we vaak met de letter $z$ (of $w$, $u$, $\ldots$).
+  </div>
+
+  <div class="example">
+    <h4>Enkele complexe getallen</h4>
+    <p>De volgende uitdrukkingen zijn allemaal complexe getallen:</p>
+    <p>
+      $z_1 = 3 + 4i, \quad z_2 = -2 + \tfrac{1}{2}i, \quad z_3 = 42, \quad z_4 = -7i, \quad z_5 = 1 + \pi$
+    </p>
+    <p>Bijvoorbeeld $z_1 = 3 + 4i$: hier is $a = 3$ en $b = 4$.</p>
+  </div>
+</section>
+
+<!-- ============ REEEL & IMAGINAIR DEEL ============ -->
+<section id="delen">
+  <h2>Reëel deel en imaginair deel</h2>
+
+  <div class="definition">
+    <h4>Reëel deel en imaginair deel</h4>
+    <p>Stel $z = a + bi$ met $a, b \in \mathbb{R}$. Dan noemen we:</p>
+    <ul>
+      <li>$a$ het <strong>reëel deel</strong> van $z$, genoteerd $\operatorname{Re}(z) = a$;</li>
+      <li>$b$ het <strong>imaginair deel</strong> van $z$, genoteerd $\operatorname{Im}(z) = b$.</li>
+    </ul>
+    <p class="note-warning"><strong>Let op:</strong> het imaginair deel is het reële getal $b$, <em>zonder</em> de $i$.</p>
+  </div>
+
+  <div class="example">
+    <h4>Reëel en imaginair deel bepalen</h4>
+    <table>
+      <tr><th>$z$</th><th>$\operatorname{Re}(z)$</th><th>$\operatorname{Im}(z)$</th></tr>
+      <tr><td>$3 - 2i$</td><td>$3$</td><td>$-2$</td></tr>
+      <tr><td>$-5 + 7i$</td><td>$-5$</td><td>$7$</td></tr>
+      <tr><td>$4$</td><td>$4$</td><td>$0$</td></tr>
+      <tr><td>$-3i$</td><td>$0$</td><td>$-3$</td></tr>
+      <tr><td>$\pi + \sqrt{2}\,i$</td><td>$\pi$</td><td>$\sqrt{2}$</td></tr>
+    </table>
+    <p class="note-context">In de laatste rij is $\operatorname{Im}(z) = \sqrt{2}$, <em>niet</em> $\sqrt{2}\,i$.</p>
+  </div>
+</section>
+
+<!-- ============ GELIJKHEID ============ -->
+<section id="gelijk">
+  <h2>Gelijkheid van complexe getallen</h2>
+
+  <div class="property">
+    <p>Twee complexe getallen $z_1 = a + bi$ en $z_2 = c + di$ zijn <strong>gelijk</strong> als en slechts als hun reële delen én hun imaginaire delen gelijk zijn:</p>
+    $$a + bi = c + di \iff a = c \;\text{ en }\; b = d$$
+  </div>
+
+  <p class="note-rationale">Eén vergelijking in $\mathbb{C}$ komt dus overeen met <strong>twee</strong> vergelijkingen in $\mathbb{R}$. Dat gebruiken we heel vaak bij het oplossen van complexe vergelijkingen.</p>
+
+  <div class="example">
+    <h4>Onbekenden bepalen via gelijkheid</h4>
+    <p>Bepaal $x, y \in \mathbb{R}$ zodat $(2x - 1) + (y + 3)i = 5 - 2i$.</p>
+    <p><strong>Oplossing.</strong> De gelijkheid geeft twee vergelijkingen:</p>
+    <p>
+      $2x - 1 = 5 \;\Rightarrow\; x = 3$
+      <br>
+      $y + 3 = -2 \;\Rightarrow\; y = -5$
+    </p>
+  </div>
+</section>
+
+<!-- ============ SPECIALE GEVALLEN ============ -->
+<section id="speciaal">
+  <h2>Speciale gevallen: reëel en zuiver imaginair</h2>
+
+  <div class="definition">
+    <h4>Zuiver reëel en zuiver imaginair</h4>
+    <p>Stel $z = a + bi$.</p>
+    <ul>
+      <li>Als $b = 0$ noemen we $z = a$ een <strong>(zuiver) reëel getal</strong>. Bijgevolg is $\mathbb{R} \subset \mathbb{C}$.</li>
+      <li>Als $a = 0$ noemen we $z = bi$ een <strong>(zuiver) imaginair getal</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="example">
+    <h4>Categoriseer</h4>
+    <p>
+      <ul>
+        <li>$42$ en $1 + \pi$ zijn <em>zuiver reële</em> getallen.</li>
+        <li>$42i$ en $-\tfrac{1}{3}i$ zijn <em>zuiver imaginaire</em> getallen.</li>
+        <li>$3 + 4i$ is geen van beide: het is een &lsquo;echt&rsquo; complex getal.</li>
+      </ul>
+    </p>
+  </div>
+</section>
+
+<!-- ============ COMPLEXE VLAK ============ -->
+<section id="vlak">
+  <h2>Meetkundige voorstelling: het complexe vlak</h2>
+
+  <p>Met elk complex getal $z = a + bi$ associëren we het unieke koppel $(a, b) \in \mathbb{R}^2$. Zo kunnen we $z$ voorstellen als een <strong>punt in het vlak</strong>.</p>
+
+  <div class="notation">
+    Als we het vlak op deze manier bekijken als de verzameling $\mathbb{C}$, spreken we van het <strong>complexe vlak</strong> (of Gauss-vlak).
+    <br>De horizontale as heet de <strong>reële as</strong>, de verticale as de <strong>imaginaire as</strong>.
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: sleep het punt $z$ in het complexe vlak</h4>
+    <p class="instructions">Sleep het rode punt $z$ met de muis, of stel $\operatorname{Re}(z)$ en $\operatorname{Im}(z)$ rechtstreeks in. Zie hoe de cartesische schrijfwijze $a + bi$ meebeweegt.</p>
+    <div id="jxg-vlak" class="jxgbox" style="width:100%; height:450px;"></div>
+    <div class="controls">
+      <label>$\operatorname{Re}(z) = a$
+        <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="3">
+      </label>
+      <label>$\operatorname{Im}(z) = b$
+        <input type="range" id="slider-b" min="-5" max="5" step="0.1" value="2">
+      </label>
+      <button class="btn update-btn" onclick="preset(3, 4)">$z = 3 + 4i$</button>
+      <button class="btn update-btn" onclick="preset(-2, 1)">$z = -2 + i$</button>
+      <button class="btn update-btn" onclick="preset(0, -3)">$z = -3i$</button>
+      <button class="btn update-btn" onclick="preset(4, 0)">$z = 4$</button>
+    </div>
+    <div class="readout" id="vlak-readout">z = 3 + 2i &nbsp;·&nbsp; Re(z) = 3 &nbsp;·&nbsp; Im(z) = 2</div>
+  </div>
+
+  <div class="example">
+    <h4>Enkele punten aflezen</h4>
+    <p>Bij de vaste voorbeeldwaarden hierboven hoort:</p>
+    <ul>
+      <li>$z = 3 + 4i$ &nbsp;$\leftrightarrow$&nbsp; punt $(3, 4)$: rechts en boven de oorsprong.</li>
+      <li>$z = -2 + i$ &nbsp;$\leftrightarrow$&nbsp; punt $(-2, 1)$: links en boven.</li>
+      <li>$z = -3i$ &nbsp;$\leftrightarrow$&nbsp; punt $(0, -3)$: op de imaginaire as, onder de oorsprong.</li>
+      <li>$z = 4$ &nbsp;$\leftrightarrow$&nbsp; punt $(4, 0)$: op de reële as.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MISCONCEPTIES ============ -->
+<section id="misconcepties">
+  <h2>Veelvoorkomende misconcepties</h2>
+
+  <div class="misconception">
+    <h4>&ldquo;$i = \sqrt{-1}$, dus $i$ is gewoon een wortel&rdquo;</h4>
+    <p>De notatie $\sqrt{-1}$ is verleidelijk maar leidt tot fouten. Zo zou je verkeerd kunnen redeneren:
+      $-1 = i \cdot i = \sqrt{-1}\cdot\sqrt{-1} = \sqrt{(-1)(-1)} = \sqrt{1} = 1$.</p>
+    <div class="fix">Onthoud enkel de <strong>definitie</strong>: $i^2 = -1$. De rekenregel $\sqrt{a}\sqrt{b} = \sqrt{ab}$ geldt niet voor negatieve getallen.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&ldquo;Het imaginair deel van $3 - 2i$ is $-2i$&rdquo;</h4>
+    <p>Volgens de definitie is $\operatorname{Im}(z)$ het <em>reële</em> getal $b$ in $z = a + bi$, <strong>zonder</strong> de $i$.</p>
+    <div class="fix">Correct: $\operatorname{Im}(3 - 2i) = -2$, niet $-2i$.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&ldquo;Complexe getallen kan je ordenen zoals reële&rdquo;</h4>
+    <p>Een uitdrukking als $2 + 3i > 1 + 5i$ is <strong>betekenisloos</strong>. Op $\mathbb{C}$ bestaat geen standaardordening die de rekenregels bewaart.</p>
+    <div class="fix">Je kan wel de <em>modulus</em> (lengte) van complexe getallen vergelijken: dat zijn reële getallen.</div>
+  </div>
+</section>
+
+<!-- ============ OEFENINGEN ============ -->
+<section id="oefeningen">
+  <h2>Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Vraag 1. Wat is $\operatorname{Re}(z)$ voor $z = -7 + 5i$?</p>
+    <ul class="options" data-correct="1">
+      <li data-idx="0">$5$</li>
+      <li data-idx="1">$-7$</li>
+      <li data-idx="2">$-7 + 5i$</li>
+      <li data-idx="3">$5i$</li>
+    </ul>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 2. Wat is $\operatorname{Im}(z)$ voor $z = 4 - 3i$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$-3i$</li>
+      <li data-idx="1">$3$</li>
+      <li data-idx="2">$-3$</li>
+      <li data-idx="3">$4$</li>
+    </ul>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 3. Welke bewering is correct?</p>
+    <ul class="options" data-correct="0">
+      <li data-idx="0">Elk reëel getal is ook een complex getal.</li>
+      <li data-idx="1">Elk complex getal is een reëel getal.</li>
+      <li data-idx="2">Complexe getallen kan je altijd ordenen (kleiner/groter).</li>
+      <li data-idx="3">$i^2 = 1$ per definitie.</li>
+    </ul>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 4. Voor welke $x, y \in \mathbb{R}$ geldt $(x + 2) + (3y - 1)i = 5 + 8i$?</p>
+    <ul class="options" data-correct="1">
+      <li data-idx="0">$x = 5,\; y = 8$</li>
+      <li data-idx="1">$x = 3,\; y = 3$</li>
+      <li data-idx="2">$x = 7,\; y = 9$</li>
+      <li data-idx="3">$x = 3,\; y = 9$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Uit gelijkheid: $x + 2 = 5$ en $3y - 1 = 8$. Los beide vergelijkingen op.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 5. Wat is $i^7$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$1$</li>
+      <li data-idx="1">$i$</li>
+      <li data-idx="2">$-i$</li>
+      <li data-idx="3">$-1$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">$i^7 = i^4 \cdot i^3 = 1 \cdot i^3 = i^3 = -i$.</div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<!-- ============ EXIT-TICKET ============ -->
+<section id="exit">
+  <h2>Exit-ticket</h2>
+  <div class="exit-ticket">
+    <h3>Denkopdracht — in je eigen woorden</h3>
+    <p>Beantwoord kort voor jezelf (of in je notities):</p>
+    <ol>
+      <li>Waarom volstaan de reële getallen niet om <em>elke</em> vierkantsvergelijking op te lossen? Geef één voorbeeld.</li>
+      <li>Wat is het verschil tussen $\operatorname{Im}(z)$ en het &ldquo;imaginair deel met $i$&rdquo;? Illustreer met $z = 5 - 4i$.</li>
+      <li>Waar ligt in het complexe vlak elk zuiver reëel getal? En elk zuiver imaginair getal?</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<!-- =================== SCRIPTS =================== -->
+<script>
+  // ============ JSXGraph 1: Machten van i ============
+  let boardPower, powerPoint, powerLabel, powerArrow;
+  let currentPower = 1;
+
+  function initPowerBoard() {
+    boardPower = JXG.JSXGraph.initBoard('jxg-machten', {
+      boundingbox: [-1.6, 1.6, 1.6, -1.6],
+      axis: true,
+      keepaspectratio: true,
+      showCopyright: false,
+      showNavigation: true,
+      defaultAxes: {
+        x: { name: 'Re', withLabel: true, label: { position: 'rt', offset: [-15, 15] } },
+        y: { name: 'Im', withLabel: true, label: { position: 'rt', offset: [10, -10] } }
+      }
+    });
+
+    // Eenheidscirkel
+    boardPower.create('circle', [[0,0], 1], {
+      strokeColor: '#d1d5db', strokeWidth: 1, dash: 2, fixed: true
+    });
+
+    // Vaste labels voor de vier machten
+    boardPower.create('point', [1, 0], { name: '1', size: 3, color: '#9ca3af', fixed: true, label: { offset: [8, -10] } });
+    boardPower.create('point', [0, 1], { name: 'i', size: 3, color: '#9ca3af', fixed: true, label: { offset: [8, 10] } });
+    boardPower.create('point', [-1, 0], { name: '-1', size: 3, color: '#9ca3af', fixed: true, label: { offset: [-20, -10] } });
+    boardPower.create('point', [0, -1], { name: '-i', size: 3, color: '#9ca3af', fixed: true, label: { offset: [8, -14] } });
+
+    updatePowerVisual();
+  }
+
+  function getPowerCoords(n) {
+    const mod4 = ((n % 4) + 4) % 4;
+    return [[1,0],[0,1],[-1,0],[0,-1]][mod4];
+  }
+
+  function powerLabelText(n) {
+    const mod4 = ((n % 4) + 4) % 4;
+    const val = ['1','i','-1','-i'][mod4];
+    return { display: `i^{${n}} = ${val}`, coord: getPowerCoords(n), val };
+  }
+
+  function updatePowerVisual() {
+    if (powerArrow) boardPower.removeObject(powerArrow);
+    if (powerPoint) boardPower.removeObject(powerPoint);
+
+    const [x, y] = getPowerCoords(currentPower);
+    powerArrow = boardPower.create('arrow', [[0,0],[x,y]], {
+      strokeColor: '#ef4444', strokeWidth: 3, fixed: true
+    });
+    powerPoint = boardPower.create('point', [x, y], {
+      name: 'i^' + currentPower,
+      size: 5, color: '#ef4444', fixed: true,
+      label: { offset: [12, 12], fontSize: 14, color: '#ef4444' }
+    });
+
+    const info = powerLabelText(currentPower);
+    document.getElementById('power-readout').innerHTML =
+      `i<sup>${currentPower}</sup> = ${info.val} — punt (${x}, ${y})`;
+  }
+
+  function nextPower() {
+    currentPower++;
+    if (currentPower > 12) currentPower = 1;
+    updatePowerVisual();
+  }
+  function resetPower() {
+    currentPower = 1;
+    updatePowerVisual();
+  }
+
+  // ============ JSXGraph 2: Complexe vlak interactief ============
+  let boardVlak, zPoint, zArrow, xProj, yProj, xSeg, ySeg, zLabel;
+
+  function initVlakBoard() {
+    boardVlak = JXG.JSXGraph.initBoard('jxg-vlak', {
+      boundingbox: [-6, 6, 6, -6],
+      axis: true,
+      grid: true,
+      keepaspectratio: true,
+      showCopyright: false,
+      showNavigation: true,
+      defaultAxes: {
+        x: { name: 'Re (reële as)', withLabel: true,
+             label: { position: 'rt', offset: [-90, 15], fontSize: 12, color: '#1e3a8a' } },
+        y: { name: 'Im (imaginaire as)', withLabel: true,
+             label: { position: 'rt', offset: [8, -10], fontSize: 12, color: '#1e3a8a' } }
+      }
+    });
+
+    // Startpositie
+    zPoint = boardVlak.create('point', [3, 2], {
+      name: 'z',
+      size: 6, color: '#ef4444',
+      label: { offset: [12, 12], fontSize: 16, color: '#ef4444', fontStyle: 'italic' }
+    });
+
+    // Vector van oorsprong naar z
+    zArrow = boardVlak.create('arrow', [[0,0], zPoint], {
+      strokeColor: '#3b82f6', strokeWidth: 2, fixed: true
+    });
+
+    // Projectie op de assen
+    xProj = boardVlak.create('point', [() => zPoint.X(), 0], {
+      name: 'a', size: 3, color: '#10b981', fixed: true,
+      label: { offset: [-5, -15], color: '#10b981' }
+    });
+    yProj = boardVlak.create('point', [0, () => zPoint.Y()], {
+      name: 'b', size: 3, color: '#f59e0b', fixed: true,
+      label: { offset: [-18, 0], color: '#f59e0b' }
+    });
+
+    // Stippellijnen naar de assen
+    xSeg = boardVlak.create('segment', [zPoint, xProj], {
+      strokeColor: '#10b981', dash: 2, strokeWidth: 1
+    });
+    ySeg = boardVlak.create('segment', [zPoint, yProj], {
+      strokeColor: '#f59e0b', dash: 2, strokeWidth: 1
+    });
+
+    // Update readout wanneer punt beweegt
+    zPoint.on('drag', updateReadout);
+    updateReadout();
+  }
+
+  function fmt(n) {
+    return (Math.round(n * 10) / 10).toFixed(1);
+  }
+
+  function updateReadout() {
+    const a = fmt(zPoint.X());
+    const b = fmt(zPoint.Y());
+    const bAbs = fmt(Math.abs(zPoint.Y()));
+    const sign = zPoint.Y() >= 0 ? '+' : '−';
+    document.getElementById('vlak-readout').innerHTML =
+      `z = ${a} ${sign} ${bAbs}i &nbsp;·&nbsp; Re(z) = ${a} &nbsp;·&nbsp; Im(z) = ${b}`;
+
+    // Sync sliders
+    document.getElementById('slider-a').value = zPoint.X();
+    document.getElementById('slider-b').value = zPoint.Y();
+  }
+
+  function preset(a, b) {
+    zPoint.moveTo([a, b], 400);
+    setTimeout(updateReadout, 450);
+  }
+
+  // ============ Init na DOM ready ============
+  window.addEventListener('load', () => {
+    initPowerBoard();
+    initVlakBoard();
+
+    // Sliders koppelen aan z-punt
+    document.getElementById('slider-a').addEventListener('input', (e) => {
+      zPoint.moveTo([parseFloat(e.target.value), zPoint.Y()]);
+      updateReadout();
+    });
+    document.getElementById('slider-b').addEventListener('input', (e) => {
+      zPoint.moveTo([zPoint.X(), parseFloat(e.target.value)]);
+      updateReadout();
+    });
+  });
+
+  // ============ Oefeningen: klik-feedback ============
+  document.querySelectorAll('.question-block .options').forEach(list => {
+    const correct = parseInt(list.dataset.correct, 10);
+    const feedback = Array.from(list.parentNode.querySelectorAll('.feedback'))
+      .filter(f => !f.classList.contains('hint-box'))[0];
+    list.querySelectorAll('li').forEach(li => {
+      li.addEventListener('click', () => {
+        const idx = parseInt(li.dataset.idx, 10);
+        // Reset
+        list.querySelectorAll('li').forEach(x => x.classList.remove('correct','wrong'));
+        if (idx === correct) {
+          li.classList.add('correct');
+          feedback.className = 'feedback correct show';
+          feedback.textContent = 'Correct!';
+        } else {
+          li.classList.add('wrong');
+          const correctLi = list.querySelector(`li[data-idx="${correct}"]`);
+          if (correctLi) correctLi.classList.add('correct');
+          feedback.className = 'feedback wrong show';
+          feedback.textContent = 'Niet juist. Kijk goed naar de definitie en probeer opnieuw.';
+        }
+      });
+    });
+  });
+
+  // ============ Hint toggle ============
+  function toggleHint(btn) {
+    const hint = btn.nextElementSibling;
+    hint.classList.toggle('hidden');
+    hint.classList.toggle('show');
+  }
+</script>
+
+</body>
+</html>

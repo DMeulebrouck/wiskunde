@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complexe getallen: goniometrische schrijfwijze</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #d1d5db;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--dark);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fafafa;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+  header h1::before { content: "🧮 "; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+  header .warning {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 0.9em;
+    font-style: italic;
+  }
+  header .warning::before { content: "⚠️ "; }
+  nav {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex; flex-wrap: wrap; gap: 12px;
+  }
+  nav a {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  nav a:hover { background: var(--secondary); color: white; }
+  section {
+    background: white;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--secondary);
+  }
+  section h2 {
+    color: var(--primary);
+    border-bottom: 2px solid var(--light);
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  section h3 { color: var(--secondary); margin-top: 25px; }
+  #intro h2::before      { content: "🚀 "; }
+  #modulus h2::before    { content: "📏 "; }
+  #argument h2::before   { content: "🧭 "; }
+  #gonio h2::before      { content: "📐 "; }
+  #omzet h2::before      { content: "🔄 "; }
+  #uniek h2::before      { content: "♾️ "; }
+  #product h2::before    { content: "✖️ "; }
+  #inverse h2::before    { content: "➗ "; }
+  #misconcepties h2::before { content: "⚠️ "; }
+  #oefeningen h2::before { content: "✏️ "; }
+  #exit h2::before       { content: "🎯 "; }
+  .definition {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-left: 5px solid var(--primary);
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin: 18px 0;
+  }
+  .definition::before {
+    content: "📖 Definitie";
+    display: block;
+    font-size: 0.8em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .definition h4 { margin: 0 0 8px 0; color: var(--primary); }
+  .example {
+    background: #f0fdf4;
+    border-left: 5px solid var(--success);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .example::before {
+    content: "🔎 Voorbeeld";
+    display: block;
+    font-size: 0.8em;
+    color: #065f46;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .example h4 { margin: 0 0 8px 0; color: #065f46; }
+  .property {
+    background: #fefce8;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .property::before {
+    content: "🔔 Eigenschap";
+    display: block;
+    font-size: 0.8em;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .notation {
+    background: var(--light);
+    border-left: 4px solid var(--secondary);
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 0.95em;
+  }
+  .notation::before {
+    content: "📎 Notatie";
+    display: block;
+    font-size: 0.75em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .misconception {
+    background: #fef3c7;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+  }
+  .misconception h4 { color: #92400e; margin-top: 0; }
+  .misconception h4::before { content: "❗ "; }
+  .misconception .fix {
+    background: #d1fae5;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+    border-left: 3px solid var(--success);
+  }
+  .misconception .fix::before { content: "✅ "; font-weight: bold; }
+  .visualization {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+  }
+  .visualization h4 { margin-top: 0; color: var(--primary); }
+  .visualization h4::before { content: "🔍 "; }
+  .controls {
+    background: var(--light);
+    padding: 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    display: flex; flex-wrap: wrap; gap: 15px; align-items: center;
+  }
+  .controls label {
+    display: flex; flex-direction: column;
+    font-size: 0.9em; font-weight: 600; gap: 4px;
+  }
+  .controls input[type="range"] { width: 180px; }
+  .controls input[type="number"] {
+    width: 80px; padding: 4px;
+    border: 1px solid var(--border); border-radius: 4px;
+  }
+  .instructions {
+    background: #dbeafe;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--secondary);
+  }
+  .instructions::before { content: "📝 "; }
+  .readout {
+    background: var(--dark);
+    color: #e5e7eb;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.95em;
+    margin-top: 10px;
+    line-height: 1.7;
+  }
+  .jxgbox { border-radius: 6px; border: 1px solid var(--border); }
+  .question-block {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    padding: 15px; margin: 12px 0; border-radius: 6px;
+  }
+  .question-block p.question { font-weight: 600; margin-top: 0; }
+  .options { list-style: none; padding: 0; }
+  .options li {
+    padding: 8px 12px; margin: 5px 0;
+    background: white; border: 1px solid var(--border);
+    border-radius: 4px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .options li:hover { background: #e0e7ff; border-color: var(--secondary); }
+  .options li.correct { background: #d1fae5; border-color: var(--success); }
+  .options li.wrong { background: #fee2e2; border-color: var(--danger); }
+  .feedback {
+    margin-top: 10px; padding: 10px;
+    border-radius: 4px; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d1fae5; color: #065f46; }
+  .feedback.wrong { background: #fee2e2; color: #991b1b; }
+  .feedback.hint-box {
+    background: #ffedd5; color: #9a3412;
+    border-left: 3px solid #f59e0b;
+  }
+  .feedback.correct::before { content: "✅ "; }
+  .feedback.wrong::before { content: "❌ "; }
+  .feedback.hint-box::before { content: "💡 "; }
+  .hidden { display: none !important; }
+  .btn {
+    background: var(--secondary); color: white; border: none;
+    padding: 8px 16px; border-radius: 4px; cursor: pointer;
+    font-size: 0.9em; margin: 5px 5px 5px 0;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--primary); }
+  .btn.hint { background: var(--accent); }
+  .btn.hint::before { content: "💡 "; }
+  .btn.update-btn { background: var(--secondary); }
+  .btn.update-btn::before { content: "🔄 "; }
+  .exit-ticket {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-left: 5px solid var(--accent);
+    padding: 20px 25px; border-radius: 8px; margin: 15px 0;
+  }
+  .exit-ticket h3 { color: #92400e; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+  th { background: var(--light); color: var(--primary); }
+  .note-rationale::before { content: "💡 "; }
+  .note-context::before   { content: "📎 "; }
+  .note-warning::before   { content: "⚠️ "; }
+  footer {
+    text-align: center; padding: 20px;
+    color: #6b7280; font-size: 0.9em;
+    border-top: 1px solid var(--border); margin-top: 30px;
+  }
+  footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+  .katex { font-size: 1.05em; }
+  .katex-display { margin: 0.8em 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Complexe getallen: goniometrische schrijfwijze</h1>
+  <p class="subtitle">Modulus, argument en de polaire vorm $z = r(\cos\theta + i\sin\theta)$</p>
+  <div class="warning">Sleep de complexe getallen in de applets en zie hoe vermenigvuldigen neerkomt op <em>roteren en schalen</em>.</div>
+</header>
+
+<nav>
+  <a href="#intro">🚀 Waarom?</a>
+  <a href="#modulus">📏 Modulus</a>
+  <a href="#argument">🧭 Argument</a>
+  <a href="#gonio">📐 Gonio-vorm</a>
+  <a href="#omzet">🔄 Omzetting</a>
+  <a href="#uniek">♾️ Uniciteit</a>
+  <a href="#product">✖️ Product</a>
+  <a href="#inverse">➗ Inverse</a>
+  <a href="#misconcepties">⚠️ Misconcepties</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+  <a href="#exit">🎯 Exit-ticket</a>
+</nav>
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <h2>Waarom een tweede schrijfwijze?</h2>
+  <p>De <strong>cartesische schrijfwijze</strong> $z = a + bi$ is handig om complexe getallen op te tellen en af te trekken. Voor <strong>vermenigvuldigen, delen, machten en wortels</strong> is een andere schrijfwijze veel efficiënter: de <strong>goniometrische</strong> (of polaire) schrijfwijze.</p>
+  <p>Het idee: in plaats van een punt in het complexe vlak te beschrijven met cartesische coördinaten $(a, b)$, gebruiken we <strong>poolcoördinaten</strong> $(r, \theta)$:</p>
+  <ul>
+    <li>$r$ = <strong>afstand</strong> van $z$ tot de oorsprong,</li>
+    <li>$\theta$ = <strong>hoek</strong> die de voerstraal $\overrightarrow{Oz}$ maakt met de positieve reële as.</li>
+  </ul>
+  <p class="note-rationale">Vermenigvuldigen wordt dan: <em>moduli vermenigvuldigen, argumenten optellen</em>. Geometrisch is dat gewoon <em>roteren en schalen</em>. Veel eleganter dan haakjes uitwerken.</p>
+</section>
+
+<!-- ============ MODULUS ============ -->
+<section id="modulus">
+  <h2>Modulus van een complex getal</h2>
+
+  <div class="definition">
+    <h4>Modulus</h4>
+    <p>De <strong>modulus</strong> van $z = a + bi$ is de afstand van het punt $(a, b)$ tot de oorsprong. We noteren die met $|z|$ of $r$:</p>
+    $$|z| = r = \sqrt{a^2 + b^2}.$$
+  </div>
+
+  <div class="notation">
+    De notatie $|z|$ veralgemeent de absolute waarde uit $\mathbb{R}$: voor een reëel getal $z = a$ geldt $|z| = \sqrt{a^2} = |a|$.
+  </div>
+
+  <div class="example">
+    <h4>Enkele moduli berekenen</h4>
+    <table>
+      <tr><th>$z$</th><th>Berekening</th><th>$|z|$</th></tr>
+      <tr><td>$3 + 4i$</td><td>$\sqrt{3^2 + 4^2} = \sqrt{25}$</td><td>$5$</td></tr>
+      <tr><td>$1 + i$</td><td>$\sqrt{1 + 1}$</td><td>$\sqrt{2}$</td></tr>
+      <tr><td>$-7i$</td><td>$\sqrt{0 + 49}$</td><td>$7$</td></tr>
+      <tr><td>$-4$</td><td>$\sqrt{16 + 0}$</td><td>$4$</td></tr>
+      <tr><td>$i$</td><td>$\sqrt{0 + 1}$</td><td>$1$</td></tr>
+    </table>
+    <p class="note-context">Alle complexe getallen met $|z| = 1$ liggen op de <strong>eenheidscirkel</strong>.</p>
+  </div>
+</section>
+
+<!-- ============ ARGUMENT ============ -->
+<section id="argument">
+  <h2>Argument van een complex getal</h2>
+
+  <div class="definition">
+    <h4>Argument</h4>
+    <p>Zij $z \neq 0$ met beeldpunt $P$ in het complexe vlak. Het <strong>argument</strong> van $z$, genoteerd $\arg(z)$ of $\theta$, is de <strong>hoek</strong> (in radialen, in tegenwijzerzin) die de halfrechte $\overrightarrow{OP}$ maakt met de positieve reële as.</p>
+  </div>
+
+  <p class="note-warning"><strong>Belangrijk:</strong> het argument is enkel gedefinieerd voor $z \neq 0$ (voor $z = 0$ is er geen &laquo;richting&raquo;). Bovendien is $\theta$ slechts <strong>op een veelvoud van $2\pi$ na</strong> bepaald: $\theta$ en $\theta + 2k\pi$ ($k \in \mathbb{Z}$) geven hetzelfde punt.</p>
+
+  <div class="example">
+    <h4>Argumenten aflezen</h4>
+    <table>
+      <tr><th>$z$</th><th>Positie</th><th>$\arg(z)$</th></tr>
+      <tr><td>$1$</td><td>positieve reële as</td><td>$0$</td></tr>
+      <tr><td>$i$</td><td>positieve imaginaire as</td><td>$\dfrac{\pi}{2}$</td></tr>
+      <tr><td>$-1$</td><td>negatieve reële as</td><td>$\pi$</td></tr>
+      <tr><td>$-i$</td><td>negatieve imaginaire as</td><td>$\dfrac{3\pi}{2}$ (of $-\dfrac{\pi}{2}$)</td></tr>
+      <tr><td>$1 + i$</td><td>bissectrice eerste kwadrant</td><td>$\dfrac{\pi}{4}$</td></tr>
+    </table>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: sleep $z$ en zie $r$ en $\theta$ meebewegen</h4>
+    <p class="instructions">Sleep het rode punt $z$. De blauwe voerstraal toont $r = |z|$; de oranje boog toont $\theta = \arg(z)$, gemeten in tegenwijzerzin vanaf de positieve reële as. De rasterlijnen zijn vierkantjes zodat afstanden en hoeken correct zijn.</p>
+    <div id="jxg-polar" class="jxgbox" style="width:100%; height:480px;"></div>
+    <div class="controls">
+      <button class="btn update-btn" onclick="setZPolar(3, 4)">$z = 3 + 4i$</button>
+      <button class="btn update-btn" onclick="setZPolar(1, 1)">$z = 1 + i$</button>
+      <button class="btn update-btn" onclick="setZPolar(-2, 0)">$z = -2$</button>
+      <button class="btn update-btn" onclick="setZPolar(0, -3)">$z = -3i$</button>
+      <button class="btn update-btn" onclick="setZPolar(-1, -1)">$z = -1 - i$</button>
+    </div>
+    <div class="readout" id="polar-readout">z = 3 + 4i · r = 5.00 · θ = 0.93 rad ≈ 53.13°</div>
+  </div>
+</section>
+
+<!-- ============ GONIOMETRISCHE VORM ============ -->
+<section id="gonio">
+  <h2>De goniometrische schrijfwijze</h2>
+
+  <div class="definition">
+    <h4>Goniometrische (of polaire) schrijfwijze</h4>
+    <p>Elk complex getal $z \neq 0$ met modulus $r$ en argument $\theta$ kan geschreven worden als</p>
+    $$\boxed{\; z = r\bigl(\cos\theta + i\sin\theta\bigr) \;}$$
+    <p>Deze schrijfwijze heet de <strong>goniometrische</strong> (of polaire) vorm van $z$. Het koppel $(r, \theta)$ zijn de <strong>poolcoördinaten</strong> van $z$.</p>
+  </div>
+
+  <div class="example">
+    <h4>Voorbeeld — omzetten naar goniometrische vorm</h4>
+    <p>Voor $z = i$ is $r = 1$ en $\theta = \dfrac{\pi}{2}$, dus</p>
+    $$z = \cos\frac{\pi}{2} + i\sin\frac{\pi}{2}.$$
+    <p>Voor $z = 1 + i$ is $r = \sqrt{2}$ en $\theta = \dfrac{\pi}{4}$, dus</p>
+    $$z = \sqrt{2}\!\left(\cos\frac{\pi}{4} + i\sin\frac{\pi}{4}\right).$$
+    <p>Voor $z = -4$ is $r = 4$ en $\theta = \pi$, dus</p>
+    $$z = 4(\cos\pi + i\sin\pi).$$
+  </div>
+</section>
+
+<!-- ============ OMZETTING ============ -->
+<section id="omzet">
+  <h2>Omzetting tussen cartesische en polaire vorm</h2>
+
+  <div class="property">
+    <p>Voor $z = a + bi = r(\cos\theta + i\sin\theta)$ gelden de <strong>overgangsformules</strong>:</p>
+    <p style="text-align:center;">
+      <strong>Polair &rarr; cartesisch:</strong> &nbsp; $a = r\cos\theta,\quad b = r\sin\theta$
+    </p>
+    <p style="text-align:center;">
+      <strong>Cartesisch &rarr; polair:</strong> &nbsp; $r = \sqrt{a^2 + b^2},\quad \tan\theta = \dfrac{b}{a}\;(a \neq 0)$
+    </p>
+  </div>
+
+  <p class="note-warning"><strong>Kwadrant opletten:</strong> uit $\tan\theta = b/a$ alleen kan je $\theta$ niet uniek bepalen — de tangens heeft periode $\pi$, niet $2\pi$. Kijk altijd in welk kwadrant $(a, b)$ ligt om het juiste argument te vinden.</p>
+
+  <div class="example">
+    <h4>Voorbeeld — cartesisch $\to$ polair met kwadrantcorrectie</h4>
+    <p>Zet $z = -1 - i$ om naar polaire vorm.</p>
+    <p><strong>Modulus:</strong> $r = \sqrt{(-1)^2 + (-1)^2} = \sqrt{2}$.</p>
+    <p><strong>Argument:</strong> $\tan\theta = \dfrac{-1}{-1} = 1$, dus mogelijk $\theta = \dfrac{\pi}{4}$ of $\theta = \dfrac{\pi}{4} + \pi = \dfrac{5\pi}{4}$.</p>
+    <p>Het punt $(-1, -1)$ ligt in het <em>derde</em> kwadrant, dus $\theta = \dfrac{5\pi}{4}$. Bijgevolg:</p>
+    $$z = \sqrt{2}\!\left(\cos\frac{5\pi}{4} + i\sin\frac{5\pi}{4}\right).$$
+  </div>
+
+  <div class="example">
+    <h4>Voorbeeld — polair $\to$ cartesisch</h4>
+    <p>Zet $z = 2\!\left(\cos\dfrac{\pi}{6} + i\sin\dfrac{\pi}{6}\right)$ om naar cartesische vorm.</p>
+    <p>$a = 2\cos\dfrac{\pi}{6} = 2 \cdot \dfrac{\sqrt{3}}{2} = \sqrt{3}$</p>
+    <p>$b = 2\sin\dfrac{\pi}{6} = 2 \cdot \dfrac{1}{2} = 1$</p>
+    <p>Dus $z = \sqrt{3} + i$.</p>
+  </div>
+</section>
+
+<!-- ============ UNICITEIT ============ -->
+<section id="uniek">
+  <h2>Uniciteit van het argument</h2>
+
+  <p>Omdat $\theta$ en $\theta + 2\pi$ hetzelfde punt beschrijven, heeft elk complex getal $z \neq 0$ <strong>oneindig veel</strong> goniometrische schrijfwijzes:</p>
+
+  <div class="property">
+    $$z = r\bigl(\cos(\theta + 2k\pi) + i\sin(\theta + 2k\pi)\bigr), \quad k \in \mathbb{Z}.$$
+  </div>
+
+  <p>Om een unieke vorm te krijgen, kiest men gewoonlijk het argument in een <strong>vast interval</strong>, bijvoorbeeld $\theta \in [0, 2\pi)$ of $\theta \in (-\pi, \pi]$.</p>
+
+  <div class="example">
+    <h4>Voorbeeld — hetzelfde getal, verschillende argumenten</h4>
+    <p>Voor $z = i$ zijn alle volgende schrijfwijzes correct:</p>
+    <p>
+      $z = \cos\dfrac{\pi}{2} + i\sin\dfrac{\pi}{2}$
+      &nbsp;&nbsp;
+      $= \cos\dfrac{5\pi}{2} + i\sin\dfrac{5\pi}{2}$
+      &nbsp;&nbsp;
+      $= \cos\!\left(-\dfrac{3\pi}{2}\right) + i\sin\!\left(-\dfrac{3\pi}{2}\right).$
+    </p>
+    <p>Kiezen we $\theta \in [0, 2\pi)$, dan is $\theta = \dfrac{\pi}{2}$ de standaardkeuze.</p>
+  </div>
+</section>
+
+<!-- ============ PRODUCT ============ -->
+<section id="product">
+  <h2>Vermenigvuldigen: rotatie en schaling</h2>
+
+  <p>Neem $z_1 = r_1(\cos\theta_1 + i\sin\theta_1)$ en $z_2 = r_2(\cos\theta_2 + i\sin\theta_2)$. Uitwerken van het product en toepassen van de som-formules voor sinus en cosinus geeft:</p>
+
+  <div class="property">
+    $$z_1 \cdot z_2 = r_1 r_2\,\bigl(\cos(\theta_1 + \theta_2) + i\sin(\theta_1 + \theta_2)\bigr).$$
+    <p>In woorden: <strong>moduli vermenigvuldigen</strong>, <strong>argumenten optellen</strong>.</p>
+  </div>
+
+  <p class="note-rationale">Geometrisch: vermenigvuldigen met $z_2 = (r_2, \theta_2)$ betekent <strong>roteren</strong> over hoek $\theta_2$ en <strong>schalen</strong> met factor $r_2$.</p>
+
+  <div class="example">
+    <h4>Voorbeeld — snel vermenigvuldigen</h4>
+    <p>Bereken $z_1 \cdot z_2$ met $z_1 = 2\!\left(\cos\dfrac{\pi}{6} + i\sin\dfrac{\pi}{6}\right)$ en $z_2 = 3\!\left(\cos\dfrac{\pi}{3} + i\sin\dfrac{\pi}{3}\right)$.</p>
+    <p>Moduli vermenigvuldigen: $2 \cdot 3 = 6$.<br>
+       Argumenten optellen: $\dfrac{\pi}{6} + \dfrac{\pi}{3} = \dfrac{\pi}{2}$.</p>
+    <p>Dus $z_1 \cdot z_2 = 6\!\left(\cos\dfrac{\pi}{2} + i\sin\dfrac{\pi}{2}\right) = 6i$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: vermenigvuldigen als rotatie + schaling</h4>
+    <p class="instructions">Sleep $z_1$ (blauw) en $z_2$ (groen). Het rode punt is het product $z_1 \cdot z_2$. Merk op: de modulus van het product is $|z_1| \cdot |z_2|$ en het argument is $\arg(z_1) + \arg(z_2)$. Als $|z_2| = 1$ krijg je een zuivere rotatie.</p>
+    <div id="jxg-product" class="jxgbox" style="width:100%; height:500px;"></div>
+    <div class="controls">
+      <button class="btn update-btn" onclick="setProduct(1, 1, 1, 0)">$z_1 = 1+i,\; z_2 = 1$</button>
+      <button class="btn update-btn" onclick="setProduct(2, 0, 0, 1)">$z_1 = 2,\; z_2 = i$ (rotatie $90°$)</button>
+      <button class="btn update-btn" onclick="setProduct(1, 1, 1, 1)">$z_1 = z_2 = 1+i$ (kwadraat)</button>
+    </div>
+    <div class="readout" id="product-readout">z₁ · z₂ = ?</div>
+  </div>
+</section>
+
+<!-- ============ INVERSE ============ -->
+<section id="inverse">
+  <h2>Inverse in goniometrische vorm</h2>
+
+  <div class="property">
+    <p>Voor $z = r(\cos\theta + i\sin\theta) \neq 0$ is de inverse:</p>
+    $$\frac{1}{z} = \frac{1}{r}\bigl(\cos(-\theta) + i\sin(-\theta)\bigr).$$
+    <p>Dus: <strong>modulus wordt $1/r$</strong>, <strong>argument wordt $-\theta$</strong>.</p>
+  </div>
+
+  <p>Controle: $z \cdot \dfrac{1}{z}$ heeft modulus $r \cdot \dfrac{1}{r} = 1$ en argument $\theta + (-\theta) = 0$, dus is gelijk aan $1(\cos 0 + i\sin 0) = 1$. $\;\checkmark$</p>
+
+  <div class="example">
+    <h4>Voorbeeld — inverse berekenen</h4>
+    <p>Voor $z = 2\!\left(\cos\dfrac{\pi}{3} + i\sin\dfrac{\pi}{3}\right)$ is</p>
+    $$\frac{1}{z} = \frac{1}{2}\!\left(\cos\!\left(-\dfrac{\pi}{3}\right) + i\sin\!\left(-\dfrac{\pi}{3}\right)\right).$$
+    <p>Uitgewerkt: $\dfrac{1}{z} = \dfrac{1}{2}\!\left(\dfrac{1}{2} - i\dfrac{\sqrt{3}}{2}\right) = \dfrac{1}{4} - \dfrac{\sqrt{3}}{4}i$.</p>
+  </div>
+</section>
+
+<!-- ============ MISCONCEPTIES ============ -->
+<section id="misconcepties">
+  <h2>Veelvoorkomende misconcepties</h2>
+
+  <div class="misconception">
+    <h4>&laquo;Uit $\tan\theta = b/a$ volgt meteen $\theta = \arctan(b/a)$&raquo;</h4>
+    <p>De arctangens geeft enkel waarden in $(-\pi/2, \pi/2)$, dus voor punten in het tweede of derde kwadrant krijg je een fout argument. Voor $z = -1 - i$ zou $\arctan(1) = \pi/4$ suggereren dat $z$ in het eerste kwadrant ligt.</p>
+    <div class="fix">Kijk altijd naar het teken van $a$ en $b$ om het kwadrant te bepalen, en corrigeer met $\pm\pi$.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&laquo;Het argument van $z = 0$ is $0$&raquo;</h4>
+    <p>Voor $z = 0$ bestaat er geen richting: het argument is <strong>niet gedefinieerd</strong>. Enkel de modulus is bepaald: $|0| = 0$.</p>
+    <div class="fix">Beperk alle uitspraken over $\arg(z)$ tot $z \neq 0$.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&laquo;$\cos\theta + i\sin\theta$ mag ik zomaar door $2$ vervangen&raquo;</h4>
+    <p>De uitdrukking $\cos\theta + i\sin\theta$ heeft altijd modulus $1$, maar de <em>waarde</em> hangt af van $\theta$. Ze is niet constant.</p>
+    <div class="fix">De uitdrukking $\cos\theta + i\sin\theta$ is een complex getal op de eenheidscirkel; de <strong>factor $r$</strong> ervoor bepaalt de eigenlijke afstand tot de oorsprong.</div>
+  </div>
+</section>
+
+<!-- ============ OEFENINGEN ============ -->
+<section id="oefeningen">
+  <h2>Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Vraag 1. Wat is $|z|$ voor $z = 5 - 12i$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$7$</li>
+      <li data-idx="1">$17$</li>
+      <li data-idx="2">$13$</li>
+      <li data-idx="3">$\sqrt{7}$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">$|z| = \sqrt{a^2 + b^2} = \sqrt{25 + 144}$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 2. Wat is $\arg(z)$ voor $z = -3i$? (Kies $\theta \in [0, 2\pi)$.)</p>
+    <ul class="options" data-correct="3">
+      <li data-idx="0">$0$</li>
+      <li data-idx="1">$\dfrac{\pi}{2}$</li>
+      <li data-idx="2">$\pi$</li>
+      <li data-idx="3">$\dfrac{3\pi}{2}$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">$-3i$ ligt op de <em>negatieve</em> imaginaire as, dus $\theta = 3\pi/2$ (of equivalent $-\pi/2$).</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 3. Wat is de goniometrische schrijfwijze van $z = -\sqrt{3} + i$? (Kies $\theta \in [0, 2\pi)$.)</p>
+    <ul class="options" data-correct="1">
+      <li data-idx="0">$2\!\left(\cos\dfrac{\pi}{6} + i\sin\dfrac{\pi}{6}\right)$</li>
+      <li data-idx="1">$2\!\left(\cos\dfrac{5\pi}{6} + i\sin\dfrac{5\pi}{6}\right)$</li>
+      <li data-idx="2">$2\!\left(\cos\dfrac{7\pi}{6} + i\sin\dfrac{7\pi}{6}\right)$</li>
+      <li data-idx="3">$\sqrt{2}\!\left(\cos\dfrac{5\pi}{6} + i\sin\dfrac{5\pi}{6}\right)$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">$r = \sqrt{3 + 1} = 2$. Het punt $(-\sqrt{3}, 1)$ ligt in het tweede kwadrant; $\tan\theta = -1/\sqrt{3}$ met kwadrantcorrectie geeft $\theta = 5\pi/6$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 4. Bereken $z_1 \cdot z_2$ voor $z_1 = 3\!\left(\cos\dfrac{\pi}{4} + i\sin\dfrac{\pi}{4}\right)$ en $z_2 = 2\!\left(\cos\dfrac{\pi}{4} + i\sin\dfrac{\pi}{4}\right)$.</p>
+    <ul class="options" data-correct="0">
+      <li data-idx="0">$6\!\left(\cos\dfrac{\pi}{2} + i\sin\dfrac{\pi}{2}\right) = 6i$</li>
+      <li data-idx="1">$5\!\left(\cos\dfrac{\pi}{2} + i\sin\dfrac{\pi}{2}\right)$</li>
+      <li data-idx="2">$6\!\left(\cos\dfrac{\pi}{4} + i\sin\dfrac{\pi}{4}\right)$</li>
+      <li data-idx="3">$6\!\left(\cos\dfrac{\pi}{16} + i\sin\dfrac{\pi}{16}\right)$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Moduli vermenigvuldigen: $3 \cdot 2 = 6$. Argumenten optellen: $\pi/4 + \pi/4 = \pi/2$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 5. Wat is de inverse van $z = 4\!\left(\cos\dfrac{2\pi}{3} + i\sin\dfrac{2\pi}{3}\right)$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$4\!\left(\cos\!\left(-\dfrac{2\pi}{3}\right) + i\sin\!\left(-\dfrac{2\pi}{3}\right)\right)$</li>
+      <li data-idx="1">$\dfrac{1}{4}\!\left(\cos\dfrac{2\pi}{3} + i\sin\dfrac{2\pi}{3}\right)$</li>
+      <li data-idx="2">$\dfrac{1}{4}\!\left(\cos\!\left(-\dfrac{2\pi}{3}\right) + i\sin\!\left(-\dfrac{2\pi}{3}\right)\right)$</li>
+      <li data-idx="3">$-4\!\left(\cos\dfrac{2\pi}{3} + i\sin\dfrac{2\pi}{3}\right)$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Voor $z = r(\cos\theta + i\sin\theta)$ geldt $1/z = (1/r)(\cos(-\theta) + i\sin(-\theta))$. Zowel de modulus als het argument veranderen.</div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<!-- ============ EXIT-TICKET ============ -->
+<section id="exit">
+  <h2>Exit-ticket</h2>
+  <div class="exit-ticket">
+    <h3>Denkopdracht — in je eigen woorden</h3>
+    <p>Beantwoord kort voor jezelf (of in je notities):</p>
+    <ol>
+      <li>Waarom is de goniometrische schrijfwijze zoveel efficiënter dan de cartesische bij vermenigvuldigen en machten?</li>
+      <li>Waarom bepaalt $\tan\theta = b/a$ het argument niet uniek? Hoe repareer je dat?</li>
+      <li>Wat gebeurt er meetkundig met een punt $z$ als je het vermenigvuldigt met $i$? En met $-1$? En met $2i$?</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<!-- =================== SCRIPTS =================== -->
+<script>
+  // ===== Applet 1: polair (modulus + argument) =====
+  let boardPolar, zP, arrowP, arcP;
+
+  function initPolarBoard() {
+    boardPolar = JXG.JSXGraph.initBoard('jxg-polar', {
+      boundingbox: [-6, 6, 6, -6],
+      axis: true, grid: true, keepaspectratio: true,
+      showCopyright: false, showNavigation: true,
+      defaultAxes: {
+        x: { name: 'Re', withLabel: true,
+             label: { position: 'rt', offset: [-15, 15], color: '#1e3a8a' } },
+        y: { name: 'Im', withLabel: true,
+             label: { position: 'rt', offset: [8, -10], color: '#1e3a8a' } }
+      }
+    });
+
+    // Eenheidscirkel als referentie
+    boardPolar.create('circle', [[0,0], 1], {
+      strokeColor: '#d1d5db', strokeWidth: 1, dash: 2, fixed: true
+    });
+
+    zP = boardPolar.create('point', [3, 4], {
+      name: 'z', size: 6, color: '#ef4444',
+      label: { offset: [12, 12], fontSize: 16, color: '#ef4444', fontStyle: 'italic' }
+    });
+
+    // Voerstraal Oz (r)
+    arrowP = boardPolar.create('arrow', [[0,0], zP], {
+      strokeColor: '#3b82f6', strokeWidth: 2.5, fixed: true
+    });
+
+    // Boog voor argument (tussen positieve x-as en Oz)
+    const origin = boardPolar.create('point', [0,0], { visible: false, fixed: true });
+    const refPt  = boardPolar.create('point', [1, 0], { visible: false, fixed: true });
+    // Kleine boog schaalt met de afstand tot de oorsprong (radius = 1)
+    arcP = boardPolar.create('arc', [origin, refPt, zP], {
+      strokeColor: '#f59e0b', strokeWidth: 3, fixed: true
+    });
+
+    zP.on('drag', updatePolarReadout);
+    updatePolarReadout();
+  }
+
+  function updatePolarReadout() {
+    const a = zP.X(), b = zP.Y();
+    const r = Math.sqrt(a*a + b*b);
+    let theta = Math.atan2(b, a);          // (-π, π]
+    if (theta < 0) theta += 2 * Math.PI;   // → [0, 2π)
+    const deg = theta * 180 / Math.PI;
+    document.getElementById('polar-readout').innerHTML =
+      `z = ${a.toFixed(2)} ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(2)}i · ` +
+      `r = ${r.toFixed(2)} · θ = ${theta.toFixed(2)} rad ≈ ${deg.toFixed(2)}°`;
+  }
+
+  function setZPolar(a, b) {
+    zP.moveTo([a, b], 400);
+    setTimeout(updatePolarReadout, 450);
+  }
+
+  // ===== Applet 2: product als rotatie + schaling =====
+  let boardProd, z1P, z2P, prodP, arr1, arr2, arrProd;
+
+  function initProductBoard() {
+    boardProd = JXG.JSXGraph.initBoard('jxg-product', {
+      boundingbox: [-6, 6, 6, -6],
+      axis: true, grid: true, keepaspectratio: true,
+      showCopyright: false, showNavigation: true,
+      defaultAxes: {
+        x: { name: 'Re', withLabel: true,
+             label: { position: 'rt', offset: [-15, 15], color: '#1e3a8a' } },
+        y: { name: 'Im', withLabel: true,
+             label: { position: 'rt', offset: [8, -10], color: '#1e3a8a' } }
+      }
+    });
+
+    boardProd.create('circle', [[0,0], 1], {
+      strokeColor: '#d1d5db', strokeWidth: 1, dash: 2, fixed: true
+    });
+
+    z1P = boardProd.create('point', [1, 1], {
+      name: 'z₁', size: 6, color: '#3b82f6',
+      label: { offset: [12, 12], fontSize: 15, color: '#3b82f6' }
+    });
+    z2P = boardProd.create('point', [1, 1], {
+      name: 'z₂', size: 6, color: '#10b981',
+      label: { offset: [-25, 12], fontSize: 15, color: '#10b981' }
+    });
+
+    // Product als afhankelijk punt: (a1*a2 - b1*b2, a1*b2 + b1*a2)
+    prodP = boardProd.create('point', [
+      () => z1P.X() * z2P.X() - z1P.Y() * z2P.Y(),
+      () => z1P.X() * z2P.Y() + z1P.Y() * z2P.X()
+    ], {
+      name: 'z₁·z₂', size: 6, color: '#ef4444', fixed: true,
+      label: { offset: [12, 12], fontSize: 15, color: '#ef4444' }
+    });
+
+    arr1 = boardProd.create('arrow', [[0,0], z1P], {
+      strokeColor: '#3b82f6', strokeWidth: 2, fixed: true
+    });
+    arr2 = boardProd.create('arrow', [[0,0], z2P], {
+      strokeColor: '#10b981', strokeWidth: 2, fixed: true
+    });
+    arrProd = boardProd.create('arrow', [[0,0], prodP], {
+      strokeColor: '#ef4444', strokeWidth: 2.5, fixed: true
+    });
+
+    z1P.on('drag', updateProductReadout);
+    z2P.on('drag', updateProductReadout);
+    updateProductReadout();
+  }
+
+  function angle01(a, b) {
+    let t = Math.atan2(b, a);
+    if (t < 0) t += 2 * Math.PI;
+    return t;
+  }
+
+  function updateProductReadout() {
+    const a1 = z1P.X(), b1 = z1P.Y();
+    const a2 = z2P.X(), b2 = z2P.Y();
+    const r1 = Math.sqrt(a1*a1 + b1*b1), t1 = angle01(a1, b1);
+    const r2 = Math.sqrt(a2*a2 + b2*b2), t2 = angle01(a2, b2);
+    const pa = a1*a2 - b1*b2, pb = a1*b2 + b1*a2;
+    const rp = Math.sqrt(pa*pa + pb*pb), tp = angle01(pa, pb);
+    const toDeg = t => (t * 180 / Math.PI).toFixed(1);
+    document.getElementById('product-readout').innerHTML =
+      `z₁: r₁ = ${r1.toFixed(2)}, θ₁ = ${toDeg(t1)}° · ` +
+      `z₂: r₂ = ${r2.toFixed(2)}, θ₂ = ${toDeg(t2)}°<br>` +
+      `z₁·z₂: r = r₁·r₂ = ${rp.toFixed(2)}, θ = θ₁+θ₂ = ${toDeg(tp)}° · ` +
+      `cartesisch: ${pa.toFixed(2)} ${pb >= 0 ? '+' : '−'} ${Math.abs(pb).toFixed(2)}i`;
+  }
+
+  function setProduct(a1, b1, a2, b2) {
+    z1P.moveTo([a1, b1], 400);
+    z2P.moveTo([a2, b2], 400);
+    setTimeout(updateProductReadout, 450);
+  }
+
+  // ===== Init =====
+  window.addEventListener('load', () => {
+    initPolarBoard();
+    initProductBoard();
+  });
+
+  // ===== Oefeningen =====
+  document.querySelectorAll('.question-block .options').forEach(list => {
+    const correct = parseInt(list.dataset.correct, 10);
+    const feedback = Array.from(list.parentNode.querySelectorAll('.feedback'))
+      .filter(f => !f.classList.contains('hint-box'))[0];
+    list.querySelectorAll('li').forEach(li => {
+      li.addEventListener('click', () => {
+        const idx = parseInt(li.dataset.idx, 10);
+        list.querySelectorAll('li').forEach(x => x.classList.remove('correct','wrong'));
+        if (idx === correct) {
+          li.classList.add('correct');
+          feedback.className = 'feedback correct show';
+          feedback.textContent = 'Correct!';
+        } else {
+          li.classList.add('wrong');
+          const correctLi = list.querySelector(`li[data-idx="${correct}"]`);
+          if (correctLi) correctLi.classList.add('correct');
+          feedback.className = 'feedback wrong show';
+          feedback.textContent = 'Niet juist. Herbereken zorgvuldig — let op modulus, argument en kwadrant.';
+        }
+      });
+    });
+  });
+
+  function toggleHint(btn) {
+    const hint = btn.nextElementSibling;
+    hint.classList.toggle('hidden');
+    hint.classList.toggle('show');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algebraïsche functies</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$', right:'$$', display:true},
+    {left:'$',  right:'$',  display:false},
+    {left:'\\[', right:'\\]', display:true},
+    {left:'\\(', right:'\\)', display:false}
+  ], throwOnError:false});"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root {
+  --primary: #1e3a8a;
+  --secondary: #3b82f6;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --purple: #8b5cf6;
+  --light: #f3f4f6;
+  --dark: #1f2937;
+  --border: #d1d5db;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6; color: var(--dark);
+  max-width: 1100px; margin: 0 auto;
+  padding: 20px; background: #fafafa;
+}
+header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white; padding: 30px; border-radius: 12px;
+  margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+header h1::before { content: "📈 "; }
+header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+header .ai-warning {
+  background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 6px;
+  margin: 12px 0 4px 0; font-size: 0.88em; font-style: italic;
+  border-left: 3px solid rgba(255,255,255,0.6);
+}
+header .ai-warning::before { content: "⚠️ "; font-style: normal; }
+
+nav {
+  background: white; padding: 15px 20px; border-radius: 10px;
+  margin-bottom: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+nav a {
+  color: var(--secondary); text-decoration: none; font-weight: 600;
+  padding: 5px 12px; border-radius: 20px; transition: all 0.2s; font-size: 0.9em;
+}
+nav a:hover { background: var(--secondary); color: white; }
+
+section {
+  background: white; padding: 25px 30px; margin-bottom: 25px;
+  border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--secondary);
+}
+section h2 {
+  color: var(--primary); border-bottom: 2px solid var(--light);
+  padding-bottom: 10px; margin-top: 0;
+}
+section h3 { color: var(--secondary); margin-top: 25px; }
+
+#inleiding h2::before { content: "📖 "; }
+#constant h2::before { content: "➖ "; }
+#lineair h2::before { content: "📏 "; }
+#kwadratisch h2::before { content: "🎯 "; }
+#derdegraads h2::before { content: "🌊 "; }
+#machts h2::before { content: "⚡ "; }
+#wortel h2::before { content: "√ "; }
+#rationaal h2::before { content: "➗ "; }
+#oefeningen h2::before { content: "✏️ "; }
+
+.definitie {
+  background: #dbeafe; border-left: 4px solid var(--primary);
+  padding: 15px 20px; margin: 15px 0; border-radius: 6px;
+}
+.definitie h4 {
+  color: var(--primary); margin: 0 0 8px 0; font-size: 0.95em;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.definitie h4::before { content: "📖 "; }
+.definitie p:last-child { margin-bottom: 0; }
+.definitie ul { margin: 8px 0; }
+.definitie li { margin: 4px 0; }
+
+.eigenschap {
+  background: #d1fae5; border-left: 4px solid var(--success);
+  padding: 15px 20px; margin: 15px 0; border-radius: 6px;
+}
+.eigenschap h4 {
+  color: #065f46; margin: 0 0 8px 0; font-size: 0.95em;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.eigenschap h4::before { content: "🎯 "; }
+.eigenschap p:last-child { margin-bottom: 0; }
+
+.voorbeeld {
+  background: #fef3c7; border-left: 4px solid var(--accent);
+  padding: 12px 18px; margin: 12px 0; border-radius: 6px;
+}
+.voorbeeld h4 {
+  color: #78350f; margin: 0 0 6px 0; font-size: 0.9em;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.voorbeeld h4::before { content: "📌 "; }
+.voorbeeld p:last-child { margin-bottom: 0; }
+
+.opmerking {
+  background: #f3f4f6; border-left: 4px solid #6b7280;
+  padding: 12px 18px; margin: 12px 0; border-radius: 6px; font-size: 0.95em;
+}
+.opmerking h4 {
+  color: #374151; margin: 0 0 6px 0; font-size: 0.9em;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.opmerking h4::before { content: "💬 "; }
+.opmerking p:last-child { margin-bottom: 0; }
+
+.formule { text-align: center; padding: 12px 0; margin: 10px 0; }
+
+/* Wiskundige variabelen in KaTeX nooit uppercasen */
+.katex { text-transform: none !important; }
+
+.visualization {
+  background: white; border: 1px solid var(--border); border-radius: 8px;
+  padding: 15px; margin: 20px 0;
+}
+.visualization h4 { margin: 0 0 10px 0; color: var(--primary); }
+.visualization h4::before { content: "🔍 "; }
+.instructions {
+  background: #dbeafe; padding: 10px 15px; border-radius: 6px;
+  font-size: 0.9em; margin-bottom: 12px; border-left: 3px solid var(--secondary);
+}
+.instructions::before { content: "💡 "; }
+.jxgbox {
+  width: 100%; height: 400px; background: #fff;
+  border: 1px solid var(--border); border-radius: 6px;
+  margin: 0 auto; touch-action: none;
+}
+.controls {
+  background: var(--light); padding: 12px 15px; border-radius: 6px;
+  margin: 12px 0 0 0; display: flex; flex-wrap: wrap; gap: 18px;
+  align-items: center; font-size: 0.92em;
+}
+.controls .value { color: var(--primary); font-weight: 700; }
+.controls .ctrl {
+  display: flex; align-items: center; gap: 6px; min-width: 180px; flex: 1;
+}
+.controls .ctrl label { font-weight: 600; color: var(--dark); min-width: 22px; }
+.controls input[type="range"] { flex: 1; min-width: 100px; accent-color: var(--secondary); }
+.controls .num { display: inline-block; min-width: 40px; text-align: right; font-family: monospace; }
+
+/* Legende voor gemarkeerde punten */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  padding: 8px 12px; background: #f9fafb; border: 1px solid var(--border);
+  border-radius: 6px; margin-top: 10px; font-size: 0.85em;
+}
+.legend .item { display: flex; align-items: center; gap: 5px; }
+.legend .dot {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid white; box-shadow: 0 0 0 1px currentColor;
+}
+
+/* Readout naar de kenmerken */
+.kenmerken {
+  margin-top: 10px; padding: 10px 14px;
+  background: #f9fafb; border-left: 3px solid var(--secondary);
+  border-radius: 4px; font-size: 0.92em;
+}
+.kenmerken .row { margin: 3px 0; }
+.kenmerken b { color: var(--primary); }
+
+.table-wrap { overflow-x: auto; margin: 15px 0; }
+table.overz {
+  border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.92em;
+}
+table.overz th, table.overz td {
+  border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+}
+table.overz th {
+  background: var(--primary); color: white; font-weight: 600; text-align: center;
+}
+table.overz tr:nth-child(even) td { background: #f9fafb; }
+table.overz td.naam { font-weight: 600; color: var(--primary); }
+
+.question-block {
+  background: #f9fafb; border: 1px solid var(--border);
+  padding: 18px 22px; margin: 15px 0; border-radius: 6px;
+}
+.question-block p.question { font-weight: 600; margin: 0 0 8px 0; color: var(--primary); }
+.question-block .duration {
+  display: inline-block; background: var(--accent); color: white;
+  padding: 2px 10px; border-radius: 12px; font-size: 0.8em;
+  font-weight: bold; margin-left: 10px;
+}
+.btn {
+  background: var(--secondary); color: white; border: none;
+  padding: 8px 16px; border-radius: 4px; cursor: pointer;
+  font-size: 0.9em; margin: 8px 5px 0 0; transition: background 0.2s;
+  font-family: inherit;
+}
+.btn:hover { background: var(--primary); }
+.btn.solution { background: var(--success); }
+.btn.solution::before { content: "✅ "; }
+.btn.solution:hover { background: #059669; }
+.feedback {
+  margin-top: 12px; padding: 12px 15px; border-radius: 4px; display: none;
+}
+.feedback.show { display: block; }
+.feedback.solution {
+  background: #d1fae5; color: #065f46; border-left: 3px solid var(--success);
+}
+.feedback.solution::before { content: "💡 "; font-weight: bold; }
+
+footer {
+  text-align: center; padding: 20px; color: #6b7280;
+  font-size: 0.9em; border-top: 1px solid var(--border); margin-top: 30px;
+}
+footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  header { padding: 20px; }
+  header h1 { font-size: 1.6em; }
+  section { padding: 18px 20px; }
+  .jxgbox { height: 340px; }
+  .controls { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Algebraïsche functies</h1>
+  <p class="subtitle">De belangrijkste soorten en hun kenmerken op één rij</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#inleiding">📖 Inleiding</a>
+  <a href="#constant">➖ Constant</a>
+  <a href="#lineair">📏 Eerstegraads</a>
+  <a href="#kwadratisch">🎯 Tweedegraads</a>
+  <a href="#derdegraads">🌊 Derdegraads</a>
+  <a href="#machts">⚡ Machts</a>
+  <a href="#wortel">√ Wortel</a>
+  <a href="#rationaal">➗ Rationaal</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 INLEIDING ============================= -->
+<section id="inleiding">
+  <h2>1. Wat is een algebraïsche functie?</h2>
+
+  <p>Een <strong>algebraïsche functie</strong> is een reële functie waarvan het voorschrift enkel bestaat uit de basisbewerkingen (optellen, aftrekken, vermenigvuldigen, delen) en machten (inclusief wortels). Alle andere reële functies (zoals $\sin$, $\cos$, $e^x$, $\ln x$) noemt men <em>transcendent</em>.</p>
+
+  <div class="definitie">
+    <h4>Overzicht · soorten algebraïsche functies</h4>
+    <ul>
+      <li><strong>Constante functie:</strong> $f(x) = c$</li>
+      <li><strong>Eerstegraadsfunctie</strong> (lineair/affien): $f(x) = ax + b$</li>
+      <li><strong>Tweedegraadsfunctie</strong> (kwadratisch): $f(x) = ax^2 + bx + c$</li>
+      <li><strong>Derdegraadsfunctie</strong> (kubisch): $f(x) = ax^3 + bx^2 + cx + d$</li>
+      <li><strong>Machtsfunctie:</strong> $f(x) = x^n$ met $n \in \mathbb{Z}$ of $n \in \mathbb{Q}$</li>
+      <li><strong>Wortelfunctie:</strong> $f(x) = \sqrt{ax+b}$ (of hogere-orde wortels)</li>
+      <li><strong>Rationale functie:</strong> $f(x) = \dfrac{P(x)}{Q(x)}$ met $P, Q$ veeltermen</li>
+    </ul>
+    <p>Voor elk type bekijken we de <em>vorm van de grafiek</em>, de <em>nulpunten</em>, het <em>snijpunt met de $y$-as</em>, eventuele <em>extreme waarden</em> en <em>buigpunten</em>.</p>
+  </div>
+
+  <div class="opmerking">
+    <h4>Kenmerken die we systematisch berekenen</h4>
+    <p>Voor elke functie $f$ zoeken we:</p>
+    <ul>
+      <li><strong>Snijpunt met de $y$-as:</strong> $(0, f(0))$ &mdash; als $0$ tot het domein behoort.</li>
+      <li><strong>Nulpunten</strong> (snijpunten met de $x$-as): oplossingen van $f(x) = 0$.</li>
+      <li><strong>Extreme waarden</strong> (lokale max/min): daar waar $f'(x) = 0$ en $f'$ van teken verandert.</li>
+      <li><strong>Buigpunten:</strong> waar $f''(x) = 0$ en de kromming van teken verandert.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================= §2 CONSTANT ============================= -->
+<section id="constant">
+  <h2>2. Constante functie: $f(x) = c$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>constante functie</strong> heeft als voorschrift $f(x) = c$ waarbij $c \in \mathbb{R}$ een vast getal is. De uitvoer is altijd hetzelfde, onafhankelijk van $x$.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $\{c\}$</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Grafiek: een <strong>horizontale rechte</strong> op hoogte $c$.</li>
+      <li>Snijpunt $y$-as: $(0, c)$.</li>
+      <li>Nulpunten: <em>geen</em> als $c \ne 0$; oneindig veel (elke $x$) als $c = 0$.</li>
+      <li>Extrema: elke $x$ is tegelijk minimum en maximum (constant).</li>
+      <li>Buigpunten: geen.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = 3$ heeft als grafiek de horizontale lijn $y = 3$; deze snijdt de $y$-as in $(0, 3)$ en de $x$-as nergens.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Constante functie</h4>
+    <div class="instructions">Verplaats $c$ om de horizontale rechte te bewegen. Merk op dat er geen snijpunt met de $x$-as is behalve wanneer $c = 0$.</div>
+    <div id="app-const" class="jxgbox" style="height:320px"></div>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="c-c">$c=$</label>
+        <input id="c-c" type="range" min="-5" max="5" step="0.1" value="2">
+        <span class="num value" id="c-c-val">2.0</span>
+      </div>
+    </div>
+    <div class="legend"><div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div></div>
+    <div class="kenmerken" id="c-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §3 EERSTEGRAADS ============================= -->
+<section id="lineair">
+  <h2>3. Eerstegraadsfunctie: $f(x) = ax + b$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>eerstegraadsfunctie</strong> (of <em>lineaire/affiene functie</em>) heeft als voorschrift $f(x) = ax + b$ met $a, b \in \mathbb{R}$ en $a \ne 0$. De coëfficiënt $a$ heet de <strong>richtingscoëfficiënt</strong> (helling), $b$ de <strong>ordinaat aan de oorsprong</strong>.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $\mathbb{R}$</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Grafiek: een <strong>rechte lijn</strong>. Stijgend als $a &gt; 0$, dalend als $a &lt; 0$.</li>
+      <li>Snijpunt $y$-as: $(0, b)$.</li>
+      <li>Nulpunt (snijpunt $x$-as): $\left(-\dfrac{b}{a},\; 0\right)$.</li>
+      <li>Extrema: geen (de functie is strikt monotoon).</li>
+      <li>Buigpunten: geen (een rechte heeft geen kromming).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = 2x - 4$ snijdt de $y$-as in $(0, -4)$ en de $x$-as in $\left(\dfrac{4}{2}, 0\right) = (2, 0)$. De grafiek stijgt want $a = 2 &gt; 0$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Eerstegraadsfunctie</h4>
+    <div class="instructions">Verplaats $a$ en $b$. De <span style="color:var(--success);font-weight:600">groene</span> stip is het nulpunt, de <span style="color:var(--accent);font-weight:600">oranje</span> stip het snijpunt met de $y$-as.</div>
+    <div id="app-lin" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="l-a">$a=$</label><input id="l-a" type="range" min="-3" max="3" step="0.1" value="1"><span class="num value" id="l-a-val">1.0</span></div>
+      <div class="ctrl"><label for="l-b">$b=$</label><input id="l-b" type="range" min="-5" max="5" step="0.1" value="-2"><span class="num value" id="l-b-val">-2.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+    </div>
+    <div class="kenmerken" id="l-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §4 TWEEDEGRAADS ============================= -->
+<section id="kwadratisch">
+  <h2>4. Tweedegraadsfunctie: $f(x) = ax^2 + bx + c$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>tweedegraadsfunctie</strong> (of <em>kwadratische functie</em>) heeft als voorschrift $f(x) = ax^2 + bx + c$ met $a \ne 0$.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: hangt af van $a$ en de toppositie.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Grafiek: een <strong>parabool</strong>. <em>Dalparabool</em> als $a &gt; 0$, <em>bergparabool</em> als $a &lt; 0$.</li>
+      <li>Snijpunt $y$-as: $(0, c)$.</li>
+      <li>Nulpunten: bepaald door de discriminant $D = b^2 - 4ac$: $$x = \dfrac{-b \pm \sqrt{D}}{2a}.$$ $D &gt; 0$: twee nulpunten; $D = 0$: één (dubbel); $D &lt; 0$: geen reële nulpunten.</li>
+      <li>Extremum (de <strong>top</strong>): $\left(-\dfrac{b}{2a},\; c - \dfrac{b^2}{4a}\right)$. Minimum als $a &gt; 0$, maximum als $a &lt; 0$.</li>
+      <li>Buigpunten: geen (de kromming $f''(x) = 2a$ is constant).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = x^2 - 4x + 3$. Snijpunt $y$-as: $(0, 3)$. Discriminant $D = 16 - 12 = 4$, dus nulpunten $x = \dfrac{4 \pm 2}{2} = 3$ of $1$. Top op $x = 2$, $y = 4 - 8 + 3 = -1$: minimum $(2, -1)$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 4.1 — Tweedegraadsfunctie</h4>
+    <div class="instructions">Verstel $a$, $b$ en $c$ en bekijk hoe de <span style="color:var(--success);font-weight:600">nulpunten</span>, het <span style="color:var(--accent);font-weight:600">snijpunt met de $y$-as</span> en de <span style="color:var(--danger);font-weight:600">top</span> meebewegen.</div>
+    <div id="app-kw" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="q-a">$a=$</label><input id="q-a" type="range" min="-2" max="2" step="0.1" value="1"><span class="num value" id="q-a-val">1.0</span></div>
+      <div class="ctrl"><label for="q-b">$b=$</label><input id="q-b" type="range" min="-5" max="5" step="0.1" value="-4"><span class="num value" id="q-b-val">-4.0</span></div>
+      <div class="ctrl"><label for="q-c">$c=$</label><input id="q-c" type="range" min="-5" max="5" step="0.1" value="3"><span class="num value" id="q-c-val">3.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extremum (top)</div>
+    </div>
+    <div class="kenmerken" id="q-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §5 DERDEGRAADS ============================= -->
+<section id="derdegraads">
+  <h2>5. Derdegraadsfunctie: $f(x) = ax^3 + bx^2 + cx + d$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>derdegraadsfunctie</strong> (of <em>kubische functie</em>) heeft als voorschrift $f(x) = ax^3 + bx^2 + cx + d$ met $a \ne 0$.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $\mathbb{R}$</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Grafiek: een <strong>S-vormige</strong> kromme (bij twee extrema) of een monotone kromme (bij geen extrema).</li>
+      <li>Snijpunt $y$-as: $(0, d)$.</li>
+      <li>Nulpunten: <em>minstens één</em>, maximaal drie reële nulpunten.</li>
+      <li>Extrema: waar $f'(x) = 3ax^2 + 2bx + c = 0$. Discriminant $D_1 = 4b^2 - 12ac$: als $D_1 &gt; 0$ zijn er twee extrema (één lokaal max, één lokaal min); als $D_1 \le 0$ zijn er geen (functie is monotoon).</li>
+      <li><strong>Buigpunt:</strong> exact één, op $x = -\dfrac{b}{3a}$ (waar $f''(x) = 6ax + 2b = 0$).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = x^3 - 3x + 1$. Snijpunt $y$-as: $(0, 1)$. Afgeleide $f'(x) = 3x^2 - 3 = 0 \Rightarrow x = \pm 1$, dus extrema in $(-1, 3)$ (max) en $(1, -1)$ (min). Buigpunt op $x = 0$, dus $(0, 1)$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Derdegraadsfunctie</h4>
+    <div class="instructions">Beweeg de coëfficiënten en observeer hoe de <span style="color:var(--danger);font-weight:600">extrema</span> kunnen verdwijnen (voor bepaalde combinaties is de functie monotoon) en hoe het <span style="color:var(--purple);font-weight:600">buigpunt</span> steeds op $x = -b/(3a)$ ligt.</div>
+    <div id="app-3" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="c3-a">$a=$</label><input id="c3-a" type="range" min="-2" max="2" step="0.1" value="1"><span class="num value" id="c3-a-val">1.0</span></div>
+      <div class="ctrl"><label for="c3-b">$b=$</label><input id="c3-b" type="range" min="-3" max="3" step="0.1" value="0"><span class="num value" id="c3-b-val">0.0</span></div>
+      <div class="ctrl"><label for="c3-c">$c=$</label><input id="c3-c" type="range" min="-5" max="5" step="0.1" value="-3"><span class="num value" id="c3-c-val">-3.0</span></div>
+      <div class="ctrl"><label for="c3-d">$d=$</label><input id="c3-d" type="range" min="-5" max="5" step="0.1" value="1"><span class="num value" id="c3-d-val">1.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extrema</div>
+      <div class="item"><span class="dot" style="background:var(--purple);color:var(--purple)"></span> buigpunt</div>
+    </div>
+    <div class="kenmerken" id="c3-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §6 MACHTS ============================= -->
+<section id="machts">
+  <h2>6. Machtsfunctie: $f(x) = x^n$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>machtsfunctie</strong> heeft als voorschrift $f(x) = x^n$. De aard van de grafiek hangt sterk af van de exponent $n$.</p>
+    <ul>
+      <li>$n = 0$: constante functie $f(x) = 1$.</li>
+      <li>$n \ge 1$ natuurlijk getal: veeltermfunctie van graad $n$.</li>
+      <li>$n$ even $\ge 2$: symmetrische kromme t.o.v. de $y$-as (parabool-achtig), altijd $\ge 0$.</li>
+      <li>$n$ oneven $\ge 3$: puntsymmetrisch t.o.v. de oorsprong.</li>
+      <li>$n$ negatief geheel: rationale functie met verticale asymptoot in $x = 0$.</li>
+      <li>$n$ rationaal ($n = 1/2$ enz.): wortelfunctie (domein beperkt tot $x \ge 0$).</li>
+    </ul>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken (voor $n \in \mathbb{N}$, $n \ge 1$)</h4>
+    <ul>
+      <li>Snijpunt $y$-as en enige nulpunt: $(0, 0)$.</li>
+      <li>$n$ even: minimum in $(0, 0)$, geen buigpunt.</li>
+      <li>$n$ oneven ($n \ge 3$): buigpunt in $(0, 0)$, geen extremum, strikt stijgend.</li>
+      <li>Alle grafieken gaan door $(1, 1)$ en $(-1, \pm 1)$.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = x^4$: gaat door $(0, 0)$ (minimum), stijgt symmetrisch aan beide kanten, gaat door $(\pm 1, 1)$.</p>
+    <p>$f(x) = x^3$: puntsymmetrisch, strikt stijgend, buigpunt in $(0, 0)$, gaat door $(1, 1)$ en $(-1, -1)$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 6.1 — Machtsfunctie $f(x) = x^n$</h4>
+    <div class="instructions">Kies een exponent $n$ (geheel getal). Vergelijk hoe de vorm verandert tussen even en oneven $n$.</div>
+    <div id="app-mac" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl">
+        <label for="m-n">$n=$</label>
+        <input id="m-n" type="range" min="-3" max="6" step="1" value="2">
+        <span class="num value" id="m-n-val">2</span>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extremum</div>
+      <div class="item"><span class="dot" style="background:var(--purple);color:var(--purple)"></span> buigpunt</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">asymptoot</span></div>
+    </div>
+    <div class="kenmerken" id="m-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §7 WORTEL ============================= -->
+<section id="wortel">
+  <h2>7. Wortelfunctie: $f(x) = \sqrt{ax + b}$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>wortelfunctie</strong> van de vorm $f(x) = \sqrt{ax + b}$ (met $a \ne 0$) is enkel gedefinieerd wanneer $ax + b \ge 0$.</p>
+    <ul>
+      <li>Als $a &gt; 0$: domein $x \ge -\dfrac{b}{a}$.</li>
+      <li>Als $a &lt; 0$: domein $x \le -\dfrac{b}{a}$.</li>
+      <li>Bereik: $[0, +\infty)$.</li>
+    </ul>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Grafiek: een <strong>halve parabool op zijn kant</strong>. Startpunt in $\left(-\dfrac{b}{a}, 0\right)$.</li>
+      <li>Snijpunt $y$-as (alleen als $0$ in het domein): $(0, \sqrt{b})$.</li>
+      <li>Nulpunt: $\left(-\dfrac{b}{a}, 0\right)$ &mdash; ook meteen het startpunt.</li>
+      <li>Extremum: $\left(-\dfrac{b}{a}, 0\right)$ is een absoluut minimum.</li>
+      <li>Buigpunten: geen (voor deze eenvoudige vorm).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = \sqrt{2x + 4}$. Domein: $2x + 4 \ge 0 \Rightarrow x \ge -2$. Startpunt (en nulpunt en minimum): $(-2, 0)$. Snijpunt $y$-as: $(0, \sqrt{4}) = (0, 2)$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 7.1 — Wortelfunctie</h4>
+    <div class="instructions">Beweeg $a$ en $b$. De grafiek verspringt naar de andere kant als $a$ van teken wisselt. Het startpunt is meteen ook het nulpunt en minimum.</div>
+    <div id="app-wort" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="w-a">$a=$</label><input id="w-a" type="range" min="-3" max="3" step="0.1" value="2"><span class="num value" id="w-a-val">2.0</span></div>
+      <div class="ctrl"><label for="w-b">$b=$</label><input id="w-b" type="range" min="-5" max="5" step="0.1" value="4"><span class="num value" id="w-b-val">4.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt / startpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> minimum</div>
+    </div>
+    <div class="kenmerken" id="w-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §8 RATIONAAL ============================= -->
+<section id="rationaal">
+  <h2>8. Rationale functie: $f(x) = \dfrac{ax + b}{cx + d}$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>Een <strong>rationale functie</strong> is een quotiënt $f(x) = \dfrac{P(x)}{Q(x)}$ van twee veeltermen, met $Q$ niet identiek nul. We bekijken hier het klassieke geval met graad 1 in teller en noemer:</p>
+    <p class="formule">$$f(x) = \dfrac{ax + b}{cx + d}, \qquad c \ne 0.$$</p>
+    <p>Domein: alle $x \in \mathbb{R}$ behalve waar de noemer nul wordt, dus behalve $x = -\dfrac{d}{c}$.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken · homografische functie</h4>
+    <ul>
+      <li>Grafiek: een <strong>hyperbool</strong> met twee takken.</li>
+      <li><strong>Verticale asymptoot:</strong> $x = -\dfrac{d}{c}$ (waar de noemer nul wordt).</li>
+      <li><strong>Horizontale asymptoot:</strong> $y = \dfrac{a}{c}$ (limiet voor $x \to \pm\infty$).</li>
+      <li>Snijpunt $y$-as (als $d \ne 0$): $\left(0, \dfrac{b}{d}\right)$.</li>
+      <li>Nulpunt (als $a \ne 0$): $\left(-\dfrac{b}{a}, 0\right)$.</li>
+      <li>Extrema en buigpunten: geen (op elke tak is de functie monotoon).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = \dfrac{2x + 1}{x - 3}$. Verticale asymptoot: $x = 3$. Horizontale asymptoot: $y = 2$. Snijpunt $y$-as: $\left(0, -\dfrac{1}{3}\right)$. Nulpunt: $\left(-\dfrac{1}{2}, 0\right)$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 8.1 — Rationale functie</h4>
+    <div class="instructions">Verstel de vier coëfficiënten. Merk op hoe de <span style="color:#6b7280;font-weight:600">grijze streepjeslijnen</span> (asymptoten) meebewegen.</div>
+    <div id="app-rat" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="r-a">$a=$</label><input id="r-a" type="range" min="-3" max="3" step="0.1" value="2"><span class="num value" id="r-a-val">2.0</span></div>
+      <div class="ctrl"><label for="r-b">$b=$</label><input id="r-b" type="range" min="-5" max="5" step="0.1" value="1"><span class="num value" id="r-b-val">1.0</span></div>
+      <div class="ctrl"><label for="r-c">$c=$</label><input id="r-c" type="range" min="-3" max="3" step="0.1" value="1"><span class="num value" id="r-c-val">1.0</span></div>
+      <div class="ctrl"><label for="r-d">$d=$</label><input id="r-d" type="range" min="-5" max="5" step="0.1" value="-3"><span class="num value" id="r-d-val">-3.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">asymptoten</span></div>
+    </div>
+    <div class="kenmerken" id="r-kenmerken"></div>
+  </div>
+</section>
+
+<!-- ============================= §9 OEFENINGEN ============================= -->
+<section id="oefeningen">
+  <h2>9. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Geef voor $f(x) = -3x + 6$: het snijpunt met de $y$-as en het nulpunt.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Snijpunt $y$-as: $(0, 6)$ (namelijk $b = 6$). Nulpunt: $-3x + 6 = 0 \Rightarrow x = 2$, dus $(2, 0)$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">basis</span></p>
+    <p>Bepaal de nulpunten en de top van $f(x) = x^2 - 6x + 5$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Discriminant $D = 36 - 20 = 16$. Nulpunten: $x = \dfrac{6 \pm 4}{2}$, dus $x = 1$ of $x = 5$. Top: $x = \dfrac{6}{2} = 3$, $y = 9 - 18 + 5 = -4$, dus top $(3, -4)$ &mdash; een minimum want $a = 1 &gt; 0$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Bepaal het buigpunt van $f(x) = 2x^3 - 6x^2 + 4x - 1$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $f''(x) = 12x - 12 = 0 \Rightarrow x = 1$. En $f(1) = 2 - 6 + 4 - 1 = -1$. Het buigpunt is $(1, -1)$.
+      <br>Alternatief via formule: $x = -\dfrac{b}{3a} = -\dfrac{-6}{6} = 1$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">middel</span></p>
+    <p>Bepaal het domein en de nulpunten van $f(x) = \sqrt{3 - x}$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Domein: $3 - x \ge 0 \Rightarrow x \le 3$, dus $\text{dom}\,f = (-\infty, 3]$. Nulpunt: $\sqrt{3 - x} = 0 \Rightarrow 3 - x = 0 \Rightarrow x = 3$, dus $(3, 0)$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 5 <span class="duration">redeneren</span></p>
+    <p>Bepaal de asymptoten, het nulpunt en het snijpunt met de $y$-as van $f(x) = \dfrac{3x - 6}{x + 2}$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Verticale asymptoot: noemer $x + 2 = 0 \Rightarrow x = -2$. Horizontale asymptoot: verhouding leidende coëfficiënten $= \dfrac{3}{1} = 3$, dus $y = 3$. Nulpunt: teller $3x - 6 = 0 \Rightarrow x = 2$, dus $(2, 0)$. Snijpunt $y$-as: $f(0) = \dfrac{-6}{2} = -3$, dus $(0, -3)$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 6 <span class="duration">redeneren</span></p>
+    <p>Voor welke waarden van $c$ heeft $f(x) = x^2 + 4x + c$ geen reële nulpunten?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Geen reële nulpunten $\Leftrightarrow D &lt; 0$. Hier: $D = 16 - 4c &lt; 0 \Rightarrow c &gt; 4$.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+/* ================================================================== */
+/* Helpers                                                             */
+/* ================================================================== */
+function fmt(x, n=2) {
+  if (!isFinite(x)) return '∞';
+  if (Math.abs(x) < 1e-10) return '0';
+  return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+}
+
+// Numeriek nulpunten zoeken door tekenwisseling + bisectie
+function findRoots(f, a, b, step, tol=1e-8) {
+  step = step || 0.05;
+  const roots = [];
+  let prev, prevX = a;
+  try { prev = f(a); } catch(e) { prev = NaN; }
+  for (let x = a + step; x <= b; x += step) {
+    let curr;
+    try { curr = f(x); } catch(e) { curr = NaN; }
+    if (isFinite(prev) && isFinite(curr) && prev * curr < 0) {
+      // bisectie
+      let lo = prevX, hi = x, fLo = prev, fHi = curr;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        const fMid = f(mid);
+        if (!isFinite(fMid)) break;
+        if (fLo * fMid < 0) { hi = mid; fHi = fMid; }
+        else { lo = mid; fLo = fMid; }
+        if (Math.abs(hi - lo) < tol) break;
+      }
+      const root = (lo + hi) / 2;
+      // vermijd dubbele wortels
+      if (roots.length === 0 || Math.abs(root - roots[roots.length-1]) > step) {
+        roots.push(root);
+      }
+    }
+    prev = curr; prevX = x;
+  }
+  return roots;
+}
+
+function deriv(f, h=1e-4) { return function(x){ return (f(x+h) - f(x-h))/(2*h); }; }
+
+// Helper: teken markeerpunt met kruis
+function drawMarker(board, x, y, color, size=4) {
+  return board.create('point',[x, y],{
+    name:'', size:size, color:color, fillColor:color, strokeColor:'white',
+    strokeWidth:2, fixed:true, withLabel:false, highlight:false
+  });
+}
+
+/* ================================================================== */
+/* Toggle van de oefening-feedback                                     */
+/* ================================================================== */
+function toggleFeedback(btn) {
+  const fb = btn.nextElementSibling;
+  fb.classList.toggle('show');
+  btn.textContent = fb.classList.contains('show') ? 'Verberg oplossing' : 'Toon oplossing';
+  if (fb.classList.contains('show') && window.renderMathInElement) {
+    renderMathInElement(fb, {delimiters:[
+      {left:'$$', right:'$$', display:true},
+      {left:'$', right:'$', display:false}
+    ], throwOnError:false});
+  }
+}
+
+/* ================================================================== */
+/* §2 CONSTANTE FUNCTIE                                                */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-const',{
+    boundingbox:[-6,6,6,-6], axis:true, grid:true,
+    showNavigation:false, showCopyright:false, keepAspectRatio:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const c = parseFloat(document.getElementById('c-c').value);
+    document.getElementById('c-c-val').textContent = c.toFixed(1);
+    clear();
+    dyn.push(b.create('functiongraph',[function(x){return c;}, -6, 6],
+      {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    dyn.push(drawMarker(b, 0, c, '#f59e0b'));
+    document.getElementById('c-kenmerken').innerHTML =
+      `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(c)})</div>` +
+      `<div class="row"><b>Nulpunten:</b> ${Math.abs(c)<1e-6 ? 'alle x (functie is nul)' : 'geen'}</div>` +
+      `<div class="row"><b>Extrema:</b> functie is constant</div>` +
+      `<div class="row"><b>Buigpunten:</b> geen</div>`;
+  }
+  document.getElementById('c-c').addEventListener('input', draw);
+  draw();
+})();
+
+/* ================================================================== */
+/* §3 EERSTEGRAAD                                                      */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-lin',{
+    boundingbox:[-8,8,8,-8], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const a = parseFloat(document.getElementById('l-a').value);
+    const bb = parseFloat(document.getElementById('l-b').value);
+    document.getElementById('l-a-val').textContent = a.toFixed(1);
+    document.getElementById('l-b-val').textContent = bb.toFixed(1);
+    clear();
+    dyn.push(b.create('functiongraph',[function(x){return a*x + bb;}, -8, 8],
+      {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    // y-intercept
+    dyn.push(drawMarker(b, 0, bb, '#f59e0b'));
+    // x-intercept
+    let nul = 'geen';
+    if (Math.abs(a) > 1e-6) {
+      const x0 = -bb/a;
+      dyn.push(drawMarker(b, x0, 0, '#10b981'));
+      nul = `(${fmt(x0)}, 0)`;
+    }
+    document.getElementById('l-kenmerken').innerHTML =
+      `<div class="row"><b>Voorschrift:</b> f(x) = ${fmt(a)}·x + (${fmt(bb)})</div>` +
+      `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(bb)})</div>` +
+      `<div class="row"><b>Nulpunt:</b> ${nul}</div>` +
+      `<div class="row"><b>Extrema / buigpunten:</b> geen</div>`;
+  }
+  ['l-a','l-b'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+
+/* ================================================================== */
+/* §4 TWEEDEGRAAD                                                      */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-kw',{
+    boundingbox:[-8,10,8,-8], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const a = parseFloat(document.getElementById('q-a').value);
+    const bb = parseFloat(document.getElementById('q-b').value);
+    const c = parseFloat(document.getElementById('q-c').value);
+    document.getElementById('q-a-val').textContent = a.toFixed(1);
+    document.getElementById('q-b-val').textContent = bb.toFixed(1);
+    document.getElementById('q-c-val').textContent = c.toFixed(1);
+    clear();
+    const f = x => a*x*x + bb*x + c;
+    dyn.push(b.create('functiongraph',[f, -8, 8],
+      {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    // y-intercept
+    dyn.push(drawMarker(b, 0, c, '#f59e0b'));
+    // nulpunten
+    let nul = 'geen (D < 0)';
+    if (Math.abs(a) > 1e-6) {
+      const D = bb*bb - 4*a*c;
+      if (D >= 0) {
+        const sD = Math.sqrt(D);
+        const x1 = (-bb - sD)/(2*a);
+        const x2 = (-bb + sD)/(2*a);
+        dyn.push(drawMarker(b, x1, 0, '#10b981'));
+        if (Math.abs(x1 - x2) > 1e-6) {
+          dyn.push(drawMarker(b, x2, 0, '#10b981'));
+          nul = `(${fmt(x1)}, 0) en (${fmt(x2)}, 0)`;
+        } else {
+          nul = `(${fmt(x1)}, 0) — dubbel nulpunt`;
+        }
+      }
+      // Top / extremum
+      const xt = -bb/(2*a);
+      const yt = f(xt);
+      dyn.push(drawMarker(b, xt, yt, '#ef4444', 5));
+      const type = a > 0 ? 'minimum' : 'maximum';
+      document.getElementById('q-kenmerken').innerHTML =
+        `<div class="row"><b>Voorschrift:</b> f(x) = ${fmt(a)}·x² + (${fmt(bb)})·x + (${fmt(c)})</div>` +
+        `<div class="row"><b>Discriminant D = b² − 4ac:</b> ${fmt(bb*bb - 4*a*c)}</div>` +
+        `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(c)})</div>` +
+        `<div class="row"><b>Nulpunten:</b> ${nul}</div>` +
+        `<div class="row"><b>Extremum (top):</b> (${fmt(xt)}, ${fmt(yt)}) — ${type}</div>` +
+        `<div class="row"><b>Buigpunten:</b> geen (f'' = 2a = ${fmt(2*a)})</div>`;
+    }
+  }
+  ['q-a','q-b','q-c'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+
+/* ================================================================== */
+/* §5 DERDEGRAAD                                                       */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-3',{
+    boundingbox:[-6,10,6,-10], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:2,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const a = parseFloat(document.getElementById('c3-a').value);
+    const bb = parseFloat(document.getElementById('c3-b').value);
+    const c = parseFloat(document.getElementById('c3-c').value);
+    const d = parseFloat(document.getElementById('c3-d').value);
+    document.getElementById('c3-a-val').textContent = a.toFixed(1);
+    document.getElementById('c3-b-val').textContent = bb.toFixed(1);
+    document.getElementById('c3-c-val').textContent = c.toFixed(1);
+    document.getElementById('c3-d-val').textContent = d.toFixed(1);
+    clear();
+    if (Math.abs(a) < 1e-6) return;
+    const f = x => a*x*x*x + bb*x*x + c*x + d;
+    dyn.push(b.create('functiongraph',[f, -6, 6],
+      {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    // y-intercept
+    dyn.push(drawMarker(b, 0, d, '#f59e0b'));
+    // nulpunten (numeriek)
+    const roots = findRoots(f, -8, 8, 0.02);
+    let nulTxt = roots.length ? roots.map(r => `(${fmt(r)}, 0)`).join(', ') : 'geen';
+    roots.forEach(r => dyn.push(drawMarker(b, r, 0, '#10b981')));
+    // extrema: f'(x) = 3ax² + 2bx + c
+    const D1 = 4*bb*bb - 12*a*c;
+    let exTxt = 'geen (monotoon)';
+    if (D1 > 0) {
+      const sD = Math.sqrt(D1);
+      const xe1 = (-2*bb - sD)/(6*a);
+      const xe2 = (-2*bb + sD)/(6*a);
+      const ye1 = f(xe1), ye2 = f(xe2);
+      dyn.push(drawMarker(b, xe1, ye1, '#ef4444', 5));
+      dyn.push(drawMarker(b, xe2, ye2, '#ef4444', 5));
+      const t1 = a > 0 ? 'max' : 'min';
+      const t2 = a > 0 ? 'min' : 'max';
+      exTxt = `(${fmt(xe1)}, ${fmt(ye1)}) — ${t1}, (${fmt(xe2)}, ${fmt(ye2)}) — ${t2}`;
+    } else if (Math.abs(D1) < 1e-6) {
+      const xe = -bb/(3*a);
+      exTxt = `(${fmt(xe)}, ${fmt(f(xe))}) — buigpunt met horizontale raaklijn`;
+    }
+    // buigpunt: f''(x) = 6ax + 2b = 0
+    const xb = -bb/(3*a);
+    const yb = f(xb);
+    dyn.push(drawMarker(b, xb, yb, '#8b5cf6', 5));
+    document.getElementById('c3-kenmerken').innerHTML =
+      `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(d)})</div>` +
+      `<div class="row"><b>Nulpunten:</b> ${nulTxt}</div>` +
+      `<div class="row"><b>Extrema:</b> ${exTxt}</div>` +
+      `<div class="row"><b>Buigpunt:</b> (${fmt(xb)}, ${fmt(yb)})</div>`;
+  }
+  ['c3-a','c3-b','c3-c','c3-d'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+
+/* ================================================================== */
+/* §6 MACHTSFUNCTIE                                                    */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-mac',{
+    boundingbox:[-4,6,4,-6], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const n = parseInt(document.getElementById('m-n').value);
+    document.getElementById('m-n-val').textContent = n;
+    clear();
+    if (n >= 0) {
+      const f = x => Math.pow(x, n);
+      dyn.push(b.create('functiongraph',[f, -4, 4], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+      let txt = `<div class="row"><b>Voorschrift:</b> f(x) = x^${n}</div>`;
+      if (n === 0) {
+        txt += `<div class="row"><b>Constant:</b> f(x) = 1, geen nulpunten, geen extrema.</div>`;
+      } else {
+        dyn.push(drawMarker(b, 0, 0, '#10b981'));
+        txt += `<div class="row"><b>Snijpunt y-as = nulpunt:</b> (0, 0)</div>`;
+        if (n % 2 === 0) {
+          dyn.push(drawMarker(b, 0, 0, '#ef4444', 5));
+          txt += `<div class="row"><b>Extremum:</b> (0, 0) — minimum (even exponent)</div>` +
+                 `<div class="row"><b>Buigpunten:</b> geen</div>`;
+        } else if (n >= 3) {
+          dyn.push(drawMarker(b, 0, 0, '#8b5cf6', 5));
+          txt += `<div class="row"><b>Extrema:</b> geen (strikt stijgend)</div>` +
+                 `<div class="row"><b>Buigpunt:</b> (0, 0)</div>`;
+        } else {
+          txt += `<div class="row"><b>Extrema / buigpunten:</b> geen (rechte)</div>`;
+        }
+      }
+      document.getElementById('m-kenmerken').innerHTML = txt;
+    } else {
+      // n < 0: rationaal, verticale asymptoot in 0
+      const f = x => Math.pow(x, n);
+      dyn.push(b.create('functiongraph',[f, -4, -0.05], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+      dyn.push(b.create('functiongraph',[f, 0.05, 4], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+      dyn.push(b.create('line',[[0,-10],[0,10]], {strokeColor:'#6b7280', strokeWidth:1.5, dash:2, straightFirst:true, straightLast:true, fixed:true}));
+      dyn.push(b.create('line',[[-10,0],[10,0]], {strokeColor:'#6b7280', strokeWidth:1, dash:2, straightFirst:true, straightLast:true, fixed:true, visible:true, highlight:false}));
+      document.getElementById('m-kenmerken').innerHTML =
+        `<div class="row"><b>Voorschrift:</b> f(x) = x^${n} = 1 / x^${-n}</div>` +
+        `<div class="row"><b>Domein:</b> x ≠ 0</div>` +
+        `<div class="row"><b>Nulpunten / snijpunt y-as:</b> geen</div>` +
+        `<div class="row"><b>Asymptoten:</b> verticaal x = 0, horizontaal y = 0</div>` +
+        `<div class="row"><b>Extrema / buigpunten:</b> geen (op elke tak monotoon)</div>`;
+    }
+  }
+  document.getElementById('m-n').addEventListener('input', draw);
+  draw();
+})();
+
+/* ================================================================== */
+/* §7 WORTELFUNCTIE                                                    */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-wort',{
+    boundingbox:[-6,6,6,-2], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const a = parseFloat(document.getElementById('w-a').value);
+    const bb = parseFloat(document.getElementById('w-b').value);
+    document.getElementById('w-a-val').textContent = a.toFixed(1);
+    document.getElementById('w-b-val').textContent = bb.toFixed(1);
+    clear();
+    if (Math.abs(a) < 1e-6) return;
+    const start = -bb/a; // ax+b=0
+    const f = x => Math.sqrt(a*x + bb);
+    let xmin, xmax;
+    if (a > 0) { xmin = start; xmax = 6; }
+    else { xmin = -6; xmax = start; }
+    dyn.push(b.create('functiongraph',[f, xmin, xmax], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    // startpunt / nulpunt / minimum
+    dyn.push(drawMarker(b, start, 0, '#10b981'));
+    dyn.push(drawMarker(b, start, 0, '#ef4444', 5));
+    // snijpunt y-as (als 0 in domein)
+    let yInt = 'geen (0 buiten domein)';
+    if ((a > 0 && 0 >= start) || (a < 0 && 0 <= start)) {
+      if (bb >= 0) {
+        const yv = Math.sqrt(bb);
+        dyn.push(drawMarker(b, 0, yv, '#f59e0b'));
+        yInt = `(0, ${fmt(yv)})`;
+      }
+    }
+    const dom = a > 0 ? `x ≥ ${fmt(start)}` : `x ≤ ${fmt(start)}`;
+    document.getElementById('w-kenmerken').innerHTML =
+      `<div class="row"><b>Voorschrift:</b> f(x) = √(${fmt(a)}·x + (${fmt(bb)}))</div>` +
+      `<div class="row"><b>Domein:</b> ${dom}</div>` +
+      `<div class="row"><b>Snijpunt y-as:</b> ${yInt}</div>` +
+      `<div class="row"><b>Nulpunt / startpunt / minimum:</b> (${fmt(start)}, 0)</div>` +
+      `<div class="row"><b>Buigpunten:</b> geen</div>`;
+  }
+  ['w-a','w-b'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+
+/* ================================================================== */
+/* §8 RATIONAAL                                                        */
+/* ================================================================== */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-rat',{
+    boundingbox:[-8,8,8,-8], axis:true, grid:true,
+    showNavigation:false, showCopyright:false,
+    defaultAxes:{
+      x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+      y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}
+    }
+  });
+  let dyn = [];
+  function clear(){ dyn.forEach(el => b.removeObject(el)); dyn = []; }
+  function draw(){
+    const a = parseFloat(document.getElementById('r-a').value);
+    const bb = parseFloat(document.getElementById('r-b').value);
+    const c = parseFloat(document.getElementById('r-c').value);
+    const d = parseFloat(document.getElementById('r-d').value);
+    document.getElementById('r-a-val').textContent = a.toFixed(1);
+    document.getElementById('r-b-val').textContent = bb.toFixed(1);
+    document.getElementById('r-c-val').textContent = c.toFixed(1);
+    document.getElementById('r-d-val').textContent = d.toFixed(1);
+    clear();
+    if (Math.abs(c) < 1e-6) return;
+    const vAs = -d/c;
+    const hAs = a/c;
+    const f = x => (a*x + bb)/(c*x + d);
+    // Twee takken: links en rechts van vAs
+    dyn.push(b.create('functiongraph',[f, -8, vAs - 0.05], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    dyn.push(b.create('functiongraph',[f, vAs + 0.05, 8], {strokeColor:'#3b82f6', strokeWidth:2.5}));
+    // Asymptoten
+    dyn.push(b.create('line',[[vAs,-10],[vAs,10]],
+      {strokeColor:'#6b7280', strokeWidth:1.5, dash:2, straightFirst:true, straightLast:true, fixed:true, highlight:false}));
+    dyn.push(b.create('line',[[-10,hAs],[10,hAs]],
+      {strokeColor:'#6b7280', strokeWidth:1.5, dash:2, straightFirst:true, straightLast:true, fixed:true, highlight:false}));
+    // nulpunt
+    let nulTxt = 'geen (a = 0)';
+    if (Math.abs(a) > 1e-6) {
+      const x0 = -bb/a;
+      dyn.push(drawMarker(b, x0, 0, '#10b981'));
+      nulTxt = `(${fmt(x0)}, 0)`;
+    }
+    // y-intercept
+    let yIntTxt = 'geen (d = 0)';
+    if (Math.abs(d) > 1e-6) {
+      const y0 = bb/d;
+      dyn.push(drawMarker(b, 0, y0, '#f59e0b'));
+      yIntTxt = `(0, ${fmt(y0)})`;
+    }
+    document.getElementById('r-kenmerken').innerHTML =
+      `<div class="row"><b>Voorschrift:</b> f(x) = (${fmt(a)}·x + ${fmt(bb)}) / (${fmt(c)}·x + ${fmt(d)})</div>` +
+      `<div class="row"><b>Verticale asymptoot:</b> x = ${fmt(vAs)}</div>` +
+      `<div class="row"><b>Horizontale asymptoot:</b> y = ${fmt(hAs)}</div>` +
+      `<div class="row"><b>Snijpunt y-as:</b> ${yIntTxt}</div>` +
+      `<div class="row"><b>Nulpunt:</b> ${nulTxt}</div>` +
+      `<div class="row"><b>Extrema / buigpunten:</b> geen</div>`;
+  }
+  ['r-a','r-b','r-c','r-d'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+</script>
+
+</body>
+</html>

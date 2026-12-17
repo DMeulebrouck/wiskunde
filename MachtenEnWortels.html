@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machten</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$', right:'$$', display:true},
+    {left:'$',  right:'$',  display:false},
+    {left:'\\[', right:'\\]', display:true},
+    {left:'\\(', right:'\\)', display:false}
+  ], throwOnError:false});"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root {
+  --primary: #1e3a8a;
+  --secondary: #3b82f6;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --light: #f3f4f6;
+  --dark: #1f2937;
+  --border: #d1d5db;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--dark);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fafafa;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+header h1::before { content: "🔢 "; }
+header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+header .ai-warning {
+  background: rgba(255,255,255,0.18);
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin: 12px 0 4px 0;
+  font-size: 0.88em;
+  font-style: italic;
+  border-left: 3px solid rgba(255,255,255,0.6);
+}
+header .ai-warning::before { content: "⚠️ "; font-style: normal; }
+
+/* ===== NAVIGATIE ===== */
+nav {
+  background: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+nav a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  font-size: 0.9em;
+}
+nav a:hover { background: var(--secondary); color: white; }
+
+/* ===== SECTIES ===== */
+section {
+  background: white;
+  padding: 25px 30px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--secondary);
+}
+section h2 {
+  color: var(--primary);
+  border-bottom: 2px solid var(--light);
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+section h3 {
+  color: var(--secondary);
+  margin-top: 25px;
+}
+
+/* Sectie-icoontjes via ::before */
+#definitie h2::before { content: "📖 "; }
+#negatief h2::before { content: "➗ "; }
+#rekenregels h2::before { content: "📐 "; }
+#wortels h2::before { content: "√ "; }
+#reeel h2::before { content: "📊 "; }
+#fouten h2::before { content: "⚠️ "; }
+#oefeningen h2::before { content: "✏️ "; }
+
+/* ===== DEFINITIE-BLOK ===== */
+.definitie {
+  background: #dbeafe;
+  border-left: 4px solid var(--primary);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.definitie h4 {
+  color: var(--primary);
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.definitie h4::before { content: "📖 "; }
+.definitie p:last-child { margin-bottom: 0; }
+.definitie ul { margin: 8px 0; }
+.definitie li { margin: 4px 0; }
+
+/* ===== EIGENSCHAP / STELLING ===== */
+.eigenschap {
+  background: #d1fae5;
+  border-left: 4px solid var(--success);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.eigenschap h4 {
+  color: #065f46;
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.eigenschap h4::before { content: "🎯 "; }
+.eigenschap p:last-child { margin-bottom: 0; }
+
+/* ===== VOORBEELD-BLOK ===== */
+.voorbeeld {
+  background: #fef3c7;
+  border-left: 4px solid var(--accent);
+  padding: 12px 18px;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+.voorbeeld h4 {
+  color: #78350f;
+  margin: 0 0 6px 0;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.voorbeeld h4::before { content: "📌 "; }
+.voorbeeld p:last-child { margin-bottom: 0; }
+
+/* ===== WAARSCHUWING / FOUT ===== */
+.waarschuwing {
+  background: #fee2e2;
+  border-left: 4px solid var(--danger);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.waarschuwing h4 {
+  color: #991b1b;
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.waarschuwing h4::before { content: "⚠️ "; }
+.waarschuwing p:last-child { margin-bottom: 0; }
+
+/* ===== OPMERKING ===== */
+.opmerking {
+  background: #f3f4f6;
+  border-left: 4px solid #6b7280;
+  padding: 12px 18px;
+  margin: 12px 0;
+  border-radius: 6px;
+  font-size: 0.95em;
+}
+.opmerking h4 {
+  color: #374151;
+  margin: 0 0 6px 0;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.opmerking h4::before { content: "💬 "; }
+.opmerking p:last-child { margin-bottom: 0; }
+
+/* ===== FORMULE ===== */
+.formule {
+  text-align: center;
+  padding: 12px 0;
+  margin: 10px 0;
+}
+
+/* Wiskundige variabelen in KaTeX nooit uppercasen (a ≠ A) */
+.katex { text-transform: none !important; }
+
+/* ===== VISUALISATIES ===== */
+.visualization {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 20px 0;
+}
+.visualization h4 { margin: 0 0 10px 0; color: var(--primary); }
+.visualization h4::before { content: "🔍 "; }
+.instructions {
+  background: #dbeafe;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--secondary);
+}
+.instructions::before { content: "💡 "; }
+.jxgbox {
+  width: 100%;
+  height: 380px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 0 auto;
+  touch-action: none;
+}
+
+/* ===== READOUT / CONTROLS ===== */
+.controls {
+  background: var(--light);
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin: 12px 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  font-size: 0.92em;
+}
+.controls .value {
+  color: var(--primary);
+  font-weight: 700;
+}
+.controls .value.ok { color: var(--success); }
+.controls .value.err { color: var(--danger); }
+.controls input[type="range"] {
+  flex: 1;
+  min-width: 130px;
+  accent-color: var(--secondary);
+}
+.controls input[type="number"] {
+  width: 70px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95em;
+}
+.controls label { font-weight: 600; color: var(--dark); }
+
+/* ===== TABEL ===== */
+.table-wrap { overflow-x: auto; margin: 15px 0; }
+table.regels {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 500px;
+  font-size: 0.95em;
+}
+table.regels th, table.regels td {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+table.regels th {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  text-align: center;
+}
+table.regels tr:nth-child(even) td { background: #f9fafb; }
+table.regels td.naam { font-weight: 600; color: var(--primary); width: 34%; }
+table.regels td.formule { text-align: center; }
+
+/* ===== OEFENING ===== */
+.question-block {
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.question-block p.question { font-weight: 600; margin: 0 0 8px 0; color: var(--primary); }
+.question-block .duration {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8em;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.btn {
+  background: var(--secondary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  margin: 8px 5px 0 0;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.btn:hover { background: var(--primary); }
+.btn.solution { background: var(--success); }
+.btn.solution::before { content: "✅ "; }
+.btn.solution:hover { background: #059669; }
+
+.feedback {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 4px;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.solution {
+  background: #d1fae5;
+  color: #065f46;
+  border-left: 3px solid var(--success);
+}
+.feedback.solution::before { content: "💡 "; font-weight: bold; }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #6b7280;
+  font-size: 0.9em;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  header { padding: 20px; }
+  header h1 { font-size: 1.6em; }
+  section { padding: 18px 20px; }
+  .jxgbox { height: 320px; }
+  .controls { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Machten</h1>
+  <p class="subtitle">Formules en rekenregels voor machten en wortels</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#definitie">📖 Definitie</a>
+  <a href="#negatief">➗ Negatieve exponenten</a>
+  <a href="#rekenregels">📐 Rekenregels</a>
+  <a href="#wortels">√ Wortels</a>
+  <a href="#fouten">⚠️ Vaak gemaakte fouten</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 DEFINITIE ============================= -->
+<section id="definitie">
+  <h2>1. Definitie van een macht</h2>
+
+  <p>Machten zijn een verkorte schrijfwijze voor herhaalde vermenigvuldigingen, zoals vermenigvuldigingen een verkorte schrijfwijze zijn voor herhaalde optellingen.</p>
+
+  <div class="definitie">
+    <h4>Definitie · macht met natuurlijke exponent</h4>
+    <p>Voor $a \in \mathbb{R}$ en $n \in \mathbb{N}$ met $n \ge 1$ definiëren we:</p>
+    <p class="formule">$$a^n \;=\; \underbrace{a \cdot a \cdot \ldots \cdot a}_{n \text{ factoren}}.$$</p>
+    <p>We noemen $a$ het <strong>grondtal</strong> en $n$ de <strong>exponent</strong>. Bijzondere gevallen:</p>
+    <ul>
+      <li>$a^1 = a$</li>
+      <li>$a^0 = 1$ voor elke $a \ne 0$</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$2^3 = 2 \cdot 2 \cdot 2 = 8 \qquad 5^4 = 5 \cdot 5 \cdot 5 \cdot 5 = 625$</p>
+    <p>$7^1 = 7 \qquad 42^0 = 1 \qquad (-3)^2 = (-3)\cdot(-3) = 9$</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Waarschuwing · de uitdrukking $0^0$</h4>
+    <p>De uitdrukking $0^0$ is <strong>onbepaald</strong> en heeft geen ondubbelzinnige betekenis. Ook $0^{-n}$ (met $n &gt; 0$) is niet gedefinieerd, want dat zou betekenen dat we door nul delen.</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Waarschuwing · haakjes bij negatieve grondtallen</h4>
+    <p>Let goed op het verschil tussen $(-2)^2$ en $-2^2$:</p>
+    <p class="formule">$$(-2)^2 = (-2)\cdot(-2) = 4 \qquad\text{maar}\qquad -2^2 = -(2^2) = -4.$$</p>
+    <p>Zonder haakjes wordt eerst de macht berekend en pas daarna het minteken toegepast.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 1.1 — Exponentiële groei visueel</h4>
+    <div class="instructions">Kies een grondtal $a$ tussen 1 en 5 en bekijk de rij $a^0, a^1, a^2, \ldots$. Merk op hoe snel de waarden groeien.</div>
+    <div id="app-def" class="jxgbox" style="height:320px"></div>
+    <div class="controls">
+      <label for="def-a">grondtal $a = $</label>
+      <input id="def-a" type="range" min="1.1" max="5" step="0.1" value="2">
+      <span class="value" id="def-a-val">2.0</span>
+      <span>getoonde rij: <span class="value" id="def-rij">1, 2, 4, 8, 16, 32, 64, ...</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= §2 NEGATIEVE EXPONENTEN ============================= -->
+<section id="negatief">
+  <h2>2. Negatieve en gehele exponenten</h2>
+
+  <p>Om de rekenregels ook voor negatieve exponenten te laten kloppen, is de volgende definitie noodzakelijk.</p>
+
+  <div class="definitie">
+    <h4>Definitie · negatieve exponent</h4>
+    <p>Voor $a \in \mathbb{R}$ met $a \ne 0$ en $n \in \mathbb{N}$ met $n \ge 1$:</p>
+    <p class="formule">$$a^{-n} \;=\; \dfrac{1}{a^n}.$$</p>
+    <p>Zo krijgen we een consistente definitie van $a^n$ voor <em>alle</em> gehele exponenten $n \in \mathbb{Z}$, telkens met $a \ne 0$.</p>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$3^{-2} = \dfrac{1}{3^2} = \dfrac{1}{9} \qquad 2^{-4} = \dfrac{1}{2^4} = \dfrac{1}{16} \qquad 10^{-3} = \dfrac{1}{1000} = 0{,}001$</p>
+    <p>$\left(\dfrac{2}{5}\right)^{-1} = \dfrac{5}{2}$ (de "omgekeerde" van het grondtal)</p>
+  </div>
+
+  <div class="opmerking">
+    <h4>Opmerking · waarom deze keuze?</h4>
+    <p>Als we willen dat de rekenregel $a^m / a^n = a^{m-n}$ ook geldt bij $m &lt; n$, is deze definitie de enig zinvolle keuze. Bijvoorbeeld: $\dfrac{a^2}{a^5} = \dfrac{1}{a^3}$, maar volgens de regel is dit ook $a^{2-5} = a^{-3}$. Beide moeten dus gelijk zijn.</p>
+  </div>
+</section>
+
+<!-- ============================= §3 REKENREGELS ============================= -->
+<section id="rekenregels">
+  <h2>3. Rekenregels voor machten</h2>
+
+  <p>De volgende rekenregels gelden voor alle grondtallen $a, b \in \mathbb{R}$ en exponenten $m, n \in \mathbb{Z}$ — met de restrictie dat het grondtal niet nul is wanneer de exponent negatief is (of wanneer we door dat grondtal delen).</p>
+
+  <div class="table-wrap">
+    <table class="regels">
+      <thead>
+        <tr><th>Naam</th><th>Formule</th><th>Getalvoorbeeld</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="naam">Som van gelijke machten</td>
+          <td class="formule">$x\,a^r + y\,a^r = (x+y)\,a^r$</td>
+          <td>$3\cdot 2^5 + 4\cdot 2^5 = 7\cdot 2^5 = 224$</td>
+        </tr>
+        <tr>
+          <td class="naam">Product, zelfde grondtal</td>
+          <td class="formule">$a^m \cdot a^n = a^{m+n}$</td>
+          <td>$2^3 \cdot 2^4 = 2^7 = 128$</td>
+        </tr>
+        <tr>
+          <td class="naam">Quotiënt, zelfde grondtal</td>
+          <td class="formule">$\dfrac{a^m}{a^n} = a^{m-n}\quad (a\ne 0)$</td>
+          <td>$\dfrac{5^7}{5^4} = 5^3 = 125$</td>
+        </tr>
+        <tr>
+          <td class="naam">Macht van een macht</td>
+          <td class="formule">$(a^m)^n = a^{m\cdot n}$</td>
+          <td>$(2^3)^2 = 2^6 = 64$</td>
+        </tr>
+        <tr>
+          <td class="naam">Macht van een product</td>
+          <td class="formule">$(a\cdot b)^n = a^n \cdot b^n$</td>
+          <td>$(2\cdot 3)^4 = 6^4 = 1296 = 16\cdot 81$</td>
+        </tr>
+        <tr>
+          <td class="naam">Macht van een quotiënt</td>
+          <td class="formule">$\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}\quad (b\ne 0)$</td>
+          <td>$\left(\dfrac{2}{3}\right)^3 = \dfrac{8}{27}$</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="opmerking">
+    <h4>Opmerking · geldigheidsbereik</h4>
+    <p>Dezelfde regels blijven gelden voor <strong>rationale</strong> exponenten $m, n \in \mathbb{Q}$ en zelfs voor <strong>reële</strong> exponenten $m, n \in \mathbb{R}$, voor zover de uitdrukkingen betekenis hebben. Voor reële exponenten eisen we bovendien meestal $a &gt; 0$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Rekenregels-verkenner</h4>
+    <div class="instructions">Kies een grondtal $a$ en twee exponenten $m$ en $n$. De applet toont alle rekenregels toegepast, zodat je meteen ziet dat linker- en rechterlid gelijk zijn.</div>
+    <div class="controls">
+      <label for="rk-a">$a = $</label>
+      <input id="rk-a" type="number" value="2" step="1">
+      <label for="rk-m">$m = $</label>
+      <input id="rk-m" type="number" value="3" step="1">
+      <label for="rk-n">$n = $</label>
+      <input id="rk-n" type="number" value="2" step="1">
+    </div>
+    <div id="rk-out" style="margin-top:15px"></div>
+  </div>
+</section>
+
+<!-- ============================= §4 WORTELS ============================= -->
+<section id="wortels">
+  <h2>4. Wortels als machten met rationale exponent</h2>
+
+  <p>Om de rekenregels ook zinvol te laten werken met breukexponenten, definiëren we machten met rationale exponent via wortels.</p>
+
+  <div class="definitie">
+    <h4>Definitie · wortel als macht</h4>
+    <p>Voor $a \ge 0$ en $n \in \mathbb{N}$ met $n \ge 2$ is $\sqrt[n]{a}$ het unieke <em>positieve</em> reële getal $b$ waarvoor $b^n = a$. We noteren dit ook als een macht:</p>
+    <p class="formule">$$a^{1/n} \;=\; \sqrt[n]{a}.$$</p>
+    <p>Meer algemeen, voor $a &gt; 0$ en $\frac{m}{n} \in \mathbb{Q}$:</p>
+    <p class="formule">$$a^{m/n} \;=\; \sqrt[n]{a^m} \;=\; \left(\sqrt[n]{a}\right)^m.$$</p>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$9^{1/2} = \sqrt{9} = 3 \qquad 8^{1/3} = \sqrt[3]{8} = 2 \qquad 16^{1/4} = \sqrt[4]{16} = 2$</p>
+    <p>$8^{2/3} = \left(\sqrt[3]{8}\right)^2 = 2^2 = 4 \qquad 27^{4/3} = \left(\sqrt[3]{27}\right)^4 = 3^4 = 81$</p>
+  </div>
+
+  <h3>Rekenregels voor vierkantswortels</h3>
+
+  <div class="eigenschap">
+    <h4>Formules · vierkantswortels</h4>
+    <p>Voor $x, y \ge 0$ geldt:</p>
+    <p class="formule">$$\sqrt{x \cdot y} = \sqrt{x} \cdot \sqrt{y}, \qquad \dfrac{\sqrt{x}}{\sqrt{y}} = \sqrt{\dfrac{x}{y}} \; (y &gt; 0), \qquad a\sqrt{x} + b\sqrt{x} = (a+b)\sqrt{x}.$$</p>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\sqrt{4 \cdot 9} = \sqrt{4}\cdot\sqrt{9} = 2 \cdot 3 = 6 \qquad (\text{en inderdaad}\;\sqrt{36} = 6)$</p>
+    <p>$\sqrt{\dfrac{25}{4}} = \dfrac{\sqrt{25}}{\sqrt{4}} = \dfrac{5}{2}$</p>
+    <p>$3\sqrt{5} + 2\sqrt{5} = 5\sqrt{5}$</p>
+    <p>Vereenvoudigen: $\sqrt{200} = \sqrt{100 \cdot 2} = \sqrt{100}\cdot\sqrt{2} = 10\sqrt{2}$</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Waarschuwing · $\sqrt{a^2}$ is <em>niet</em> altijd $a$</h4>
+    <p>Voor <strong>elke</strong> $a \in \mathbb{R}$ geldt:</p>
+    <p class="formule">$$\sqrt{a^2} \;=\; |a|.$$</p>
+    <p>Bijvoorbeeld: $\sqrt{(-3)^2} = \sqrt{9} = 3$, en <em>niet</em> $-3$. Enkel als $a \ge 0$ mag je zeggen dat $\sqrt{a^2} = a$.</p>
+  </div>
+</section>
+
+<!-- ============================= §5 FOUTEN ============================= -->
+<section id="fouten">
+  <h2>5. Vaak gemaakte fouten</h2>
+
+  <p>Deze fouten zijn zo hardnekkig dat ze het onthouden waard zijn — als lijst van dingen om <em>nooit</em> te doen. Elke fout wordt weerlegd met een concreet getalvoorbeeld.</p>
+
+  <div class="waarschuwing">
+    <h4>Fout · wortel van een som</h4>
+    <p class="formule">$$\sqrt{a + b} \;\ne\; \sqrt{a} + \sqrt{b}.$$</p>
+    <p><strong>Voorbeeld:</strong> $\sqrt{9 + 16} = \sqrt{25} = 5$, maar $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$.</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Fout · kwadraat van een som</h4>
+    <p class="formule">$$(a + b)^2 \;\ne\; a^2 + b^2.$$</p>
+    <p>De correcte formule is $(a+b)^2 = a^2 + 2ab + b^2$ (merkwaardig product).</p>
+    <p><strong>Voorbeeld:</strong> $(1+1)^2 = 2^2 = 4$, maar $1^2 + 1^2 = 2$. Verschil: $2ab = 2\cdot 1\cdot 1 = 2$.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Waarom $(a+b)^2 = a^2 + 2ab + b^2$</h4>
+    <div class="instructions">Verplaats de schuifknoppen voor $a$ en $b$. Het grote vierkant van zijde $a+b$ wordt opgedeeld in vier stukken: een vierkant $a^2$, een vierkant $b^2$, en twee rechthoeken $a\cdot b$. Samen: $a^2 + 2ab + b^2$.</div>
+    <div id="app-kwadraat" class="jxgbox" style="height:400px"></div>
+    <div class="controls">
+      <label for="kw-a">$a = $</label>
+      <input id="kw-a" type="range" min="0.5" max="4" step="0.1" value="2">
+      <span class="value" id="kw-a-val">2.0</span>
+      <label for="kw-b">$b = $</label>
+      <input id="kw-b" type="range" min="0.5" max="4" step="0.1" value="1.5">
+      <span class="value" id="kw-b-val">1.5</span>
+    </div>
+    <div class="controls">
+      <span>$(a+b)^2 = $ <span class="value" id="kw-lhs">12.25</span></span>
+      <span>$a^2 + b^2 = $ <span class="value err" id="kw-rhs">6.25</span></span>
+      <span>$a^2 + 2ab + b^2 = $ <span class="value ok" id="kw-full">12.25</span></span>
+    </div>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Fout · verwarring $a^{-2}$ met $a^{1/2}$</h4>
+    <p class="formule">$$a^{-2} \;\ne\; a^{1/2}.$$</p>
+    <p>Een <em>negatieve</em> exponent geeft een omgekeerde macht: $a^{-2} = \dfrac{1}{a^2}$. Een <em>breuk</em>-exponent geeft een wortel: $a^{1/2} = \sqrt{a}$.</p>
+    <p><strong>Voorbeeld:</strong> $5^{-2} = \dfrac{1}{25} = 0{,}04$, terwijl $5^{1/2} = \sqrt{5} \approx 2{,}236$.</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Fout · wortel van een kwadraat</h4>
+    <p class="formule">$$\sqrt{a^2} \;\ne\; a \quad\text{(in het algemeen)}.$$</p>
+    <p>Correct is $\sqrt{a^2} = |a|$. Enkel als $a \ge 0$ vallen beide samen.</p>
+    <p><strong>Voorbeeld:</strong> $\sqrt{(-3)^2} = \sqrt{9} = 3$, niet $-3$.</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Fout · haakjes en het minteken</h4>
+    <p class="formule">$$(-a)^2 \;\ne\; -a^2.$$</p>
+    <p>De uitdrukking $-a^2$ betekent $-(a^2)$; het minteken hoort <em>niet</em> bij het grondtal.</p>
+    <p><strong>Voorbeeld:</strong> $(-4)^2 = 16$, terwijl $-4^2 = -16$.</p>
+  </div>
+</section>
+
+<!-- ============================= §6 OEFENINGEN ============================= -->
+<section id="oefeningen">
+  <h2>6. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Bereken zonder rekenmachine: $\;2^5 \cdot 2^3, \; (3^2)^4, \; \dfrac{7^6}{7^4}, \; 5^0, \; 4^{-2}.$</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $2^5 \cdot 2^3 = 2^8 = 256$
+      <br>$(3^2)^4 = 3^8 = 6561$
+      <br>$\dfrac{7^6}{7^4} = 7^2 = 49$
+      <br>$5^0 = 1$
+      <br>$4^{-2} = \dfrac{1}{4^2} = \dfrac{1}{16}$
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">basis</span></p>
+    <p>Bereken zonder rekenmachine: $\;9^{1/2}, \; 27^{1/3}, \; 16^{3/4}, \; 8^{-2/3}.$</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $9^{1/2} = \sqrt{9} = 3$
+      <br>$27^{1/3} = \sqrt[3]{27} = 3$
+      <br>$16^{3/4} = \left(\sqrt[4]{16}\right)^3 = 2^3 = 8$
+      <br>$8^{-2/3} = \dfrac{1}{8^{2/3}} = \dfrac{1}{\left(\sqrt[3]{8}\right)^2} = \dfrac{1}{4}$
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Vereenvoudig: $\;\dfrac{a^5 \cdot a^{-3}}{a^{-2}}$ (met $a \ne 0$).</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Teller: $a^5 \cdot a^{-3} = a^{5-3} = a^2$.
+      <br>Volledige uitdrukking: $\dfrac{a^2}{a^{-2}} = a^{2-(-2)} = a^4$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">middel</span></p>
+    <p>Vereenvoudig $\sqrt{48}$ zo dat er onder de wortel een zo klein mogelijk getal staat.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Zoek de grootste kwadraatfactor van 48. Er geldt $48 = 16 \cdot 3$ met $16 = 4^2$.
+      <br>Dus $\sqrt{48} = \sqrt{16 \cdot 3} = \sqrt{16}\cdot\sqrt{3} = 4\sqrt{3}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 5 <span class="duration">redeneren</span></p>
+    <p>Toon met een concreet getalvoorbeeld aan dat de bewering "$\sqrt{a+b} = \sqrt{a} + \sqrt{b}$" fout is.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Neem $a = 9$ en $b = 16$. Links: $\sqrt{9 + 16} = \sqrt{25} = 5$. Rechts: $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$. Omdat $5 \ne 7$, is de bewering fout.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 6 <span class="duration">redeneren</span></p>
+    <p>Waarom is de rekenregel $\dfrac{a^m}{a^n} = a^{m-n}$ de motivatie voor de definities $a^0 = 1$ en $a^{-n} = \dfrac{1}{a^n}$? Geef een voorbeeld.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Kies $m = n$ in de regel: dan is $\dfrac{a^m}{a^m} = 1$ (elk getal gedeeld door zichzelf). Volgens de regel is dit ook $a^{m-m} = a^0$. Om beide gelijk te maken, definiëren we $a^0 = 1$.
+      <br><br>
+      Analoog met $m = 0, n &gt; 0$: $\dfrac{a^0}{a^n} = \dfrac{1}{a^n}$, en volgens de regel is dit $a^{0-n} = a^{-n}$. Dus $a^{-n} = \dfrac{1}{a^n}$.
+      <br><br>
+      Voorbeeld: $\dfrac{2^3}{2^3} = \dfrac{8}{8} = 1 = 2^0$. En $\dfrac{2^0}{2^3} = \dfrac{1}{8} = 2^{-3}$.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+/* Toggle van de oplossings-feedback in oefeningen */
+function toggleFeedback(btn) {
+  const fb = btn.nextElementSibling;
+  fb.classList.toggle('show');
+  btn.textContent = fb.classList.contains('show') ? 'Verberg oplossing' : 'Toon oplossing';
+  if (fb.classList.contains('show') && window.renderMathInElement) {
+    renderMathInElement(fb, {delimiters:[
+      {left:'$$', right:'$$', display:true},
+      {left:'$',  right:'$',  display:false}
+    ], throwOnError:false});
+  }
+}
+
+function fmt(x, n=2) {
+  if (!isFinite(x)) return '∞';
+  if (Math.abs(x) >= 1e6) return x.toExponential(2);
+  return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);
+}
+
+/* =================================================================== */
+/* Applets                                                              */
+/* =================================================================== */
+
+/* ------------- §1 EXPONENTIËLE GROEI (BALKEN) ------------- */
+(function(){
+  const boardEl = document.getElementById('app-def');
+  const slider = document.getElementById('def-a');
+  const valEl = document.getElementById('def-a-val');
+  const rijEl = document.getElementById('def-rij');
+
+  let b = null;
+  function draw(){
+    const a = parseFloat(slider.value);
+    valEl.textContent = a.toFixed(1);
+
+    // Bereken een aantal machten en de max voor y-as
+    const N = 8; // 0..7
+    const vals = [];
+    for (let i=0; i<=N; i++) vals.push(Math.pow(a,i));
+    const maxY = Math.max(vals[N]*1.1, 2);
+
+    if (b) JXG.JSXGraph.freeBoard(b);
+    b = JXG.JSXGraph.initBoard('app-def',{
+      boundingbox:[-1, maxY, N+1, -maxY*0.08],
+      axis:true, grid:false,
+      showNavigation:false, showCopyright:false,
+      defaultAxes:{
+        x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},
+        y:{ticks:{ticksDistance: maxY>1000 ? maxY/5 : (maxY>100 ? maxY/8 : (maxY>10 ? 5 : 1)) ,drawLabels:true,label:{fontSize:10,offset:[-24,-4]}}}
+      }
+    });
+
+    // Balken tekenen
+    const w = 0.32;
+    for (let i=0; i<=N; i++) {
+      const h = vals[i];
+      b.create('polygon',[
+        [i-w, 0], [i+w, 0], [i+w, h], [i-w, h]
+      ],{
+        fillColor:'#3b82f6', fillOpacity:0.6, borders:{strokeColor:'#1e3a8a',strokeWidth:1.5},
+        withLines:false, vertices:{visible:false}
+      });
+      b.create('text',[i, h + maxY*0.03, fmt(h, h<10 ? 2 : 0)],
+        {fontSize:10, color:'#1e3a8a', anchorX:'middle', cssStyle:'font-weight:bold'});
+      b.create('text',[i, -maxY*0.05, 'a^'+i],
+        {fontSize:9, color:'#6b7280', anchorX:'middle'});
+    }
+
+    // rij-tekst
+    const rijtxt = vals.map(v => fmt(v, v<10 ? 2 : 0)).slice(0,7).join(', ') + ', ...';
+    rijEl.textContent = rijtxt;
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();
+
+/* ------------- §3 REKENREGELS-CALCULATOR ------------- */
+(function(){
+  const aInput = document.getElementById('rk-a');
+  const mInput = document.getElementById('rk-m');
+  const nInput = document.getElementById('rk-n');
+  const outEl = document.getElementById('rk-out');
+
+  function safePow(a, e){
+    if (a === 0 && e <= 0) return NaN;
+    return Math.pow(a, e);
+  }
+
+  function update(){
+    const a = parseFloat(aInput.value);
+    const m = parseFloat(mInput.value);
+    const n = parseFloat(nInput.value);
+    const am = safePow(a, m);
+    const an = safePow(a, n);
+    const amn = safePow(a, m+n);
+    const amn2 = safePow(a, m-n);
+    const amn3 = safePow(a, m*n);
+
+    outEl.innerHTML = `
+    <div class="table-wrap">
+    <table class="regels" style="min-width:auto">
+      <thead><tr><th>Rekenregel</th><th>Linkerlid</th><th>Rechterlid</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="naam">$a^m \\cdot a^n = a^{m+n}$</td>
+          <td class="formule">$${a}^{${m}} \\cdot ${a}^{${n}} = ${fmt(am,3)} \\cdot ${fmt(an,3)} = ${fmt(am*an,3)}$</td>
+          <td class="formule">$${a}^{${m+n}} = ${fmt(amn,3)}$</td>
+        </tr>
+        <tr>
+          <td class="naam">$a^m / a^n = a^{m-n}$</td>
+          <td class="formule">$\\dfrac{${a}^{${m}}}{${a}^{${n}}} = \\dfrac{${fmt(am,3)}}{${fmt(an,3)}} = ${fmt(am/an,3)}$</td>
+          <td class="formule">$${a}^{${m-n}} = ${fmt(amn2,3)}$</td>
+        </tr>
+        <tr>
+          <td class="naam">$(a^m)^n = a^{m \\cdot n}$</td>
+          <td class="formule">$(${a}^{${m}})^{${n}} = (${fmt(am,3)})^{${n}} = ${fmt(Math.pow(am,n),3)}$</td>
+          <td class="formule">$${a}^{${m*n}} = ${fmt(amn3,3)}$</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>`;
+
+    if (window.renderMathInElement) {
+      renderMathInElement(outEl, {delimiters:[
+        {left:'$$', right:'$$', display:true},
+        {left:'$',  right:'$',  display:false}
+      ], throwOnError:false});
+    }
+  }
+  aInput.addEventListener('input', update);
+  mInput.addEventListener('input', update);
+  nInput.addEventListener('input', update);
+  // Init na KaTeX-load
+  setTimeout(update, 400);
+})();
+
+/* ------------- §5 (a+b)² VISUEEL ------------- */
+(function(){
+  const b = JXG.JSXGraph.initBoard('app-kwadraat',{
+    boundingbox:[-0.5, 6.5, 6.5, -0.5], axis:false, grid:false,
+    showNavigation:false, showCopyright:false, keepAspectRatio:true
+  });
+
+  const aSlider = document.getElementById('kw-a');
+  const bSlider = document.getElementById('kw-b');
+  const aValEl = document.getElementById('kw-a-val');
+  const bValEl = document.getElementById('kw-b-val');
+
+  let a = 2, bb = 1.5;
+
+  // Vierkant a²
+  const p_a2 = b.create('polygon',[
+    [0,0], [function(){return a;}, 0], [function(){return a;}, function(){return a;}], [0, function(){return a;}]
+  ],{fillColor:'#3b82f6', fillOpacity:0.35, borders:{strokeColor:'#1e3a8a', strokeWidth:1.5}, vertices:{visible:false}, withLines:false});
+  // Rechthoek a·b (rechtsboven van a²)
+  const p_ab1 = b.create('polygon',[
+    [function(){return a;}, 0], [function(){return a+bb;}, 0], [function(){return a+bb;}, function(){return a;}], [function(){return a;}, function(){return a;}]
+  ],{fillColor:'#f59e0b', fillOpacity:0.4, borders:{strokeColor:'#78350f', strokeWidth:1.5}, vertices:{visible:false}, withLines:false});
+  // Rechthoek a·b (boven a²)
+  const p_ab2 = b.create('polygon',[
+    [0, function(){return a;}], [function(){return a;}, function(){return a;}], [function(){return a;}, function(){return a+bb;}], [0, function(){return a+bb;}]
+  ],{fillColor:'#f59e0b', fillOpacity:0.4, borders:{strokeColor:'#78350f', strokeWidth:1.5}, vertices:{visible:false}, withLines:false});
+  // Vierkant b²
+  const p_b2 = b.create('polygon',[
+    [function(){return a;}, function(){return a;}],
+    [function(){return a+bb;}, function(){return a;}],
+    [function(){return a+bb;}, function(){return a+bb;}],
+    [function(){return a;}, function(){return a+bb;}]
+  ],{fillColor:'#10b981', fillOpacity:0.4, borders:{strokeColor:'#065f46', strokeWidth:1.5}, vertices:{visible:false}, withLines:false});
+
+  // Labels
+  b.create('text',[function(){return a/2;}, function(){return a/2;}, 'a²'],
+    {fontSize:18, color:'#1e3a8a', anchorX:'middle', cssStyle:'font-weight:bold'});
+  b.create('text',[function(){return a + bb/2;}, function(){return a/2;}, 'a·b'],
+    {fontSize:14, color:'#78350f', anchorX:'middle', cssStyle:'font-weight:bold'});
+  b.create('text',[function(){return a/2;}, function(){return a + bb/2;}, 'a·b'],
+    {fontSize:14, color:'#78350f', anchorX:'middle', cssStyle:'font-weight:bold'});
+  b.create('text',[function(){return a + bb/2;}, function(){return a + bb/2;}, 'b²'],
+    {fontSize:14, color:'#065f46', anchorX:'middle', cssStyle:'font-weight:bold'});
+
+  // Zijdes van het grote vierkant
+  b.create('text',[function(){return (a+bb)/2;}, -0.2, function(){return 'a + b = ' + (a+bb).toFixed(1);}],
+    {fontSize:11, color:'#374151', anchorX:'middle'});
+  b.create('text',[-0.2, function(){return (a+bb)/2;}, function(){return 'a + b';}],
+    {fontSize:11, color:'#374151', anchorX:'right'});
+
+  function update(){
+    a = parseFloat(aSlider.value);
+    bb = parseFloat(bSlider.value);
+    aValEl.textContent = a.toFixed(1);
+    bValEl.textContent = bb.toFixed(1);
+    document.getElementById('kw-lhs').textContent = ((a+bb)*(a+bb)).toFixed(2);
+    document.getElementById('kw-rhs').textContent = (a*a + bb*bb).toFixed(2);
+    document.getElementById('kw-full').textContent = (a*a + 2*a*bb + bb*bb).toFixed(2);
+    b.setBoundingBox([-0.7, Math.max(a+bb,4)+0.8, Math.max(a+bb,4)+0.8, -0.7], true);
+    b.update();
+  }
+  aSlider.addEventListener('input', update);
+  bSlider.addEventListener('input', update);
+  update();
+})();
+</script>
+
+</body>
+</html>

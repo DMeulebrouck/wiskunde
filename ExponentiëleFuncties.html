@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exponentiële functies</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+    {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}
+  ],throwOnError:false});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root{--primary:#1e3a8a;--secondary:#3b82f6;--accent:#f59e0b;--success:#10b981;--danger:#ef4444;--purple:#8b5cf6;--light:#f3f4f6;--dark:#1f2937;--border:#d1d5db}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:var(--dark);max-width:1100px;margin:0 auto;padding:20px;background:#fafafa}
+header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:30px;border-radius:12px;margin-bottom:30px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+header h1{margin:0 0 8px 0;font-size:2.2em}
+header h1::before{content:"📈 "}
+header .subtitle{font-size:1.05em;opacity:0.95;margin:4px 0}
+header .ai-warning{background:rgba(255,255,255,0.18);padding:8px 14px;border-radius:6px;margin:12px 0 4px 0;font-size:0.88em;font-style:italic;border-left:3px solid rgba(255,255,255,0.6)}
+header .ai-warning::before{content:"⚠️ ";font-style:normal}
+nav{background:white;padding:15px 20px;border-radius:10px;margin-bottom:25px;box-shadow:0 2px 6px rgba(0,0,0,0.05);display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:var(--secondary);text-decoration:none;font-weight:600;padding:5px 12px;border-radius:20px;transition:all 0.2s;font-size:0.9em}
+nav a:hover{background:var(--secondary);color:white}
+section{background:white;padding:25px 30px;margin-bottom:25px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.05);border-left:5px solid var(--secondary)}
+section h2{color:var(--primary);border-bottom:2px solid var(--light);padding-bottom:10px;margin-top:0}
+section h3{color:var(--secondary);margin-top:25px}
+#def h2::before{content:"📖 "}
+#basis h2::before{content:"📊 "}
+#getale h2::before{content:"⭐ "}
+#reken h2::before{content:"📐 "}
+#alg h2::before{content:"🎛️ "}
+#oef h2::before{content:"✏️ "}
+.definitie,.eigenschap,.voorbeeld,.opmerking,.waarschuwing{padding:15px 20px;margin:15px 0;border-radius:6px}
+.definitie{background:#dbeafe;border-left:4px solid var(--primary)}
+.eigenschap{background:#d1fae5;border-left:4px solid var(--success)}
+.voorbeeld{background:#fef3c7;border-left:4px solid var(--accent);padding:12px 18px;margin:12px 0}
+.opmerking{background:#f3f4f6;border-left:4px solid #6b7280;padding:12px 18px;margin:12px 0;font-size:0.95em}
+.waarschuwing{background:#fee2e2;border-left:4px solid var(--danger)}
+.definitie h4,.eigenschap h4,.voorbeeld h4,.opmerking h4,.waarschuwing h4{margin:0 0 8px 0;font-size:0.95em;text-transform:uppercase;letter-spacing:0.5px}
+.definitie h4{color:var(--primary)} .definitie h4::before{content:"📖 "}
+.eigenschap h4{color:#065f46} .eigenschap h4::before{content:"🎯 "}
+.voorbeeld h4{color:#78350f;font-size:0.9em} .voorbeeld h4::before{content:"📌 "}
+.opmerking h4{color:#374151;font-size:0.9em} .opmerking h4::before{content:"💬 "}
+.waarschuwing h4{color:#991b1b} .waarschuwing h4::before{content:"⚠️ "}
+.definitie p:last-child,.eigenschap p:last-child,.voorbeeld p:last-child,.opmerking p:last-child,.waarschuwing p:last-child{margin-bottom:0}
+.definitie ul,.eigenschap ul{margin:8px 0}
+.definitie li,.eigenschap li{margin:4px 0}
+.formule{text-align:center;padding:12px 0;margin:10px 0}
+.katex{text-transform:none !important}
+.visualization{background:white;border:1px solid var(--border);border-radius:8px;padding:15px;margin:20px 0}
+.visualization h4{margin:0 0 10px 0;color:var(--primary)}
+.visualization h4::before{content:"🔍 "}
+.instructions{background:#dbeafe;padding:10px 15px;border-radius:6px;font-size:0.9em;margin-bottom:12px;border-left:3px solid var(--secondary)}
+.instructions::before{content:"💡 "}
+.jxgbox{width:100%;height:400px;background:#fff;border:1px solid var(--border);border-radius:6px;margin:0 auto;touch-action:none}
+.controls{background:var(--light);padding:12px 15px;border-radius:6px;margin:12px 0 0 0;display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:0.92em}
+.controls .value{color:var(--primary);font-weight:700}
+.controls .ctrl{display:flex;align-items:center;gap:6px;min-width:180px;flex:1}
+.controls .ctrl label{font-weight:600;color:var(--dark);min-width:22px}
+.controls input[type="range"]{flex:1;min-width:100px;accent-color:var(--secondary)}
+.controls .num{display:inline-block;min-width:40px;text-align:right;font-family:monospace}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 12px;background:#f9fafb;border:1px solid var(--border);border-radius:6px;margin-top:10px;font-size:0.85em}
+.legend .item{display:flex;align-items:center;gap:5px}
+.legend .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px currentColor}
+.kenmerken{margin-top:10px;padding:10px 14px;background:#f9fafb;border-left:3px solid var(--secondary);border-radius:4px;font-size:0.92em}
+.kenmerken .row{margin:3px 0}
+.kenmerken b{color:var(--primary)}
+.table-wrap{overflow-x:auto;margin:15px 0}
+table.overz{border-collapse:collapse;width:100%;min-width:500px;font-size:0.93em}
+table.overz th,table.overz td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+table.overz th{background:var(--primary);color:white;font-weight:600;text-align:center}
+table.overz tr:nth-child(even) td{background:#f9fafb}
+table.overz td.naam{font-weight:600;color:var(--primary)}
+table.overz td.formule{text-align:center}
+.question-block{background:#f9fafb;border:1px solid var(--border);padding:18px 22px;margin:15px 0;border-radius:6px}
+.question-block p.question{font-weight:600;margin:0 0 8px 0;color:var(--primary)}
+.question-block .duration{display:inline-block;background:var(--accent);color:white;padding:2px 10px;border-radius:12px;font-size:0.8em;font-weight:bold;margin-left:10px}
+.btn{background:var(--secondary);color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:0.9em;margin:8px 5px 0 0;transition:background 0.2s;font-family:inherit}
+.btn:hover{background:var(--primary)}
+.btn.solution{background:var(--success)} .btn.solution::before{content:"✅ "}
+.btn.solution:hover{background:#059669}
+.feedback{margin-top:12px;padding:12px 15px;border-radius:4px;display:none}
+.feedback.show{display:block}
+.feedback.solution{background:#d1fae5;color:#065f46;border-left:3px solid var(--success)}
+.feedback.solution::before{content:"💡 ";font-weight:bold}
+footer{text-align:center;padding:20px;color:#6b7280;font-size:0.9em;border-top:1px solid var(--border);margin-top:30px}
+footer a{color:var(--secondary);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+@media (max-width:640px){body{padding:10px}header{padding:20px}header h1{font-size:1.6em}section{padding:18px 20px}.jxgbox{height:340px}.controls{gap:12px}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <h1>Exponentiële functies</h1>
+  <p class="subtitle">De functie $f(x) = a^x$ en het bijzondere grondtal $e$</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#def">📖 Definitie</a>
+  <a href="#basis">📊 Basis $a^x$</a>
+  <a href="#getale">⭐ Getal $e$ en $e^x$</a>
+  <a href="#reken">📐 Rekenregels</a>
+  <a href="#alg">🎛️ Algemene vorm</a>
+  <a href="#oef">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 DEFINITIE ============================= -->
+<section id="def">
+  <h2>1. Definitie</h2>
+
+  <div class="definitie">
+    <h4>Definitie · exponentiële functie</h4>
+    <p>Voor een vast <strong>grondtal</strong> $a &gt; 0$ met $a \ne 1$ is de <strong>exponentiële functie met grondtal $a$</strong> de reële functie:</p>
+    <p class="formule">$$f: \mathbb{R} \to \mathbb{R}^+_0 : x \mapsto a^x.$$</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $\mathbb{R}^+_0 = ]0, +\infty[$.</p>
+  </div>
+
+  <div class="waarschuwing">
+    <h4>Waarschuwing · voorwaarden op het grondtal</h4>
+    <ul>
+      <li>$a &gt; 0$: voor negatieve grondtallen bestaan uitdrukkingen als $(-2)^{1/2}$ niet als reëel getal.</li>
+      <li>$a \ne 1$: als $a = 1$ krijg je de <em>constante</em> functie $f(x) = 1^x = 1$, wat geen exponentiële functie is in de eigenlijke zin.</li>
+    </ul>
+  </div>
+
+  <div class="opmerking">
+    <h4>Kenmerken die we systematisch bekijken</h4>
+    <p>Voor elke exponentiële functie zoeken we haar <strong>domein</strong> en <strong>bereik</strong>, het <strong>snijpunt met de $y$-as</strong>, eventuele <strong>nulpunten</strong>, <strong>extreme waarden</strong>, <strong>buigpunten</strong> en <strong>asymptoten</strong>.</p>
+  </div>
+</section>
+
+<!-- ============================= §2 BASIS a^x ============================= -->
+<section id="basis">
+  <h2>2. De functie $f(x) = a^x$</h2>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li><strong>Snijpunt $y$-as:</strong> $(0, 1)$ &mdash; omdat $a^0 = 1$ voor élk grondtal $a$.</li>
+      <li><strong>Nulpunten:</strong> geen &mdash; $a^x &gt; 0$ voor alle $x \in \mathbb{R}$; de grafiek raakt de $x$-as nooit.</li>
+      <li><strong>Monotonie:</strong> strikt <em>stijgend</em> als $a &gt; 1$, strikt <em>dalend</em> als $0 &lt; a &lt; 1$.</li>
+      <li><strong>Extrema en buigpunten:</strong> geen.</li>
+      <li><strong>Asymptoot:</strong> horizontale asymptoot $y = 0$ (de $x$-as). Voor $a &gt; 1$: aan de kant $x \to -\infty$. Voor $0 &lt; a &lt; 1$: aan de kant $x \to +\infty$.</li>
+      <li>Alle grafieken $y = a^x$ gaan door het punt $(0, 1)$; de grafieken van $y = a^x$ en $y = (1/a)^x$ zijn spiegelbeelden ten opzichte van de $y$-as.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$f(x) = 2^x$: strikt stijgend, gaat door $(0, 1)$, $(1, 2)$, $(2, 4)$, $(-1, 0{,}5)$; horizontale asymptoot $y = 0$ aan links.</p>
+    <p>$g(x) = \left(\dfrac{1}{2}\right)^x = 2^{-x}$: strikt dalend, gaat door $(0, 1)$, $(1, 0{,}5)$, $(-1, 2)$; horizontale asymptoot $y = 0$ aan rechts.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Grafiek van $y = a^x$</h4>
+    <div class="instructions">Verstel het grondtal $a$. Merk op dat alle grafieken door $(0, 1)$ gaan; voor $a &gt; 1$ stijgt de curve, voor $0 &lt; a &lt; 1$ daalt ze. De $x$-as is een horizontale asymptoot.</div>
+    <div id="app-ax" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="ax-a">$a=$</label><input id="ax-a" type="range" min="0.2" max="5" step="0.1" value="2"><span class="num value" id="ax-a-val">2.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">horizontale asymptoot $y = 0$</span></div>
+    </div>
+    <div class="kenmerken" id="ax-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §3 GETAL e ============================= -->
+<section id="getale">
+  <h2>3. Het getal $e$ en de natuurlijke exponentiële functie</h2>
+
+  <div class="definitie">
+    <h4>Definitie · het getal $e$ (van Euler)</h4>
+    <p>Het <strong>getal van Euler</strong> is een irrationeel (zelfs transcendent) getal, benaderd door</p>
+    <p class="formule">$$e \;\approx\; 2{,}71828\,18284\,59045\ldots$$</p>
+    <p>Verschillende gelijkwaardige definities:</p>
+    <ul>
+      <li>$e = \displaystyle\lim_{n\to\infty}\left(1 + \dfrac{1}{n}\right)^n$;</li>
+      <li>$e = \displaystyle\sum_{n=0}^{\infty}\dfrac{1}{n!} = 1 + 1 + \dfrac{1}{2!} + \dfrac{1}{3!} + \cdots$;</li>
+      <li>$e$ is het unieke grondtal waarvoor de raaklijn aan $y = a^x$ in $(0, 1)$ helling <strong>1</strong> heeft.</li>
+    </ul>
+  </div>
+
+  <div class="eigenschap">
+    <h4>De natuurlijke exponentiële functie $e^x$</h4>
+    <p>De functie $f(x) = e^x$ heet de <strong>natuurlijke exponentiële functie</strong> (in wiskundige software vaak geschreven als $\exp(x)$). Ze deelt alle kenmerken van $a^x$ met $a = e &gt; 1$:</p>
+    <ul>
+      <li>Strikt stijgend op $\mathbb{R}$; bereik $]0, +\infty[$.</li>
+      <li>Snijpunt $y$-as: $(0, 1)$.</li>
+      <li>Horizontale asymptoot $y = 0$ voor $x \to -\infty$.</li>
+      <li>Bijzondere eigenschap: haar afgeleide is zichzelf, $\dfrac{d}{dx}e^x = e^x$.</li>
+      <li>Groei bij $x = 1$: $e^1 = e \approx 2{,}718$.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld · groei van $e^x$</h4>
+    <p>$e^0 = 1$, $e^1 \approx 2{,}718$, $e^2 \approx 7{,}389$, $e^5 \approx 148{,}4$, $e^{10} \approx 22\,026$, $e^{-1} \approx 0{,}368$.</p>
+  </div>
+</section>
+
+<!-- ============================= §4 REKENREGELS ============================= -->
+<section id="reken">
+  <h2>4. Rekenregels</h2>
+
+  <p>Alle rekenregels voor machten blijven gelden. Voor $a, b &gt; 0$ en $x, y \in \mathbb{R}$:</p>
+
+  <div class="table-wrap">
+    <table class="overz">
+      <thead><tr><th>Rekenregel</th><th>Formule</th><th>Voorbeeld (met $e$)</th></tr></thead>
+      <tbody>
+        <tr><td class="naam">Product, zelfde grondtal</td><td class="formule">$a^x \cdot a^y = a^{x+y}$</td><td>$e^3 \cdot e^2 = e^5$</td></tr>
+        <tr><td class="naam">Quotiënt, zelfde grondtal</td><td class="formule">$\dfrac{a^x}{a^y} = a^{x-y}$</td><td>$\dfrac{e^7}{e^4} = e^3$</td></tr>
+        <tr><td class="naam">Macht van een macht</td><td class="formule">$(a^x)^y = a^{xy}$</td><td>$(e^2)^3 = e^6$</td></tr>
+        <tr><td class="naam">Macht van een product</td><td class="formule">$(a b)^x = a^x b^x$</td><td>$(2e)^3 = 8 e^3$</td></tr>
+        <tr><td class="naam">Negatieve exponent</td><td class="formule">$a^{-x} = \dfrac{1}{a^x}$</td><td>$e^{-2} = \dfrac{1}{e^2} \approx 0{,}135$</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="opmerking">
+    <h4>Omzetting tussen grondtallen</h4>
+    <p>Elke exponentiële functie kan geschreven worden met grondtal $e$: als $a &gt; 0$, dan $a^x = e^{x \ln a}$. Dit is een handige omzetting bij afleiden.</p>
+    <p><strong>Voorbeeld:</strong> $2^x = e^{x \ln 2} \approx e^{0{,}693 x}$.</p>
+  </div>
+</section>
+
+<!-- ============================= §5 ALGEMENE VORM ============================= -->
+<section id="alg">
+  <h2>5. Algemene vorm: $f(x) = A \cdot e^{k x} + c$</h2>
+
+  <div class="definitie">
+    <h4>Definitie · algemene exponentiële functie</h4>
+    <p>Veel toepassingen (groei van populaties, radioactief verval, opladen van condensatoren) hebben de vorm:</p>
+    <p class="formule">$$f(x) = A \cdot e^{k x} + c,$$</p>
+    <p>met $A \ne 0$ (verticale schaalfactor), $k \ne 0$ (groeisnelheid) en $c$ (verticale verschuiving = horizontale asymptoot).</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Domein: $\mathbb{R}$.</li>
+      <li>Snijpunt $y$-as: $(0, A + c)$.</li>
+      <li>Nulpunt: bestaat alleen als $-c/A &gt; 0$; dan $x = \dfrac{1}{k}\ln\!\left(-\dfrac{c}{A}\right)$.</li>
+      <li>Monotonie: strikt stijgend als $A \cdot k &gt; 0$, strikt dalend als $A \cdot k &lt; 0$.</li>
+      <li>Extrema en buigpunten: geen.</li>
+      <li><strong>Horizontale asymptoot:</strong> $y = c$ (voor $x \to -\infty$ als $k &gt; 0$, of $x \to +\infty$ als $k &lt; 0$).</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld · radioactief verval</h4>
+    <p>$N(t) = N_0 \cdot e^{-\lambda t}$ met $N_0 &gt; 0$ en $\lambda &gt; 0$ modelleert het aantal ongestoorde atoomkernen. Startwaarde $N(0) = N_0$, asymptoot $N = 0$, strikt dalend, geen nulpunten (want $c = 0$ en $-c/A = 0 \not&gt; 0$).</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Algemene exponentiële functie</h4>
+    <div class="instructions">Verstel $A$, $k$ en $c$. De <span style="color:#6b7280;font-weight:600">grijze streepjeslijn</span> is de horizontale asymptoot $y = c$. Alleen wanneer $-c/A &gt; 0$ heeft de functie een <span style="color:var(--success);font-weight:600">nulpunt</span>.</div>
+    <div id="app-alg" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="al-A">$A=$</label><input id="al-A" type="range" min="-3" max="3" step="0.1" value="1"><span class="num value" id="al-A-val">1.0</span></div>
+      <div class="ctrl"><label for="al-k">$k=$</label><input id="al-k" type="range" min="-1.5" max="1.5" step="0.05" value="0.5"><span class="num value" id="al-k-val">0.50</span></div>
+      <div class="ctrl"><label for="al-c">$c=$</label><input id="al-c" type="range" min="-3" max="3" step="0.1" value="-1"><span class="num value" id="al-c-val">-1.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunt</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">horizontale asymptoot $y = c$</span></div>
+    </div>
+    <div class="kenmerken" id="al-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §6 OEFENINGEN ============================= -->
+<section id="oef">
+  <h2>6. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Bepaal het snijpunt met de $y$-as en de horizontale asymptoot van $f(x) = 3 \cdot 2^x$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Snijpunt $y$-as: $f(0) = 3 \cdot 2^0 = 3$, dus $(0, 3)$.
+      <br>Horizontale asymptoot: $y = 0$ (voor $x \to -\infty$).
+      <br>Geen nulpunten (functie is altijd strikt positief).
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">middel</span></p>
+    <p>Voor $f(x) = e^{2x} - 4$: bepaal snijpunt $y$-as, nulpunt en horizontale asymptoot.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Snijpunt $y$-as: $f(0) = e^0 - 4 = 1 - 4 = -3$, dus $(0, -3)$.
+      <br>Nulpunt: $e^{2x} - 4 = 0 \Rightarrow e^{2x} = 4 \Rightarrow 2x = \ln 4 \Rightarrow x = \dfrac{\ln 4}{2} = \ln 2 \approx 0{,}693$. Dus $(\ln 2, 0)$.
+      <br>Horizontale asymptoot: $y = -4$ (voor $x \to -\infty$, want $e^{2x} \to 0$).
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Herschrijf $5^x$ met grondtal $e$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Uit $5 = e^{\ln 5}$ volgt $5^x = \left(e^{\ln 5}\right)^x = e^{x \ln 5}$.
+      <br>Numeriek: $\ln 5 \approx 1{,}609$, dus $5^x \approx e^{1{,}609\, x}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">redeneren</span></p>
+    <p>Waarom heeft een exponentiële functie $f(x) = a^x$ (met $a &gt; 0, a \ne 1$) nooit nulpunten of extrema?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      <strong>Geen nulpunten:</strong> $a^x = e^{x \ln a}$ en een exponentiële is altijd $&gt; 0$; de grafiek raakt de $x$-as dus nooit.
+      <br><br><strong>Geen extrema:</strong> $f'(x) = a^x \ln a$. Omdat $a^x &gt; 0$ altijd en $\ln a \ne 0$ (want $a \ne 1$), is $f'(x) \ne 0$ overal. De functie is dus strikt monotoon (stijgend als $\ln a &gt; 0 \Leftrightarrow a &gt; 1$, dalend als $0 &lt; a &lt; 1$) en bereikt op geen enkel punt een lokaal extremum.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+function fmt(x,n=2){if(!isFinite(x))return '∞';if(Math.abs(x)<1e-10)return '0';return(Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);}
+function drawMarker(board,x,y,color,size=4){return board.create('point',[x,y],{name:'',size:size,color:color,fillColor:color,strokeColor:'white',strokeWidth:2,fixed:true,withLabel:false,highlight:false});}
+function toggleFeedback(btn){const fb=btn.nextElementSibling;fb.classList.toggle('show');btn.textContent=fb.classList.contains('show')?'Verberg oplossing':'Toon oplossing';if(fb.classList.contains('show')&&window.renderMathInElement)renderMathInElement(fb,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+
+/* ================= BASIS a^x ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-ax',{boundingbox:[-4,8,4,-1.5],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  let dyn=[];
+  function clr(){dyn.forEach(el=>b.removeObject(el));dyn=[];}
+  // horizontale asymptoot y=0 - staat op x-as, dus alleen aanduiden
+  b.create('line',[[-10,0],[10,0]],{strokeColor:'#6b7280',strokeWidth:0.6,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false});
+  function draw(){
+    const a=parseFloat(document.getElementById('ax-a').value);
+    document.getElementById('ax-a-val').textContent=a.toFixed(1);
+    clr();
+    dyn.push(b.create('functiongraph',[function(x){return Math.pow(a,x);},-4,4],{strokeColor:'#3b82f6',strokeWidth:2.5}));
+    dyn.push(drawMarker(b,0,1,'#f59e0b'));
+    const mono = Math.abs(a-1)<0.02 ? 'constant (a=1)' : (a>1?'strikt stijgend':'strikt dalend');
+    document.getElementById('ax-ken').innerHTML=
+      `<div class="row"><b>Voorschrift:</b> f(x) = ${a.toFixed(1)}^x</div>`+
+      `<div class="row"><b>Domein:</b> ℝ &nbsp;·&nbsp; <b>Bereik:</b> ]0, +∞[</div>`+
+      `<div class="row"><b>Snijpunt y-as:</b> (0, 1) &nbsp;·&nbsp; <b>Nulpunten:</b> geen</div>`+
+      `<div class="row"><b>Extrema / buigpunten:</b> geen &nbsp;·&nbsp; <b>Monotonie:</b> ${mono}</div>`+
+      `<div class="row"><b>Horizontale asymptoot:</b> y = 0 (${a>1?'x → -∞':'x → +∞'})</div>`+
+      `<div class="row"><b>Referentiepunt:</b> (1, ${a.toFixed(2)})</div>`;
+  }
+  document.getElementById('ax-a').addEventListener('input',draw);
+  draw();
+})();
+
+/* ================= ALGEMENE A e^(kx) + c ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-alg',{boundingbox:[-5,8,5,-5],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-4,-10]}}},y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  let dyn=[];
+  function clr(){dyn.forEach(el=>b.removeObject(el));dyn=[];}
+  function draw(){
+    const A=parseFloat(document.getElementById('al-A').value);
+    const k=parseFloat(document.getElementById('al-k').value);
+    const c=parseFloat(document.getElementById('al-c').value);
+    document.getElementById('al-A-val').textContent=A.toFixed(1);
+    document.getElementById('al-k-val').textContent=k.toFixed(2);
+    document.getElementById('al-c-val').textContent=c.toFixed(1);
+    clr();
+    const f=x=>A*Math.exp(k*x)+c;
+    dyn.push(b.create('functiongraph',[f,-5,5],{strokeColor:'#3b82f6',strokeWidth:2.5}));
+    dyn.push(b.create('line',[[-10,c],[10,c]],{strokeColor:'#6b7280',strokeWidth:1.5,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false}));
+    // y-intercept
+    dyn.push(drawMarker(b,0,A+c,'#f59e0b'));
+    // Nulpunt: A*e^(kx) = -c => x = ln(-c/A)/k, mits -c/A > 0 en k ≠ 0
+    let nulTxt='geen';
+    if(Math.abs(k)>1e-6 && Math.abs(A)>1e-6){
+      const q=-c/A;
+      if(q>0){
+        const x0=Math.log(q)/k;
+        dyn.push(drawMarker(b,x0,0,'#10b981'));
+        nulTxt=`(${fmt(x0)}, 0) &nbsp;·&nbsp; x = ln(${fmt(q)}) / ${fmt(k)}`;
+      }
+    }
+    const mono = A*k>0 ? 'strikt stijgend' : (A*k<0 ? 'strikt dalend' : 'constant');
+    document.getElementById('al-ken').innerHTML=
+      `<div class="row"><b>Voorschrift:</b> f(x) = ${A.toFixed(1)}·e^(${k.toFixed(2)}·x) + (${c.toFixed(1)})</div>`+
+      `<div class="row"><b>Domein:</b> ℝ &nbsp;·&nbsp; <b>Bereik:</b> ${A>0?`]${c.toFixed(1)}, +∞[`:`]-∞, ${c.toFixed(1)}[`}</div>`+
+      `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(A+c)}) &nbsp;·&nbsp; <b>Nulpunt:</b> ${nulTxt}</div>`+
+      `<div class="row"><b>Extrema / buigpunten:</b> geen &nbsp;·&nbsp; <b>Monotonie:</b> ${mono}</div>`+
+      `<div class="row"><b>Horizontale asymptoot:</b> y = ${c.toFixed(1)} (${k>0?'x → -∞':'x → +∞'})</div>`;
+  }
+  ['al-A','al-k','al-c'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+  draw();
+})();
+</script>
+
+</body>
+</html>

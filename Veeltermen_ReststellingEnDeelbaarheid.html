@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veeltermen: reststelling en deelbaarheid</title>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });"></script>
+
+<!-- JSXGraph -->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #d1d5db;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--dark);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fafafa;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 8px 0; font-size: 2.2em; }
+  header h1::before { content: "🧮 "; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+  header .warning {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 0.9em;
+    font-style: italic;
+  }
+  header .warning::before { content: "⚠️ "; }
+
+  /* ===== NAV ===== */
+  nav {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  nav a {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  nav a:hover { background: var(--secondary); color: white; }
+
+  /* ===== SECTIES ===== */
+  section {
+    background: white;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--secondary);
+  }
+  section h2 {
+    color: var(--primary);
+    border-bottom: 2px solid var(--light);
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  section h3 { color: var(--secondary); margin-top: 25px; }
+
+  /* Sectie-icoontjes */
+  #intro h2::before        { content: "🚀 "; }
+  #reststelling h2::before { content: "📐 "; }
+  #deelbaar h2::before     { content: "🧩 "; }
+  #veralg h2::before       { content: "🔗 "; }
+  #misconcepties h2::before { content: "⚠️ "; }
+  #oefeningen h2::before   { content: "✏️ "; }
+  #exit h2::before         { content: "🎯 "; }
+
+  /* ===== DEFINITIE-BLOK ===== */
+  .definition {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-left: 5px solid var(--primary);
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin: 18px 0;
+  }
+  .definition::before {
+    content: "📖 Stelling";
+    display: block;
+    font-size: 0.8em;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .definition h4 { margin: 0 0 8px 0; color: var(--primary); }
+
+  /* ===== BEWIJS-BLOK (collapsible) ===== */
+  .proof {
+    background: #f9fafb;
+    border-left: 4px solid var(--secondary);
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin: 15px 0;
+  }
+  .proof summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 4px 0;
+  }
+  .proof summary::before { content: "📝 "; }
+  .proof[open] summary { margin-bottom: 8px; }
+
+  /* ===== VOORBEELD-BLOK ===== */
+  .example {
+    background: #f0fdf4;
+    border-left: 5px solid var(--success);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .example::before {
+    content: "🔎 Voorbeeld";
+    display: block;
+    font-size: 0.8em;
+    color: #065f46;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .example h4 { margin: 0 0 8px 0; color: #065f46; }
+
+  /* ===== EIGENSCHAP-BLOK ===== */
+  .property {
+    background: #fefce8;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .property::before {
+    content: "🔔 Kenmerk";
+    display: block;
+    font-size: 0.8em;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* ===== MISCONCEPTIE ===== */
+  .misconception {
+    background: #fef3c7;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+  }
+  .misconception h4 { color: #92400e; margin-top: 0; }
+  .misconception h4::before { content: "❗ "; }
+  .misconception .fix {
+    background: #d1fae5;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+    border-left: 3px solid var(--success);
+  }
+  .misconception .fix::before { content: "✅ "; font-weight: bold; }
+
+  /* ===== VISUALISATIES ===== */
+  .visualization {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+  }
+  .visualization h4 { margin-top: 0; color: var(--primary); }
+  .visualization h4::before { content: "🔍 "; }
+  .controls {
+    background: var(--light);
+    padding: 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+  }
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9em;
+    font-weight: 600;
+    gap: 4px;
+  }
+  .controls input[type="range"] { width: 160px; }
+  .controls input[type="number"] {
+    width: 70px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .controls input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Consolas', monospace;
+    min-width: 220px;
+  }
+  .instructions {
+    background: #dbeafe;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--secondary);
+  }
+  .instructions::before { content: "📝 "; }
+  .readout {
+    background: var(--dark);
+    color: #e5e7eb;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.95em;
+    margin-top: 10px;
+    line-height: 1.7;
+  }
+  .readout.success { background: #065f46; color: #d1fae5; }
+  .readout.fail { background: #7f1d1d; color: #fee2e2; }
+  .jxgbox { border-radius: 6px; border: 1px solid var(--border); }
+
+  /* ===== VRAAG / OEFENING ===== */
+  .question-block {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 6px;
+  }
+  .question-block p.question { font-weight: 600; margin-top: 0; }
+
+  .options { list-style: none; padding: 0; }
+  .options li {
+    padding: 8px 12px;
+    margin: 5px 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .options li:hover { background: #e0e7ff; border-color: var(--secondary); }
+  .options li.correct { background: #d1fae5; border-color: var(--success); }
+  .options li.wrong { background: #fee2e2; border-color: var(--danger); }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d1fae5; color: #065f46; }
+  .feedback.wrong { background: #fee2e2; color: #991b1b; }
+  .feedback.hint-box {
+    background: #ffedd5;
+    color: #9a3412;
+    border-left: 3px solid #f59e0b;
+  }
+  .feedback.correct::before { content: "✅ "; }
+  .feedback.wrong::before { content: "❌ "; }
+  .feedback.hint-box::before { content: "💡 "; }
+  .hidden { display: none !important; }
+
+  /* ===== KNOPPEN ===== */
+  .btn {
+    background: var(--secondary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin: 5px 5px 5px 0;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--primary); }
+  .btn.hint { background: var(--accent); }
+  .btn.hint::before { content: "💡 "; }
+  .btn.solution { background: var(--success); }
+  .btn.solution::before { content: "✅ "; }
+  .btn.update-btn { background: var(--secondary); }
+  .btn.update-btn::before { content: "🔄 "; }
+
+  /* ===== EXIT-TICKET ===== */
+  .exit-ticket {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-left: 5px solid var(--accent);
+    padding: 20px 25px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .exit-ticket h3 { color: #92400e; margin-top: 0; }
+
+  /* ===== TABELLEN ===== */
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+  th { background: var(--light); color: var(--primary); }
+
+  /* Notitie-klassen */
+  .note-rationale::before { content: "💡 "; }
+  .note-context::before   { content: "📎 "; }
+  .note-warning::before   { content: "⚠️ "; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #6b7280;
+    font-size: 0.9em;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+  footer a { color: var(--secondary); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  .katex { font-size: 1.05em; }
+  .katex-display { margin: 0.8em 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Veeltermen: reststelling en deelbaarheid</h1>
+  <p class="subtitle">Efficiënt de rest berekenen en deelbaarheid nagaan — zonder staartdeling</p>
+  <div class="warning">Gebruik de interactieve applets: sleep de parameter $a$, verander de veelterm, en zie de rest en de nulpunten meebewegen.</div>
+</header>
+
+<nav>
+  <a href="#intro">🚀 Inleiding</a>
+  <a href="#reststelling">📐 Reststelling</a>
+  <a href="#deelbaar">🧩 Deelbaarheid</a>
+  <a href="#veralg">🔗 Veralgemening</a>
+  <a href="#misconcepties">⚠️ Misconcepties</a>
+  <a href="#oefeningen">✏️ Oefeningen</a>
+  <a href="#exit">🎯 Exit-ticket</a>
+</nav>
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <h2>Waarom een reststelling?</h2>
+  <p>Wanneer we een veelterm $A(x)$ delen door een veelterm van de vorm $x - a$ (een <em>lineaire</em> deler), zijn we vaak enkel geïnteresseerd in de <strong>rest</strong>. De staartdeling volledig uitvoeren is dan overkill.</p>
+  <p>De <strong>reststelling</strong> geeft een verrassend eenvoudige snelkoppeling: je moet gewoon $A(a)$ berekenen. Uit deze stelling volgt onmiddellijk een <strong>kenmerk van deelbaarheid</strong>: $x - a$ deelt $A(x)$ precies wanneer $A(a) = 0$.</p>
+  <p class="note-context">Deze twee resultaten vormen samen de sleutel tot factorisatie van veeltermen en het vinden van nulpunten.</p>
+</section>
+
+<!-- ============ RESTSTELLING ============ -->
+<section id="reststelling">
+  <h2>De reststelling</h2>
+
+  <div class="definition">
+    <h4>Reststelling</h4>
+    <p>Zij $A(x)$ een veelterm en $a \in \mathbb{R}$. Dan geldt:</p>
+    $$\text{de rest bij deling van } A(x) \text{ door } x - a \text{ is gelijk aan } A(a).$$
+  </div>
+
+  <details class="proof">
+    <summary>Bewijs</summary>
+    <p>Wegens de stelling van de euclidische deling bestaan er precies één veelterm $Q(x)$ en één veelterm $R(x)$ zodat</p>
+    $$A(x) = (x - a) \cdot Q(x) + R(x), \qquad \text{waarbij } \operatorname{gr} R(x) < \operatorname{gr}(x - a) \text{ of } R(x) = 0.$$
+    <p>Dus $\operatorname{gr} R(x) = 0$ of $R(x) = 0$, zodat $R(x) = r$ voor een zekere $r \in \mathbb{R}$, waaruit</p>
+    $$A(x) = (x - a) \cdot Q(x) + r \quad\text{zodat}\quad A(a) = (a - a) \cdot Q(a) + r = r. \qquad\blacksquare$$
+  </details>
+
+  <div class="example">
+    <h4>Voorbeeld 1 — snelle rest</h4>
+    <p>Om de rest bij deling van $A(x) = x^3 - 2x^2 + 3x - 1$ door $B(x) = x - 2$ te vinden, zouden we een staartdeling kunnen uitvoeren. Veel efficiënter is de reststelling:</p>
+    $$A(2) = 2^3 - 2\cdot 2^2 + 3\cdot 2 - 1 = 8 - 8 + 6 - 1 = 5.$$
+    <p>De rest is dus $r = 5$, zonder één deling.</p>
+  </div>
+
+  <div class="example">
+    <h4>Voorbeeld 2 — deler niet monisch</h4>
+    <p>Zij $A(x) = 5x^7 - 3x^2 + 2$ en $B(x) = 2x + 1 = 2\!\left(x + \tfrac{1}{2}\right)$. De rest bij deling door $x + \tfrac{1}{2}$ vinden we via de reststelling met $a = -\tfrac{1}{2}$:</p>
+    $$A\!\left(-\tfrac{1}{2}\right) = 5 \cdot \!\left(-\tfrac{1}{2}\right)^{\!7} - 3 \cdot \!\left(-\tfrac{1}{2}\right)^{\!2} + 2 = -\tfrac{5}{128} - \tfrac{3}{4} + 2 = \tfrac{155}{128}.$$
+    <p>Noteer $Q'(x)$ het quotiënt bij deling van $A(x)$ door $x + \tfrac{1}{2}$. Dan is</p>
+    $$A(x) = \!\left(x + \tfrac{1}{2}\right)\!Q'(x) + \tfrac{155}{128} = (2x + 1) \cdot \tfrac{Q'(x)}{2} + \tfrac{155}{128},$$
+    <p>zodat de rest bij deling door $B(x) = 2x + 1$ <em>ook</em> gelijk is aan $\tfrac{155}{128}$.</p>
+    <p class="note-rationale">Vermenigvuldigen van de deler met een constante $\lambda \neq 0$ verandert het quotiënt (dat wordt gedeeld door $\lambda$), maar niet de rest.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: rest berekenen als $A(a)$</h4>
+    <p class="instructions">Sleep het punt $a$ op de $x$-as. Het oranje punt op de grafiek toont $A(a)$ — dat is de rest bij deling van $A(x)$ door $x - a$. Wanneer $a$ een nulpunt is, wordt de rest nul.</p>
+    <div id="jxg-rest" class="jxgbox" style="width:100%; height:440px;"></div>
+    <div class="controls">
+      <label>Kies $A(x)$:
+        <select id="poly-select">
+          <option value="0">$x^3 - 2x^2 + 3x - 1$</option>
+          <option value="1">$x^3 - 6x^2 + 11x - 6$</option>
+          <option value="2">$x^2 - 5x + 6$</option>
+          <option value="3">$x^4 - 5x^2 + 4$</option>
+        </select>
+      </label>
+      <button class="btn update-btn" onclick="setA(2)">$a = 2$</button>
+      <button class="btn update-btn" onclick="setA(-1)">$a = -1$</button>
+      <button class="btn update-btn" onclick="setA(0)">$a = 0$</button>
+    </div>
+    <div class="readout" id="rest-readout">A(x) = x³ − 2x² + 3x − 1 &nbsp;·&nbsp; a = 2 &nbsp;·&nbsp; rest = A(2) = 5</div>
+  </div>
+</section>
+
+<!-- ============ KENMERK VAN DEELBAARHEID ============ -->
+<section id="deelbaar">
+  <h2>Kenmerk van deelbaarheid door $x - a$</h2>
+
+  <p>Zij $A(x)$ een veelterm en $a \in \mathbb{R}$. Wegens de reststelling geldt:</p>
+
+  <div class="property">
+    $$(x - a) \mid A(x) \;\iff\; \text{de rest bij deling van } A(x) \text{ door } x - a \text{ is } 0 \;\iff\; A(a) = 0.$$
+  </div>
+
+  <p>Kort samengevat:</p>
+  $$\boxed{\;(x - a) \mid A(x) \;\iff\; A(a) = 0\;}$$
+
+  <p class="note-rationale">Deelbaarheid door $x - a$ nagaan komt dus neer op <strong>één</strong> functiewaarde berekenen.</p>
+
+  <div class="example">
+    <h4>Voorbeeld 1 — nagaan of $(x - 3)$ en $(x + 1)$ delers zijn</h4>
+    <p>Voor $A(x) = 5x^3 - 7x^2 - 24x$ berekenen we:</p>
+    <p>
+      $A(3) = 5 \cdot 3^3 - 7 \cdot 3^2 - 24 \cdot 3 = 135 - 63 - 72 = 0 \;\Rightarrow\; (x - 3) \mid A(x)$
+      <br>
+      $A(-1) = 5 \cdot (-1)^3 - 7 \cdot (-1)^2 - 24 \cdot (-1) = -5 - 7 + 24 = 12 \neq 0 \;\Rightarrow\; (x + 1) \nmid A(x)$
+    </p>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: is $(x - a)$ een deler van $A(x)$?</h4>
+    <p class="instructions">Voer de coëfficiënten van $A(x)$ in (van hoogste naar laagste graad) en de waarde $a$. De applet berekent $A(a)$ en zegt of $(x - a)$ een deler is.</p>
+    <div class="controls">
+      <label>Coëfficiënten (spaties tussen):
+        <input type="text" id="coef-input" value="5 -7 -24 0" placeholder="bv. 5 -7 -24 0">
+      </label>
+      <label>$a =$
+        <input type="number" id="a-input" value="3" step="0.5" style="width:90px;">
+      </label>
+      <button class="btn update-btn" onclick="checkDivisibility()">Controleer</button>
+    </div>
+    <div class="readout" id="div-readout">Klik op &laquo;Controleer&raquo; om te starten.</div>
+  </div>
+</section>
+
+<!-- ============ VERALGEMENING ============ -->
+<section id="veralg">
+  <h2>Veralgemening: deelbaarheid door $(x - a)(x - b)$</h2>
+
+  <div class="property">
+    <p>Voor $A(x) \in \mathbb{R}[x]$ en $a, b \in \mathbb{R}$ met $b \neq a$ geldt:</p>
+    $$(x - a) \mid A(x) \;\iff\; A(a) = 0$$
+    $$(x - a)(x - b) \mid A(x) \;\iff\; A(a) = 0 \;\text{en}\; A(b) = 0$$
+  </div>
+
+  <p class="note-warning"><strong>Let op:</strong> de voorwaarde $b \neq a$ is essentieel. Voor een <em>dubbele</em> deler $(x - a)^2$ volstaat $A(a) = 0$ niet — daar heb je ook $A'(a) = 0$ voor nodig.</p>
+
+  <div class="example">
+    <h4>Voorbeeld 2 — is $A(x) = x^{2025} - x^{2009}$ deelbaar door $x^2 - 1$?</h4>
+    <p>Omdat $x^2 - 1 = (x - 1)(x + 1)$ passen we het kenmerk toe met $a = 1$ en $b = -1$:</p>
+    <p>
+      $A(1) = 1^{2025} - 1^{2009} = 1 - 1 = 0$
+      <br>
+      $A(-1) = (-1)^{2025} - (-1)^{2009} = -1 - (-1) = 0$
+    </p>
+    <p>Beide waarden zijn nul, dus $\;(x^2 - 1) \mid (x^{2025} - x^{2009})$. $\;\;\checkmark$</p>
+    <p class="note-rationale">Zonder het kenmerk zou je een staartdeling van een graad-2025 veelterm moeten doen. Met het kenmerk: twee simpele optellingen.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Interactief: dubbele nulpunten aflezen op de grafiek</h4>
+    <p class="instructions">Sleep de punten $a$ en $b$. De veelterm $A(x) = (x - a)(x - b) \cdot Q(x)$ met vaste $Q(x) = x^2 + 1$ heeft nulpunten in $a$ en $b$ (die twee zijn zichtbaar). $Q(x)$ heeft zelf geen reële nulpunten.</p>
+    <div id="jxg-veralg" class="jxgbox" style="width:100%; height:400px;"></div>
+    <div class="readout" id="veralg-readout">A(x) = (x − a)(x − b)(x² + 1) &nbsp;·&nbsp; a = -1, b = 2</div>
+  </div>
+</section>
+
+<!-- ============ MISCONCEPTIES ============ -->
+<section id="misconcepties">
+  <h2>Veelvoorkomende misconcepties</h2>
+
+  <div class="misconception">
+    <h4>&laquo;Voor de rest bij deling door $x + 3$ neem ik $A(3)$&raquo;</h4>
+    <p>De reststelling geldt voor delers van de vorm $x - a$. Bij $x + 3 = x - (-3)$ is dus $a = -3$, en de rest is $A(-3)$, <strong>niet</strong> $A(3)$.</p>
+    <div class="fix">Schrijf de deler altijd eerst in de vorm $x - a$ door het minteken expliciet te maken.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&laquo;$A(a) = 0$ betekent dat $A(x) = (x - a)^2 \cdot \ldots$&raquo;</h4>
+    <p>Uit $A(a) = 0$ volgt enkel dat $(x - a)$ een deler is — één keer. Om $(x - a)^2$ als deler te garanderen moet <em>bovendien</em> $A'(a) = 0$ zijn.</p>
+    <div class="fix">Test enkelvoudige deelbaarheid met $A(a) = 0$. Test dubbele deelbaarheid met de afgeleide erbij.</div>
+  </div>
+
+  <div class="misconception">
+    <h4>&laquo;Bij deling door $2x + 1$ is de rest anders dan bij $x + \tfrac{1}{2}$&raquo;</h4>
+    <p>Een deler vermenigvuldigen met een constante $\lambda \neq 0$ verandert wel het quotiënt (dat wordt door $\lambda$ gedeeld), maar <strong>niet</strong> de rest.</p>
+    <div class="fix">Herschrijf $2x + 1 = 2(x + \tfrac{1}{2})$ en gebruik de reststelling met $a = -\tfrac{1}{2}$. Zie Voorbeeld 2 hierboven.</div>
+  </div>
+</section>
+
+<!-- ============ OEFENINGEN ============ -->
+<section id="oefeningen">
+  <h2>Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Vraag 1. Wat is de rest bij deling van $A(x) = x^3 + x - 4$ door $x - 2$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$-2$</li>
+      <li data-idx="1">$4$</li>
+      <li data-idx="2">$6$</li>
+      <li data-idx="3">$8$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Reststelling: rest $= A(2) = 2^3 + 2 - 4$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 2. Wat is de rest bij deling van $A(x) = 2x^2 - 5x + 1$ door $x + 3$?</p>
+    <ul class="options" data-correct="3">
+      <li data-idx="0">$-8$</li>
+      <li data-idx="1">$4$</li>
+      <li data-idx="2">$16$</li>
+      <li data-idx="3">$34$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">$x + 3 = x - (-3)$, dus $a = -3$ en rest $= A(-3) = 2 \cdot 9 - 5 \cdot (-3) + 1$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 3. Is $(x - 1)$ een deler van $A(x) = x^4 - 3x^3 + 2x^2 - x + 1$?</p>
+    <ul class="options" data-correct="1">
+      <li data-idx="0">Ja, want $A(1) = 0$.</li>
+      <li data-idx="1">Neen, want $A(1) \neq 0$.</li>
+      <li data-idx="2">Ja, want de constante term is $1$.</li>
+      <li data-idx="3">Onbepaald zonder staartdeling.</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Bereken $A(1) = 1 - 3 + 2 - 1 + 1$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 4. Voor welke waarde van $k$ is $(x - 2)$ een deler van $A(x) = x^3 - k x + 2$?</p>
+    <ul class="options" data-correct="2">
+      <li data-idx="0">$k = -5$</li>
+      <li data-idx="1">$k = 3$</li>
+      <li data-idx="2">$k = 5$</li>
+      <li data-idx="3">$k = 10$</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Je moet $A(2) = 0$ afdwingen: $8 - 2k + 2 = 0$.</div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Vraag 5. Is $A(x) = x^{100} - 1$ deelbaar door $x^2 - 1$?</p>
+    <ul class="options" data-correct="0">
+      <li data-idx="0">Ja, want $A(1) = 0$ en $A(-1) = 0$.</li>
+      <li data-idx="1">Neen, want de graden komen niet overeen.</li>
+      <li data-idx="2">Enkel door $x - 1$, niet door $x + 1$.</li>
+      <li data-idx="3">Ja, maar enkel bij even exponenten.</li>
+    </ul>
+    <button class="btn hint" onclick="toggleHint(this)">Hint</button>
+    <div class="feedback hint-box hidden">Bereken $1^{100} - 1$ en $(-1)^{100} - 1$. Pas dan het kenmerk voor $(x - a)(x - b)$ toe.</div>
+    <div class="feedback"></div>
+  </div>
+</section>
+
+<!-- ============ EXIT-TICKET ============ -->
+<section id="exit">
+  <h2>Exit-ticket</h2>
+  <div class="exit-ticket">
+    <h3>Denkopdracht — in je eigen woorden</h3>
+    <p>Beantwoord kort voor jezelf (of in je notities):</p>
+    <ol>
+      <li>Waarom volstaat het om <em>één</em> getal te berekenen om te weten of $(x - a)$ een veelterm deelt?</li>
+      <li>Als je moet delen door $3x - 6$: welke waarde van $a$ gebruik je in de reststelling, en waarom?</li>
+      <li>Beschrijf hoe je zonder staartdeling zou nagaan of $x^{50} - x^{10}$ deelbaar is door $x^2 - 1$.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<!-- =================== SCRIPTS =================== -->
+<script>
+  // ===== Polynoom-utilities =====
+  // Coëfficiënten van hoogste naar laagste graad
+  function evalPoly(coefs, x) {
+    // Horner
+    let r = 0;
+    for (const c of coefs) r = r * x + c;
+    return r;
+  }
+
+  function polyToString(coefs) {
+    const n = coefs.length - 1;
+    const parts = [];
+    coefs.forEach((c, i) => {
+      const p = n - i;
+      if (c === 0) return;
+      const sign = c < 0 ? '−' : (parts.length ? '+' : '');
+      const abs = Math.abs(c);
+      const coefStr = (abs === 1 && p !== 0) ? '' : abs;
+      let term;
+      if (p === 0) term = `${coefStr}`;
+      else if (p === 1) term = `${coefStr}x`;
+      else term = `${coefStr}x^${p}`;
+      parts.push(`${sign}${sign ? ' ' : ''}${term}`);
+    });
+    return parts.length ? parts.join(' ') : '0';
+  }
+
+  // ===== Applet 1: rest = A(a) =====
+  const polys = [
+    { coefs: [1, -2, 3, -1], label: 'x³ − 2x² + 3x − 1' },
+    { coefs: [1, -6, 11, -6], label: 'x³ − 6x² + 11x − 6' },
+    { coefs: [1, -5, 6], label: 'x² − 5x + 6' },
+    { coefs: [1, 0, -5, 0, 4], label: 'x⁴ − 5x² + 4' }
+  ];
+  let boardRest, curveRest, pointA, restPoint, segVert;
+  let currentPoly = 0;
+
+  function initRestBoard() {
+    boardRest = JXG.JSXGraph.initBoard('jxg-rest', {
+      boundingbox: [-4, 20, 5, -20],
+      axis: true, showCopyright: false, showNavigation: true,
+      defaultAxes: {
+        x: { name: 'x', withLabel: true, label: { position: 'rt', offset: [-15, 15] } },
+        y: { name: 'A(x)', withLabel: true, label: { position: 'rt', offset: [10, -10] } }
+      }
+    });
+
+    pointA = boardRest.create('point', [2, 0], {
+      name: 'a', size: 5, color: '#3b82f6',
+      label: { offset: [10, -15], fontSize: 14, color: '#3b82f6' },
+      snapToGrid: false, snapSizeX: 0.1
+    });
+
+    curveRest = boardRest.create('functiongraph',
+      [x => evalPoly(polys[currentPoly].coefs, x), -10, 10],
+      { strokeColor: '#1e3a8a', strokeWidth: 2 });
+
+    restPoint = boardRest.create('point',
+      [() => pointA.X(), () => evalPoly(polys[currentPoly].coefs, pointA.X())],
+      { name: 'A(a)', size: 5, color: '#f59e0b', fixed: true,
+        label: { offset: [10, 10], fontSize: 14, color: '#f59e0b' } });
+
+    segVert = boardRest.create('segment', [pointA, restPoint], {
+      strokeColor: '#f59e0b', dash: 2, strokeWidth: 1
+    });
+
+    pointA.on('drag', updateRestReadout);
+    document.getElementById('poly-select').addEventListener('change', (e) => {
+      currentPoly = parseInt(e.target.value, 10);
+      boardRest.removeObject(curveRest);
+      curveRest = boardRest.create('functiongraph',
+        [x => evalPoly(polys[currentPoly].coefs, x), -10, 10],
+        { strokeColor: '#1e3a8a', strokeWidth: 2 });
+      updateRestReadout();
+    });
+
+    updateRestReadout();
+  }
+
+  function updateRestReadout() {
+    const a = Math.round(pointA.X() * 10) / 10;
+    const r = evalPoly(polys[currentPoly].coefs, a);
+    const rRounded = Math.round(r * 100) / 100;
+    const label = polys[currentPoly].label;
+    const el = document.getElementById('rest-readout');
+    if (Math.abs(r) < 1e-9) {
+      el.className = 'readout success';
+      el.innerHTML = `A(x) = ${label} · a = ${a} · rest = A(${a}) = 0 → (x − ${a}) is een deler!`;
+    } else {
+      el.className = 'readout';
+      el.innerHTML = `A(x) = ${label} · a = ${a} · rest = A(${a}) = ${rRounded}`;
+    }
+  }
+
+  function setA(v) {
+    pointA.moveTo([v, 0], 400);
+    setTimeout(updateRestReadout, 450);
+  }
+
+  // ===== Applet 2: deelbaarheids-check =====
+  function checkDivisibility() {
+    const raw = document.getElementById('coef-input').value.trim();
+    const a = parseFloat(document.getElementById('a-input').value);
+    const el = document.getElementById('div-readout');
+    if (!raw || isNaN(a)) {
+      el.className = 'readout fail';
+      el.textContent = 'Vul geldige coëfficiënten en een waarde voor a in.';
+      return;
+    }
+    const coefs = raw.split(/[\s,]+/).map(Number);
+    if (coefs.some(isNaN)) {
+      el.className = 'readout fail';
+      el.textContent = 'Ongeldige coëfficiënten. Gebruik alleen getallen, gescheiden door spaties.';
+      return;
+    }
+    const r = evalPoly(coefs, a);
+    const rRounded = Math.round(r * 1000) / 1000;
+    const polyStr = polyToString(coefs);
+    if (Math.abs(r) < 1e-9) {
+      el.className = 'readout success';
+      el.innerHTML = `A(x) = ${polyStr}<br>A(${a}) = 0 &nbsp;⇒&nbsp; (x − ${a}) IS een deler van A(x). ✓`;
+    } else {
+      el.className = 'readout fail';
+      el.innerHTML = `A(x) = ${polyStr}<br>A(${a}) = ${rRounded} ≠ 0 &nbsp;⇒&nbsp; (x − ${a}) is GEEN deler van A(x).<br>De rest bij deling is ${rRounded}.`;
+    }
+  }
+
+  // ===== Applet 3: dubbele deler =====
+  let boardV, pointA2, pointB2, curveV;
+
+  function initVeralgBoard() {
+    boardV = JXG.JSXGraph.initBoard('jxg-veralg', {
+      boundingbox: [-4, 30, 4, -30],
+      axis: true, showCopyright: false, showNavigation: true,
+      defaultAxes: {
+        x: { name: 'x', withLabel: true, label: { position: 'rt', offset: [-15, 15] } },
+        y: { name: 'A(x)', withLabel: true, label: { position: 'rt', offset: [10, -10] } }
+      }
+    });
+
+    pointA2 = boardV.create('point', [-1, 0], {
+      name: 'a', size: 5, color: '#3b82f6',
+      label: { offset: [-15, -15], fontSize: 14, color: '#3b82f6' }
+    });
+    pointB2 = boardV.create('point', [2, 0], {
+      name: 'b', size: 5, color: '#10b981',
+      label: { offset: [10, -15], fontSize: 14, color: '#10b981' }
+    });
+
+    // A(x) = (x - a)(x - b)(x² + 1)
+    const f = x => (x - pointA2.X()) * (x - pointB2.X()) * (x*x + 1);
+    curveV = boardV.create('functiongraph', [f, -10, 10],
+      { strokeColor: '#1e3a8a', strokeWidth: 2 });
+
+    pointA2.on('drag', updateVeralg);
+    pointB2.on('drag', updateVeralg);
+    updateVeralg();
+  }
+
+  function updateVeralg() {
+    // Snap pointA2 and pointB2 to y=0
+    pointA2.moveTo([pointA2.X(), 0]);
+    pointB2.moveTo([pointB2.X(), 0]);
+    const a = Math.round(pointA2.X() * 10) / 10;
+    const b = Math.round(pointB2.X() * 10) / 10;
+    document.getElementById('veralg-readout').innerHTML =
+      `A(x) = (x − a)(x − b)(x² + 1) &nbsp;·&nbsp; a = ${a}, b = ${b} &nbsp;·&nbsp; A(${a}) = 0 en A(${b}) = 0`;
+  }
+
+  // ===== Init na load =====
+  window.addEventListener('load', () => {
+    initRestBoard();
+    initVeralgBoard();
+  });
+
+  // ===== Oefeningen: klik-feedback =====
+  document.querySelectorAll('.question-block .options').forEach(list => {
+    const correct = parseInt(list.dataset.correct, 10);
+    const feedback = Array.from(list.parentNode.querySelectorAll('.feedback'))
+      .filter(f => !f.classList.contains('hint-box'))[0];
+    list.querySelectorAll('li').forEach(li => {
+      li.addEventListener('click', () => {
+        const idx = parseInt(li.dataset.idx, 10);
+        list.querySelectorAll('li').forEach(x => x.classList.remove('correct','wrong'));
+        if (idx === correct) {
+          li.classList.add('correct');
+          feedback.className = 'feedback correct show';
+          feedback.textContent = 'Correct!';
+        } else {
+          li.classList.add('wrong');
+          const correctLi = list.querySelector(`li[data-idx="${correct}"]`);
+          if (correctLi) correctLi.classList.add('correct');
+          feedback.className = 'feedback wrong show';
+          feedback.textContent = 'Niet juist. Gebruik de reststelling en herbereken zorgvuldig.';
+        }
+      });
+    });
+  });
+
+  function toggleHint(btn) {
+    const hint = btn.nextElementSibling;
+    hint.classList.toggle('hidden');
+    hint.classList.toggle('show');
+  }
+</script>
+
+</body>
+</html>
