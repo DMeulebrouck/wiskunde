@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data en onzekerheid: interactieve les</title>
+<style>
+/* ===== PALET (stijlgids v2) ===== */
+:root {
+  --primary: #1e3a8a;
+  --secondary: #3b82f6;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --light: #f3f4f6;
+  --dark: #1f2937;
+  --border: #d1d5db;
+  --page: #fafafa;
+  --card: #ffffff;
+  --text-muted: #6b7280;
+  --heading: #1e3a8a;
+  /* aliassen die de visualisaties (p5, JSXGraph, Three.js) uitlezen */
+  --paper: #fafafa; --surface: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #d1d5db;
+  --marker: #f59e0b; --teal: #3b82f6; --plum: #1e3a8a; --warm: #ef4444; --cold: #3b82f6;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --light: #273244; --dark: #f3f4f6; --border: #374151; --page: #111827; --card: #1f2937;
+    --text-muted: #9ca3af; --heading: #93c5fd;
+    --paper: #111827; --surface: #1f2937; --ink: #f3f4f6; --muted: #9ca3af; --line: #374151;
+    --teal: #60a5fa; --cold: #60a5fa; --warm: #f87171; --plum: #93c5fd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --light: #273244; --dark: #f3f4f6; --border: #374151; --page: #111827; --card: #1f2937;
+  --text-muted: #9ca3af; --heading: #93c5fd;
+  --paper: #111827; --surface: #1f2937; --ink: #f3f4f6; --muted: #9ca3af; --line: #374151;
+  --teal: #60a5fa; --cold: #60a5fa; --warm: #f87171; --plum: #93c5fd;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+.hidden, [hidden] { display: none !important; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 80px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--dark);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--page);
+}
+img, svg, canvas { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { margin: 0 0 8px 0; font-size: 2.2em; line-height: 1.2; }
+header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+header .warning {
+  background: rgba(255,255,255,0.2);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 12px;
+  font-size: 0.9em;
+  font-style: italic;
+}
+.version-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+/* ===== NAVIGATIE ===== */
+nav.goalnav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--card);
+  padding: 12px 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+nav.goalnav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+nav.goalnav a {
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  transition: all 0.2s;
+  display: inline-block;
+}
+nav.goalnav a:hover, nav.goalnav a.on { background: var(--secondary); color: white; }
+
+/* ===== SECTIES ===== */
+section {
+  background: var(--card);
+  padding: 25px 30px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border-left: 5px solid var(--secondary);
+}
+section h2 {
+  color: var(--heading);
+  border-bottom: 2px solid var(--light);
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+section h3 { color: var(--secondary); margin-top: 25px; }
+@media (max-width: 640px) { body { padding: 12px; } section { padding: 20px 16px; } header { padding: 22px; } }
+
+/* ===== LEERDOELEN-LIJST ===== */
+.goal-list { list-style: none; padding: 0; margin: 0 0 10px; }
+.goal-list li {
+  background: var(--light);
+  margin: 10px 0;
+  padding: 12px 15px;
+  border-left: 4px solid var(--success);
+  border-radius: 4px;
+}
+.goal-list li strong { color: var(--heading); }
+.goal-list li ul { margin: 6px 0 0; padding-left: 1.2em; }
+.goal-list .niveau { display: block; margin-top: 4px; font-size: 0.9em; color: var(--text-muted); }
+
+/* ===== VISUALISATIES ===== */
+.visualization {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 20px 0;
+}
+.visualization h4 { margin-top: 0; color: var(--heading); font-size: 1.15em; }
+.vis-grid { display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 880px) { .vis-grid { grid-template-columns: 1fr; } }
+.canvas-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; position: relative; min-width: 0; }
+.canvas-box.tight { padding: 0; overflow: hidden; }
+
+.controls {
+  background: var(--light);
+  padding: 12px;
+  border-radius: 6px;
+  margin: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.controls label { display: flex; flex-direction: column; font-size: 0.9em; font-weight: 600; flex: 1 1 100%; }
+.controls label.inline { flex-direction: row; gap: 6px; align-items: center; flex: 0 1 auto; font-weight: 400; }
+.controls input[type="range"] { width: 100%; accent-color: var(--secondary); }
+.controls input[type="number"] { width: 60px; padding: 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--dark); }
+select { font: inherit; padding: 5px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--dark); }
+input[type=checkbox], input[type=radio] { accent-color: var(--secondary); width: 17px; height: 17px; }
+.instructions {
+  background: #dbeafe;
+  color: #1e3a8a;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  margin-bottom: 10px;
+  border-left: 3px solid var(--secondary);
+}
+
+/* ===== KNOPPEN ===== */
+.btn {
+  background: var(--secondary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9em;
+  margin: 3px 5px 3px 0;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+.btn:hover { background: var(--primary); }
+.btn[aria-pressed="true"] { background: var(--primary); box-shadow: inset 0 0 0 2px var(--accent); }
+.btn.hint { background: var(--accent); }
+.btn.solution { background: var(--success); }
+.btn.update-btn { background: var(--secondary); }
+.btn.hint::before { content: "💡 "; }
+.btn.solution::before { content: "✅ "; }
+.btn.update-btn::before { content: "🔄 "; }
+
+/* ===== SCORE / UITLEZING ===== */
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.readout div { background: var(--light); border-radius: 6px; padding: 8px 12px; border-left: 3px solid var(--secondary); }
+.readout small { display: block; color: var(--text-muted); font-size: 0.8em; }
+.readout b { font-size: 1.25em; color: var(--heading); font-variant-numeric: tabular-nums; }
+.score-display {
+  background: var(--primary);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 6px;
+  display: block;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+.score-display b { color: #fde68a; }
+.score-display .note { color: #dbeafe; }
+.note { font-size: 0.9em; color: var(--text-muted); }
+.err { color: var(--danger); font-size: 0.95em; margin: 10px; }
+
+/* ===== FEEDBACK-BOXEN ===== */
+.feedback { margin-top: 10px; padding: 10px; border-radius: 4px; display: none; }
+.feedback.show { display: block; }
+.feedback.correct { background: #d1fae5; color: #065f46; }
+.feedback.wrong { background: #fee2e2; color: #991b1b; }
+.feedback.hint-box { background: #ffedd5; color: #9a3412; border-left: 3px solid #f59e0b; }
+.feedback.correct::before { content: "✅ "; }
+.feedback.wrong::before { content: "❌ "; }
+.feedback.hint-box::before { content: "💡 "; }
+
+/* ===== VRAAGBLOKKEN ===== */
+.question-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.question-block { background: var(--light); border: 1px solid var(--border); padding: 15px; margin: 12px 0; border-radius: 6px; }
+.question-block p.question { font-weight: 600; margin-top: 0; }
+
+/* ===== MISCONCEPTIES ===== */
+.misconception {
+  background: #fef3c7;
+  color: #1f2937;
+  border-left: 5px solid var(--accent);
+  padding: 15px 20px;
+  margin: 15px 0;
+  border-radius: 6px;
+}
+.misconception h4 { color: #92400e; margin: 0 0 8px 0; }
+.misconception p { margin: 0; }
+.misconception .fix {
+  background: #d1fae5;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+  border-left: 3px solid var(--success);
+}
+
+/* ===== TABELLEN ===== */
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--light); color: var(--heading); }
+.kt-wrap { overflow-x: auto; }
+table.kt { min-width: 460px; }
+.kt td { text-align: center; transition: background .15s, box-shadow .15s; }
+.kt td input { width: 5.2em; text-align: center; padding: 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--dark); font: inherit; }
+.kt td.tot { font-weight: 700; color: var(--heading); }
+.kt td.fav { background: #fde68a !important; color: #92400e; }
+.kt td.fav input { background: #fef3c7; color: #92400e; border-color: var(--accent); }
+.kt td.space { box-shadow: inset 0 0 0 3px var(--secondary); }
+.cmp td, .cmp th { text-align: right; }
+.cmp td:first-child, .cmp th:first-child { text-align: left; }
+.cmp tr.sel td { background: #dbeafe; color: #1e3a8a; }
+
+/* ===== EXIT-TICKET / DENKVRAGEN ===== */
+.exit-ticket {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #1f2937;
+  border-left: 5px solid var(--accent);
+  padding: 20px 25px;
+  border-radius: 8px;
+  margin: 20px 0 5px;
+}
+.exit-ticket h3 { color: #92400e; margin-top: 0; }
+.exit-ticket h3::before { content: "🎯 "; }
+.exit-ticket details { background: rgba(255,255,255,0.7); border-radius: 6px; padding: 10px 14px; margin: 8px 0; }
+.exit-ticket summary { cursor: pointer; font-weight: 600; }
+.exit-ticket details p { margin: 8px 0 0; background: #d1fae5; color: #065f46; padding: 8px 10px; border-radius: 4px; }
+.exit-ticket details p::before { content: "✅ "; }
+
+/* ===== DIAGRAMMEN ===== */
+#three-box { height: 420px; touch-action: pan-y; cursor: grab; }
+#three-box:active { cursor: grabbing; }
+.tip { position: absolute; pointer-events: none; background: var(--primary); color: white; font-size: 0.85em; padding: 4px 8px; border-radius: 4px; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+.hint-overlay { position: absolute; left: 12px; bottom: 8px; font-size: 0.8em; color: var(--text-muted); }
+.mmd { overflow-x: auto; text-align: center; min-height: 120px; }
+.mmd svg { max-width: 100%; height: auto; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 0.85em; color: var(--text-muted); }
+.legend i { display: inline-block; width: 110px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), var(--warm)); }
+.jxgwrap { width: 100%; }
+.jxgbox { position: relative; overflow: hidden; width: 100%; background: var(--card); touch-action: none; }
+#jxg-scatter { height: 400px; }
+#jxg-normal { height: 430px; }
+.JXGtext { font-family: 'Segoe UI', Tahoma, sans-serif; white-space: nowrap; }
+.JXGinfobox { display: none; }
+
+/* ===== NOTITIE-KLASSEN ===== */
+.note-rationale, .note-context, .note-warning, .note-submit, .tips-header { padding: 4px 0; }
+.note-rationale::before { content: "💡 "; }
+.note-context::before { content: "📎 "; }
+.note-warning::before { content: "⚠️ "; }
+.note-submit::before { content: "💬 "; }
+.tips-header::before { content: "📌 "; }
+
+/* ===== FOOTER ===== */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  border-top: 1px solid var(--border);
+  margin-top: 30px;
+}
+footer a { color: var(--secondary); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ===== ICOONTJES (via CSS ::before) ===== */
+header h1::before { content: "📊 "; }
+header .warning::before { content: "⚠️ "; }
+#leerdoelen h2::before { content: "🎯 "; }
+#d13 h2::before, #d14 h2::before, #d15 h2::before, #d16 h2::before { content: "📚 "; }
+.visualization h4::before { content: "🔍 "; }
+.misconception h4::before { content: "⚠️ "; }
+#scenario h3::before { content: "✏️ "; }
+.qbtns, .ctl { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Toeval heeft een patroon: data en onzekerheid</h1>
+  <p class="subtitle">Interactieve les bij onderwerp 3 Voorstellingswijzen, data en onzekerheid (LLinkid) en de GO!-leerplandoelen BV3_06.13 tot en met 06.16</p>
+  <div class="warning">Gemaakt met AI. Controleer altijd alle antwoorden op mogelijke fouten</div>
+  <div class="version-badge" id="fermat-status">Rekenbibliotheek wordt geladen…</div>
+</header>
+
+<nav class="goalnav" aria-label="Lesonderdelen">
+  <ol>
+    <li><a href="#leerdoelen">🎯 Leerdoelen</a></li>
+    <li><a href="#d13">🎲 06.13 Kansen</a></li>
+    <li><a href="#d14">👥 06.14 Steekproeven</a></li>
+    <li><a href="#d15">🔗 06.15 Samenhang</a></li>
+    <li><a href="#d16">🔔 06.16 Normale verdeling</a></li>
+  </ol>
+</nav>
+
+<section id="leerdoelen" class="goal">
+  <h2>Leerdoelen</h2>
+  <ul class="goal-list">
+    <li><strong>BV3_06.13:</strong> de leerlingen bepalen kansen met behulp van kruistabellen, boomdiagrammen en de wet van Laplace; verband tussen relatieve frequentie en kans. <span class="niveau">Beheersingsniveau: analyseren</span></li>
+    <li><strong>BV3_06.14:</strong> de leerlingen verklaren het belang van randomisatie en representativiteit bij steekproeven voor het formuleren van statistische besluiten over een populatie; variabiliteit van steekproeven, aselecte steekproef. <span class="niveau">Beheersingsniveau: begrijpen</span></li>
+    <li><strong>BV3_06.15:</strong> de leerlingen leggen in concrete situaties het verschil uit tussen samenhang en causaliteit. <span class="niveau">Beheersingsniveau: begrijpen</span></li>
+    <li><strong>BV3_06.16:</strong> de leerlingen gebruiken de normale verdeling als continu model bij gegeven data; grafische beoordeling van de toepasbaarheid, x̄ en s als schatting voor de parameters, grafische betekenis van μ en σ op de Gausskromme.</li>
+  </ul>
+  <p class="note-context"><strong>Aansluiting bij voorkennis:</strong> frequentietabellen, histogrammen, gemiddelde en mediaan uit de eerste graad.</p>
+  <p class="note-rationale"><em>Elke visualisatie gebruikt een ander hulpmiddel: Three.js en p5.js voor simulaties, JSXGraph voor grafieken, Mermaid voor diagrammen en Mathigon Fermat voor het rekenwerk.</em></p>
+</section>
+
+<!-- ============ 06.13 ============ -->
+<section id="d13" class="goal">
+  <h2>Deel 1: kansen bepalen (06.13)</h2>
+
+  <div class="visualization">
+    <h4>De wet van Laplace in 3D (Three.js)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> kies een gebeurtenis A. De gunstige uitkomsten komen omhoog. Sleep om te draaien en wijs een blokje aan.</div>
+        <div class="controls">
+          <label>Gebeurtenis A
+            <select id="ev-type">
+              <option value="som">De som is k</option>
+              <option value="somge">De som is minstens k</option>
+              <option value="verschil">Het verschil is k</option>
+              <option value="even">Het product is even</option>
+              <option value="zes">Minstens één zes</option>
+              <option value="dubbel">Een dubbel</option>
+            </select>
+          </label>
+          <label id="ev-k-field">k = <span id="ev-k-out">7</span>
+            <input type="range" id="ev-k" min="2" max="12" value="7" step="1">
+          </label>
+        </div>
+        <div class="score-display" id="laplace-out"></div>
+        <p class="note" id="laplace-list"></p>
+      </div>
+      <div class="canvas-box tight">
+        <div id="three-box" aria-label="3D-rooster met de 36 uitkomsten van twee dobbelstenen"></div>
+        <div class="tip" id="three-tip"></div>
+        <span class="hint-overlay">Sleep om te draaien</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="visualization">
+    <h4>Relatieve frequentie nadert de kans (p5.js)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> gooi met twee dobbelstenen en volg de relatieve frequentie van dezelfde gebeurtenis A. De rode stippellijn is de kans volgens Laplace.</div>
+        <div>
+          <button class="btn" data-throw="1">1 worp</button>
+          <button class="btn" data-throw="10">10 worpen</button>
+          <button class="btn" data-throw="100">100 worpen</button>
+          <button class="btn" data-throw="1000">1000 worpen</button>
+        </div>
+        <div>
+          <button class="btn update-btn" id="freq-auto" aria-pressed="false">Automatisch gooien</button>
+          <button class="btn" id="freq-reset">Opnieuw beginnen</button>
+        </div>
+        <div class="readout">
+          <div><small>aantal worpen n</small><b id="fr-n">0</b></div>
+          <div><small>A trad op</small><b id="fr-k">0</b></div>
+          <div><small>relatieve frequentie</small><b id="fr-f">–</b></div>
+          <div><small>kans P(A)</small><b id="fr-p">–</b></div>
+        </div>
+      </div>
+      <div class="canvas-box"><div id="p5-freq"></div></div>
+    </div>
+  </div>
+
+  <div class="visualization">
+    <h4>Van kruistabel naar boomdiagram (Mermaid)</h4>
+    <div class="instructions"><strong>Werkwijze:</strong> 240 leerlingen vulden een enquête in. Pas de aantallen aan en kies een vraag. Oranje zijn de gunstige gevallen, het blauwe kader toont alle mogelijke gevallen.</div>
+    <div class="qbtns" id="kt-q">
+      <button class="btn" data-q="S">P(sport)</button>
+      <button class="btn" data-q="I">P(instrument)</button>
+      <button class="btn" data-q="SI">P(sport en instrument)</button>
+      <button class="btn" data-q="SoI">P(sport of instrument)</button>
+      <button class="btn" data-q="geen">P(geen van beide)</button>
+      <button class="btn" data-q="IS">P(instrument, als je weet dat de leerling sport)</button>
+    </div>
+    <div class="kt-wrap">
+      <table class="kt" aria-label="Kruistabel sport en muziekinstrument">
+        <tr><th></th><th>speelt een instrument</th><th>geen instrument</th><th>totaal</th></tr>
+        <tr><th>sport wekelijks</th><td data-c="a"><input type="number" min="0" max="9999" value="54" aria-label="sport en instrument"></td><td data-c="b"><input type="number" min="0" max="9999" value="96" aria-label="sport en geen instrument"></td><td class="tot" data-c="S"></td></tr>
+        <tr><th>geen sport</th><td data-c="c"><input type="number" min="0" max="9999" value="26" aria-label="geen sport en instrument"></td><td data-c="d"><input type="number" min="0" max="9999" value="64" aria-label="geen sport en geen instrument"></td><td class="tot" data-c="nS"></td></tr>
+        <tr><th>totaal</th><td class="tot" data-c="I"></td><td class="tot" data-c="nI"></td><td class="tot" data-c="N"></td></tr>
+      </table>
+    </div>
+    <div class="score-display" id="kt-out">Kies een vraag.</div>
+    <div class="canvas-box"><div class="mmd" id="mmd-kt"></div></div>
+  </div>
+
+  <div class="visualization">
+    <h4>Twee knikkers uit een vaas (Mermaid)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> langs een pad vermenigvuldig je de kansen, verschillende paden tel je op.</div>
+        <div class="controls">
+          <label class="inline">rood <input type="number" id="v-r" min="0" max="9" value="3"></label>
+          <label class="inline">blauw <input type="number" id="v-b" min="0" max="9" value="4"></label>
+          <label class="inline"><input type="radio" name="v-rep" value="0" checked> zonder terugleggen</label>
+          <label class="inline"><input type="radio" name="v-rep" value="1"> met terugleggen</label>
+        </div>
+        <div class="qbtns" id="v-q">
+          <button class="btn" data-q="RR" aria-pressed="true">twee rode</button>
+          <button class="btn" data-q="same">twee dezelfde kleur</button>
+          <button class="btn" data-q="one">precies één rode</button>
+          <button class="btn" data-q="min1">minstens één rode</button>
+        </div>
+        <div class="score-display" id="v-out"></div>
+      </div>
+      <div class="canvas-box"><div class="mmd" id="mmd-vaas"></div></div>
+    </div>
+  </div>
+
+  <div class="misconception">
+    <h4>Misconceptie: alle sommen zijn even waarschijnlijk</h4>
+    <p>Leerlingen denken dat de kans op som 7 gelijk is aan 1/11, omdat er 11 mogelijke sommen zijn.</p>
+    <div class="fix"><strong>Correctie:</strong> Laplace vraagt even waarschijnlijke uitkomsten. De 36 koppels (a, b) zijn dat, de 11 sommen niet. Som 7 kan op 6 manieren, som 2 maar op 1 manier.</div>
+  </div>
+
+  <div class="exit-ticket">
+    <h3>Denkvragen</h3>
+    <details><summary>Na 20 worpen is de relatieve frequentie van "som is 7" gelijk aan 0,30. Is de dobbelsteen vals?</summary><p>Niet noodzakelijk. Bij weinig worpen schommelt de relatieve frequentie sterk rond de kans 1/6 ≈ 0,167. Pas bij een groot aantal worpen stabiliseert ze (wet van de grote aantallen).</p></details>
+    <details><summary>Waarom is P(sport of instrument) niet gelijk aan P(sport) + P(instrument)?</summary><p>De leerlingen die sporten én een instrument spelen tel je dan twee keer. Daarom: P(A of B) = P(A) + P(B) − P(A en B).</p></details>
+  </div>
+</section>
+
+<!-- ============ 06.14 ============ -->
+<section id="d14" class="goal">
+  <h2>Deel 2: steekproeven en representativiteit (06.14)</h2>
+
+  <div class="visualization">
+    <h4>Wil de school een langere middagpauze? (p5.js en Mathigon)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> de 600 leerlingen staan per leerjaar opgesteld, links het eerste jaar en rechts het zesde. Een gevuld bolletje betekent ja. Kies een methode en neem steekproeven.</div>
+        <div class="controls">
+          <label>Manier van steekproef nemen
+            <select id="sp-method">
+              <option value="aselect">Aselect: iedereen evenveel kans (loting)</option>
+              <option value="gemak">Gemak: de eerste leerlingen aan de schoolpoort</option>
+              <option value="vrijwillig">Vrijwillig: wie zelf de online enquête invult</option>
+            </select>
+          </label>
+          <label>Grootte van de steekproef n = <span id="sp-n-out">40</span>
+            <input type="range" id="sp-n" min="10" max="150" step="5" value="40">
+          </label>
+        </div>
+        <div>
+          <button class="btn update-btn" id="sp-one">Neem 1 steekproef</button>
+          <button class="btn" id="sp-many">Neem 100 steekproeven</button>
+          <button class="btn" id="sp-clear">Wis resultaten</button>
+        </div>
+        <div class="readout">
+          <div><small>ja in deze steekproef</small><b id="sp-last">–</b></div>
+          <div><small>werkelijk in populatie</small><b id="sp-true">–</b></div>
+        </div>
+        <table class="cmp" id="sp-table" aria-label="Samenvatting per methode"></table>
+      </div>
+      <div class="canvas-box"><div id="p5-sample"></div></div>
+    </div>
+  </div>
+
+  <div class="misconception">
+    <h4>Misconceptie: een grotere steekproef lost alles op</h4>
+    <p>Leerlingen denken dat een vertekende steekproef betrouwbaar wordt als je ze maar groot genoeg maakt.</p>
+    <div class="fix"><strong>Correctie:</strong> een grotere steekproef verkleint toevallige schommelingen, geen systematische fout. Probeer het met de gemaksteekproef: de stippen liggen dichter bij elkaar, maar rond een verkeerde waarde. Enkel randomisatie maakt een steekproef representatief.</div>
+  </div>
+
+  <div class="exit-ticket">
+    <h3>Denkvragen</h3>
+    <details><summary>Neem 100 steekproeven met n = 20 en daarna met n = 120. Wat merk je aan de stippen?</summary><p>Bij grotere steekproeven liggen de steekproefproporties dichter bij elkaar: de variabiliteit neemt af. Een grote aselecte steekproef geeft dus een preciezere schatting.</p></details>
+    <details><summary>Waarom geeft de vrijwillige enquête te veel ja-stemmen?</summary><p>Leerlingen die een langere pauze willen, voelen zich meer betrokken en vullen de enquête vaker in. Wie antwoordt, hangt dan samen met het antwoord zelf.</p></details>
+  </div>
+</section>
+
+<!-- ============ 06.15 ============ -->
+<section id="d15" class="goal">
+  <h2>Deel 3: samenhang is nog geen oorzaak (06.15)</h2>
+
+  <div class="visualization">
+    <h4>IJsjes en zonnebrand (JSXGraph en Mathigon)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> elke stip is een week in een badstad: liter ijs verkocht en aantal patiënten met zonnebrand. Veroorzaakt ijs eten zonnebrand?</div>
+        <div class="controls">
+          <label class="inline"><input type="checkbox" id="sc-color"> Kleur de weken volgens temperatuur</label>
+          <div class="legend" id="sc-legend" hidden><span>koud</span><i></i><span>warm</span></div>
+          <label class="inline"><input type="checkbox" id="sc-win"> Bekijk enkel weken met ongeveer dezelfde temperatuur</label>
+          <label id="sc-a-field" hidden>Temperatuur tussen <span id="sc-a-out"></span>
+            <input type="range" id="sc-a" min="0" max="25" value="10" step="1">
+          </label>
+        </div>
+        <div class="readout">
+          <div><small>correlatie r, alle weken</small><b id="sc-r">–</b></div>
+          <div><small>r binnen het venster</small><b id="sc-rw">–</b></div>
+        </div>
+        <p class="note-rationale note">r ligt tussen −1 en 1. Hoe dichter bij 1 of −1, hoe sterker de lineaire samenhang.</p>
+      </div>
+      <div class="canvas-box"><div class="jxgwrap"><div id="jxg-scatter" class="jxgbox" aria-label="Spreidingsdiagram ijsverkoop en zonnebrand"></div></div></div>
+    </div>
+  </div>
+
+  <div class="visualization">
+    <h4>Welke verklaring past? (Mermaid)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="controls" id="cause-opts">
+          <label class="inline"><input type="radio" name="cause" value="A" checked> IJs eten veroorzaakt zonnebrand</label>
+          <label class="inline"><input type="radio" name="cause" value="B"> Zonnebrand zorgt dat mensen ijs eten</label>
+          <label class="inline"><input type="radio" name="cause" value="C"> Een derde variabele veroorzaakt allebei</label>
+          <label class="inline"><input type="radio" name="cause" value="D"> Het is louter toeval</label>
+        </div>
+        <div class="feedback show hint-box" id="cause-fb"></div>
+      </div>
+      <div class="canvas-box"><div class="mmd" id="mmd-cause"></div></div>
+    </div>
+  </div>
+
+  <div id="scenario">
+    <h3>Oorzaak of enkel samenhang?</h3>
+    <div class="question-grid" id="cards"></div>
+  </div>
+
+  <div class="misconception">
+    <h4>Misconceptie: een sterke correlatie bewijst een oorzaak</h4>
+    <p>Leerlingen besluiten uit r ≈ 0,9 dat de ene variabele de andere veroorzaakt.</p>
+    <div class="fix"><strong>Correctie:</strong> correlatie meet enkel samenhang. Een verstorende variabele, omgekeerde causaliteit of toeval kunnen het verband verklaren. Een gerandomiseerd experiment is nodig om een oorzaak aannemelijk te maken.</div>
+  </div>
+</section>
+
+<!-- ============ 06.16 ============ -->
+<section id="d16" class="goal">
+  <h2>Deel 4: de normale verdeling als model (06.16)</h2>
+
+  <div class="visualization">
+    <h4>Past een Gausskromme op deze data? (JSXGraph en Mathigon)</h4>
+    <div class="vis-grid">
+      <div>
+        <div class="instructions"><strong>Werkwijze:</strong> sleep de rode punt onder de as om μ te verschuiven en de blauwe punt om σ te veranderen, of gebruik de schuifregelaars.</div>
+        <div class="controls">
+          <label>Dataset
+            <select id="nl-set">
+              <option value="jongens">Lengte van 300 jongens van 16 jaar (cm)</option>
+              <option value="appels">Massa van 250 appels (g)</option>
+              <option value="wacht">Wachttijd aan de kassa, 300 klanten (min)</option>
+              <option value="gemengd">Lengte van 300 jongens en meisjes van 16 jaar (cm)</option>
+            </select>
+          </label>
+          <label>μ = <span id="nl-mu-out"></span><input type="range" id="nl-mu"></label>
+          <label>σ = <span id="nl-sg-out"></span><input type="range" id="nl-sg"></label>
+          <label class="inline">Kleur μ ± k·σ, k =
+            <select id="nl-k"><option>1</option><option>2</option><option>3</option></select></label>
+          <label>Aantal klassen: <span id="nl-bins-out">14</span>
+            <input type="range" id="nl-bins" min="6" max="30" value="14"></label>
+        </div>
+        <button class="btn solution" id="nl-fit">Gebruik x̄ en s als μ en σ</button>
+      </div>
+      <div>
+        <div class="canvas-box"><div class="jxgwrap"><div id="jxg-normal" class="jxgbox" aria-label="Histogram met normale kromme"></div></div></div>
+        <div class="readout">
+          <div><small>aantal gegevens n</small><b id="nl-n"></b></div>
+          <div><small>gemiddelde x̄</small><b id="nl-xbar"></b></div>
+          <div><small>standaardafwijking s</small><b id="nl-s"></b></div>
+          <div><small>mediaan</small><b id="nl-med"></b></div>
+        </div>
+        <table class="cmp" id="nl-table"></table>
+        <div class="feedback show hint-box" id="nl-verdict"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="visualization">
+    <h4>Mag ik het normale model gebruiken? (Mermaid)</h4>
+    <p class="note-warning"><strong>Belangrijk:</strong> de buigpunten van de Gausskromme liggen op μ − σ en μ + σ. Daar gaat de kromme over van hol naar bol, zo lees je σ af op de grafiek.</p>
+    <div class="canvas-box"><div class="mmd" id="mmd-normal"></div></div>
+  </div>
+
+  <div class="exit-ticket">
+    <h3>Denkvragen</h3>
+    <details><summary>Wat gebeurt er met de Gausskromme als σ groter wordt?</summary><p>De kromme wordt breder en lager. De totale oppervlakte onder de kromme blijft 1, dus als ze breder wordt, moet ze zakken.</p></details>
+    <details><summary>Waarom past het normale model niet bij de wachttijden?</summary><p>De verdeling is scheef naar rechts. Het gemiddelde ligt rechts van de mediaan, en een normaal model zou zelfs negatieve wachttijden voorspellen.</p></details>
+    <details><summary>Het histogram van de gemengde groep lijkt redelijk symmetrisch. Waarom past het model toch slecht?</summary><p>Er zijn twee toppen (jongens en meisjes). Rond het gemiddelde zitten relatief weinig leerlingen, dus het percentage in μ ± σ is duidelijk kleiner dan 68%.</p></details>
+  </div>
+  <p class="note-submit"><em>Verder oefenen: <a href="https://mathigon.org/course/probability/introduction" target="_blank" rel="noopener">Mathigon-cursus over kansen</a> en <a href="https://mathigon.org/polypad" target="_blank" rel="noopener">Polypad</a>.</em></p>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.13.3/distrib/jsxgraphcore.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(x,d=3)=>Number.isFinite(x)?x.toFixed(d).replace('.',','):'–';
+const pctf=(x,d=1)=>Number.isFinite(x)?fmt(100*x,d)+'%':'–';
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;};
+const frac=(n,d)=>{if(!d)return '–';const g=gcd(n,d);return (d/g===1)?String(n/g):(n/g)+'/'+(d/g);};
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={};
+function readColors(){['paper','surface','ink','muted','line','marker','teal','plum','warm','cold'].forEach(k=>C[k]=cssv('--'+k));}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function isDark(){const t=document.documentElement.dataset.theme;if(t)return t==='dark';return matchMedia('(prefers-color-scheme: dark)').matches;}
+function hexRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+function mix(h1,h2,t){const a=hexRgb(h1),b=hexRgb(h2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function safe(fn,el){try{fn();}catch(e){console.error(e);if(el)el.insertAdjacentHTML('beforeend','<p class="err">Dit onderdeel kon niet starten. Herlaad de pagina om het opnieuw te proberen.</p>');}}
+const themeHooks=[];
+
+/* ---------- statistics (Mathigon Fermat with local fallbacks) ---------- */
+const S={
+  source:null,
+  mean:a=>a.reduce((s,x)=>s+x,0)/a.length,
+  sd:a=>{if(a.length<2)return NaN;const m=S.mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1));},
+  median:a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2;},
+  corr:(x,y)=>{const mx=S.mean(x),my=S.mean(y);let sxy=0,sxx=0,syy=0;for(let i=0;i<x.length;i++){const dx=x[i]-mx,dy=y[i]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}return sxy/Math.sqrt(sxx*syy);},
+  norm:(m,sd)=>{let u=0;while(!u)u=Math.random();return m+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());},
+  int:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),
+  shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+};
+async function loadFermat(){
+  const el=$('#fermat-status');
+  try{
+    const F=await Promise.race([
+      import('https://cdn.jsdelivr.net/npm/@mathigon/fermat@1.1.24/+esm'),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),6000))
+    ]);
+    if(typeof F.mean==='function')S.mean=a=>F.mean(a);
+    if(typeof F.stdDev==='function')S.sd=a=>a.length<2?NaN:F.stdDev(a);
+    if(typeof F.median==='function')S.median=a=>F.median(a);
+    if(typeof F.correlation==='function')S.corr=(x,y)=>F.correlation(x,y);
+    const R=F.Random;
+    if(R){
+      if(R.normal)S.norm=(m,sd)=>R.normal(m,sd*sd); /* Fermat verwacht de variantie */
+      if(R.integer)S.int=(a,b)=>R.integer(a,b);
+      if(R.shuffle)S.shuffle=a=>R.shuffle(a);
+    }
+    S.source='Mathigon Fermat';
+    el.innerHTML='Statistiek en toevalsgetallen: <b>Mathigon Fermat</b> is geladen.';
+  }catch(e){
+    console.warn('Fermat niet geladen',e);
+    S.source='fallback';
+    el.innerHTML='Mathigon Fermat kon niet laden; de pagina rekent met eigen functies. Herlaad om het opnieuw te proberen.';
+  }
+}
+
+/* ---------- Mermaid ---------- */
+let mq=Promise.resolve(),mid=0;
+function mermaidInit(){
+  if(!window.mermaid)return;
+  readColors();
+  mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'strict',
+    fontFamily:'"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+    themeVariables:{background:C.surface,primaryColor:C.surface,primaryTextColor:C.ink,primaryBorderColor:C.muted,
+      lineColor:C.muted,secondaryColor:C.paper,tertiaryColor:C.paper,edgeLabelBackground:C.surface,textColor:C.ink,fontSize:'15px'},
+    flowchart:{curve:'basis',htmlLabels:true,padding:12}});
+}
+const HIT='classDef hit fill:#fde68a,stroke:#f59e0b,color:#92400e,stroke-width:2px';
+function drawMermaid(el,code){
+  el._code=code;
+  mq=mq.then(async()=>{
+    if(!window.mermaid){el.innerHTML='<p class="err">Het diagram kon niet laden. Controleer de internetverbinding en herlaad de pagina.</p>';return;}
+    try{const {svg}=await mermaid.render('mmd'+(++mid),code);el.innerHTML=svg;}
+    catch(err){console.error(err);el.innerHTML='<p class="err">Dit diagram kon niet getekend worden.</p>';}
+  });
+  return mq;
+}
+themeHooks.push(()=>{mermaidInit();$$('.mmd').forEach(el=>{if(el._code)drawMermaid(el,el._code);});});
+
+/* ======================================================
+   06.13 A. Gebeurtenis bij twee dobbelstenen (gedeeld)
+   ====================================================== */
+const EVDEF={
+  som:{min:2,max:12,def:7,label:k=>`de som is ${k}`,fn:(a,b,k)=>a+b===k},
+  somge:{min:2,max:12,def:10,label:k=>`de som is minstens ${k}`,fn:(a,b,k)=>a+b>=k},
+  verschil:{min:0,max:5,def:2,label:k=>`het verschil is ${k}`,fn:(a,b,k)=>Math.abs(a-b)===k},
+  even:{label:()=>'het product is even',fn:(a,b)=>(a*b)%2===0},
+  zes:{label:()=>'minstens één zes',fn:(a,b)=>a===6||b===6},
+  dubbel:{label:()=>'een dubbel',fn:(a,b)=>a===b}
+};
+const EV={type:'som',k:7,listeners:[]};
+const evTest=(a,b)=>EVDEF[EV.type].fn(a,b,EV.k);
+function evFav(){const o=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(evTest(a,b))o.push([a,b]);return o;}
+function evP(){return evFav().length/36;}
+function evChanged(){
+  const fav=evFav(),g=fav.length;
+  $('#laplace-out').innerHTML=`A: ${EVDEF[EV.type].label(EV.k)}<br>P(A) = <b>aantal gunstige / aantal mogelijke</b> = ${g}/36 = <b>${frac(g,36)}</b> ≈ ${fmt(g/36)}`;
+  $('#laplace-list').textContent=g===0?'Geen enkele uitkomst is gunstig: A is een onmogelijke gebeurtenis.':
+    g<=12?'Gunstige uitkomsten: '+fav.map(([a,b])=>`(${a}, ${b})`).join(', '):`${g} gunstige uitkomsten, zie de verhoogde blokjes.`;
+  EV.listeners.forEach(f=>f());
+}
+function initEventUI(){
+  const sel=$('#ev-type'),rng=$('#ev-k');
+  sel.addEventListener('change',()=>{
+    EV.type=sel.value;const d=EVDEF[EV.type];
+    $('#ev-k-field').hidden=d.min===undefined;
+    if(d.min!==undefined){rng.min=d.min;rng.max=d.max;rng.value=d.def;EV.k=d.def;$('#ev-k-out').textContent=d.def;}
+    evChanged();
+  });
+  rng.addEventListener('input',()=>{EV.k=+rng.value;$('#ev-k-out').textContent=rng.value;evChanged();});
+}
+
+/* ---------- Three.js: 6x6 uitkomstenrooster ---------- */
+function initThree(){
+  const box=$('#three-box'),tip=$('#three-tip');
+  if(!window.THREE){box.innerHTML='<p class="err">Three.js kon niet laden.</p>';return;}
+  const W=()=>box.clientWidth,H=()=>box.clientHeight;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W(),H());
+  box.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(38,W()/H(),0.1,100);
+  camera.position.set(0,10.2,10.8);camera.lookAt(0,0.4,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x44506a,0.95));
+  const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(6,12,8);scene.add(dl);
+  const group=new THREE.Group();group.rotation.y=-0.45;scene.add(group);
+  const base=new THREE.Mesh(new THREE.PlaneGeometry(8.4,8.4),new THREE.MeshStandardMaterial({color:0x8892a6,transparent:true,opacity:.14}));
+  base.rotation.x=-Math.PI/2;group.add(base);
+  const geo=new THREE.BoxGeometry(0.92,1,0.92);geo.translate(0,0.5,0);
+  const cubes=[];const step=1.18;
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xc9ced8,roughness:.55}));
+    m.position.set((a-3.5)*step,0,(b-3.5)*step);m.scale.y=0.25;m.userData={a,b,target:0.25,col:new THREE.Color(0xc9ced8)};
+    group.add(m);cubes.push(m);
+  }
+  function sprite(text,w=128,h=128,scale=[0.62,0.62]){
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+    g.fillStyle='#7d879b';g.font=`700 ${h*0.55}px "Bricolage Grotesque", system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2);
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.scale.set(scale[0],scale[1],1);return s;
+  }
+  for(let i=1;i<=6;i++){
+    const s1=sprite(String(i));s1.position.set((i-3.5)*step,0.2,3.5*step+0.9);group.add(s1);
+    const s2=sprite(String(i));s2.position.set(-3.5*step-0.9,0.2,(i-3.5)*step);group.add(s2);
+  }
+  const t1=sprite('1e dobbelsteen',640,128,[2.8,0.56]);t1.position.set(0,0.2,3.5*step+1.75);group.add(t1);
+  const t2=sprite('2e dobbelsteen',640,128,[2.8,0.56]);t2.position.set(-3.5*step-1.9,0.2,0);group.add(t2);
+
+  function applyEvent(){cubes.forEach(m=>{m.userData.target=evTest(m.userData.a,m.userData.b)?1.7:0.25;});wake();}
+  EV.listeners.push(applyEvent);
+
+  /* interactie */
+  let dragging=false,lastX=0,moved=0;
+  const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+  box.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;moved=0;box.setPointerCapture(e.pointerId);});
+  box.addEventListener('pointerup',e=>{dragging=false;box.releasePointerCapture(e.pointerId);});
+  box.addEventListener('pointerleave',()=>{tip.style.opacity=0;});
+  box.addEventListener('pointermove',e=>{
+    if(dragging){const dx=e.clientX-lastX;lastX=e.clientX;moved+=Math.abs(dx);group.rotation.y+=dx*0.008;tip.style.opacity=0;wake();return;}
+    const r=box.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;
+    ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(cubes)[0];
+    if(hit){const {a,b}=hit.object.userData;const g=evTest(a,b);
+      tip.textContent=`Uitkomst (${a}, ${b}): som ${a+b}, product ${a*b}${g?', gunstig voor A':''}`;
+      tip.style.left=Math.min(e.clientX-r.left+14,r.width-230)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.opacity=1;}
+    else tip.style.opacity=0;
+  });
+  new ResizeObserver(()=>{renderer.setSize(W(),H());camera.aspect=W()/H();camera.updateProjectionMatrix();wake();}).observe(box);
+
+  let running=false,visible=true;
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)wake();}).observe(box);
+  function wake(){if(!running&&visible){running=true;requestAnimationFrame(loop);}}
+  const cOn=new THREE.Color(),cOff=new THREE.Color();
+  function loop(){
+    const dark=isDark();cOn.set(dark?0x34d399:0x10b981);cOff.set(dark?0x4b5563:0xd1d5db);
+    let busy=false;
+    cubes.forEach(m=>{const u=m.userData;const tgt=u.target>1?cOn:cOff;
+      if(reduceMotion){m.scale.y=u.target;m.material.color.copy(tgt);}
+      else{const d=u.target-m.scale.y;if(Math.abs(d)>0.002){m.scale.y+=d*0.14;busy=true;}else m.scale.y=u.target;
+        m.material.color.lerp(tgt,0.15);if(Math.abs(m.material.color.r-tgt.r)>0.004)busy=true;}
+    });
+    renderer.render(scene,camera);
+    if(busy)requestAnimationFrame(loop);else running=false;
+  }
+  applyEvent();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',wake);
+}
+
+/* ---------- p5.js: relatieve frequentie ---------- */
+const sim={a:[],b:[],hits:[],auto:false,p5:null};
+function simAdd(n){
+  for(let i=0;i<n&&sim.a.length<100000;i++){
+    const a=S.int(1,6),b=S.int(1,6);sim.a.push(a);sim.b.push(b);
+    const prev=sim.hits.length?sim.hits[sim.hits.length-1]:0;sim.hits.push(prev+(evTest(a,b)?1:0));
+  }
+}
+function simRecount(){let c=0;sim.hits=sim.a.map((a,i)=>(c+=evTest(a,sim.b[i])?1:0));}
+function freqReadout(){
+  const n=sim.a.length,k=n?sim.hits[n-1]:0;
+  $('#fr-n').textContent=n.toLocaleString('nl-BE');$('#fr-k').textContent=k.toLocaleString('nl-BE');
+  $('#fr-f').textContent=n?fmt(k/n):'–';$('#fr-p').textContent=fmt(evP());
+}
+function initFreq(){
+  const host=$('#p5-freq');
+  if(!window.p5){host.innerHTML='<p class="err">p5.js kon niet laden.</p>';return;}
+  const autoBtn=$('#freq-auto');
+  function setAuto(on){sim.auto=on;autoBtn.setAttribute('aria-pressed',on);autoBtn.textContent=on?'Stop met gooien':'Automatisch gooien';if(sim.p5){on?sim.p5.loop():sim.p5.noLoop();sim.p5.redraw();}}
+  sim.p5=new p5(p=>{
+    let W,H;
+    const size=()=>{W=Math.max(280,host.clientWidth);H=W<560?420:340;};
+    p.setup=()=>{size();p.createCanvas(W,H);p.noLoop();p.textFont('Segoe UI');};
+    function die(x,y,s,v,hit){
+      p.strokeWeight(2);p.stroke(C.ink);p.fill(hit?C.marker:C.surface);p.rect(x,y,s,s,s*0.18);
+      if(!v){p.noStroke();p.fill(C.muted);p.textAlign(p.CENTER,p.CENTER);p.textSize(s*0.5);p.text('?',x+s/2,y+s/2);return;}
+      const P={1:[[.5,.5]],2:[[.27,.27],[.73,.73]],3:[[.27,.27],[.5,.5],[.73,.73]],4:[[.27,.27],[.73,.27],[.27,.73],[.73,.73]],
+        5:[[.27,.27],[.73,.27],[.5,.5],[.27,.73],[.73,.73]],6:[[.27,.25],[.73,.25],[.27,.5],[.73,.5],[.27,.75],[.73,.75]]}[v];
+      p.noStroke();p.fill(hit?'#17213a':C.ink);P.forEach(([u,w])=>p.circle(x+u*s,y+w*s,s*0.17));
+    }
+    p.draw=()=>{
+      readColors();
+      if(sim.auto){simAdd(Math.max(1,Math.floor(sim.a.length/35)));freqReadout();if(sim.a.length>=100000)setAuto(false);}
+      p.clear();
+      const narrow=W<560,n=sim.a.length,P=evP();
+      const la=n?sim.a[n-1]:0,lb=n?sim.b[n-1]:0,lh=n?evTest(la,lb):false;
+      let gx,gy,gw,gh;
+      if(narrow){die(W/2-70,12,60,la,lh);die(W/2+10,12,60,lb,lh);gx=46;gy=104;gw=W-60;gh=H-gy-40;}
+      else{die(18,40,62,la,lh);die(92,40,62,lb,lh);
+        p.noStroke();p.fill(C.muted);p.textAlign(p.LEFT,p.TOP);p.textSize(14);
+        p.text(n?(lh?'A trad op':'A trad niet op'):'nog niet gegooid',18,116);
+        gx=220;gy=18;gw=W-gx-18;gh=H-gy-42;}
+      const ymax=Math.min(1,Math.max(0.2,Math.ceil(P*2.4*10)/10));
+      const Y=v=>gy+gh-Math.min(v,ymax)/ymax*gh;
+      p.stroke(C.line);p.strokeWeight(1);
+      for(let i=0;i<=4;i++){const v=ymax*i/4;p.line(gx,Y(v),gx+gw,Y(v));}
+      p.noStroke();p.fill(C.muted);p.textSize(12);p.textAlign(p.RIGHT,p.CENTER);
+      for(let i=0;i<=4;i++){const v=ymax*i/4;p.text(fmt(v,2),gx-6,Y(v));}
+      p.textAlign(p.CENTER,p.TOP);p.text(n?`aantal worpen (1 tot ${n.toLocaleString('nl-BE')})`:'aantal worpen',gx+gw/2,gy+gh+10);
+      /* kanslijn */
+      p.stroke(C.warm);p.strokeWeight(2);p.drawingContext.setLineDash([7,6]);p.line(gx,Y(P),gx+gw,Y(P));p.drawingContext.setLineDash([]);
+      p.noStroke();p.fill(C.warm);p.textAlign(p.RIGHT,p.BOTTOM);p.textSize(13);p.text('kans P(A) = '+fmt(P),gx+gw,Y(P)-4);
+      if(n){
+        p.noFill();p.stroke(C.teal);p.strokeWeight(2.2);p.beginShape();
+        const m=Math.min(n,Math.floor(gw));
+        for(let j=0;j<m;j++){const idx=m===1?0:Math.round(j*(n-1)/(m-1));const f=sim.hits[idx]/(idx+1);p.vertex(gx+(m===1?0:j/(m-1))*gw,Y(f));}
+        p.endShape();
+        const f=sim.hits[n-1]/n;p.noStroke();p.fill(C.teal);p.circle(gx+gw,Y(f),8);
+      }
+    };
+    new ResizeObserver(()=>{const w=W;size();if(w!==W){p.resizeCanvas(W,H);p.redraw();}}).observe(host);
+  },host);
+  $$('[data-throw]').forEach(b=>b.addEventListener('click',()=>{simAdd(+b.dataset.throw);freqReadout();sim.p5.redraw();}));
+  autoBtn.addEventListener('click',()=>setAuto(!sim.auto));
+  $('#freq-reset').addEventListener('click',()=>{sim.a=[];sim.b=[];sim.hits=[];freqReadout();sim.p5.redraw();});
+  EV.listeners.push(()=>{simRecount();freqReadout();if(sim.p5)sim.p5.redraw();});
+  freqReadout();
+}
+
+/* ---------- Kruistabel + boomdiagram ---------- */
+function initKruistabel(){
+  const cell=k=>$(`.kt td[data-c="${k}"]`);
+  let q=null;
+  const val=k=>Math.max(0,Math.round(+cell(k).querySelector('input').value||0));
+  const QS={
+    S:{t:'P(sport)',fav:['a','b'],den:'N',nodes:['S1']},
+    I:{t:'P(instrument)',fav:['a','c'],den:'N',nodes:['L1','L3']},
+    SI:{t:'P(sport en instrument)',fav:['a'],den:'N',nodes:['L1']},
+    SoI:{t:'P(sport of instrument)',fav:['a','b','c'],den:'N',nodes:['L1','L2','L3']},
+    geen:{t:'P(geen sport en geen instrument)',fav:['d'],den:'N',nodes:['L4']},
+    IS:{t:'P(instrument, gegeven sport)',fav:['a'],den:'S',nodes:['S1','L1']}
+  };
+  function update(){
+    const v={a:val('a'),b:val('b'),c:val('c'),d:val('d')};
+    v.S=v.a+v.b;v.nS=v.c+v.d;v.I=v.a+v.c;v.nI=v.b+v.d;v.N=v.S+v.nS;
+    ['S','nS','I','nI','N'].forEach(k=>cell(k).textContent=v[k]);
+    $$('.kt td').forEach(td=>td.classList.remove('fav','space'));
+    let hit=[];
+    if(q){
+      const Q=QS[q];Q.fav.forEach(k=>cell(k).classList.add('fav'));
+      if(Q.den==='N')cell('N').classList.add('space');else['a','b','S'].forEach(k=>cell(k).classList.add('space'));
+      const num=Q.fav.reduce((s,k)=>s+v[k],0),den=v[Q.den];
+      const sum=Q.fav.length>1?'('+Q.fav.map(k=>v[k]).join(' + ')+')':String(num);
+      $('#kt-out').innerHTML=den?`${Q.t} = ${sum} / ${den} = <b>${frac(num,den)}</b> ≈ ${fmt(num/den)}`+
+        (q==='IS'?'<br><span class="note">Je weet dat de leerling sport: de mogelijke gevallen krimpen tot die ene rij.</span>':'')+
+        (q==='SoI'?`<br><span class="note">Controle: P(sport) + P(instrument) − P(sport en instrument) = (${v.S} + ${v.I} − ${v.a}) / ${v.N}</span>`:'')
+        :'Er zijn geen mogelijke gevallen: vul positieve aantallen in.';
+      hit=Q.nodes;
+    }
+    const e=(n,d)=>d?`${n}/${d}`:'–';
+    const code=`flowchart LR
+  R(("${v.N} lln")) -->|"${e(v.S,v.N)}"| S1["sport<br/>${v.S} lln"]
+  R -->|"${e(v.nS,v.N)}"| S0["geen sport<br/>${v.nS} lln"]
+  S1 -->|"${e(v.a,v.S)}"| L1["instrument: ${v.a} lln<br/>${e(v.S,v.N)} × ${e(v.a,v.S)} = ${e(v.a,v.N)}"]
+  S1 -->|"${e(v.b,v.S)}"| L2["geen instrument: ${v.b} lln<br/>${e(v.S,v.N)} × ${e(v.b,v.S)} = ${e(v.b,v.N)}"]
+  S0 -->|"${e(v.c,v.nS)}"| L3["instrument: ${v.c} lln<br/>${e(v.nS,v.N)} × ${e(v.c,v.nS)} = ${e(v.c,v.N)}"]
+  S0 -->|"${e(v.d,v.nS)}"| L4["geen instrument: ${v.d} lln<br/>${e(v.nS,v.N)} × ${e(v.d,v.nS)} = ${e(v.d,v.N)}"]
+  ${HIT}
+  ${hit.length?'class '+hit.join(',')+' hit':''}`;
+    drawMermaid($('#mmd-kt'),code);
+  }
+  $$('.kt input').forEach(i=>i.addEventListener('change',update));
+  $$('#kt-q [data-q]').forEach(b=>b.addEventListener('click',()=>{q=b.dataset.q;$$('#kt-q [data-q]').forEach(x=>x.setAttribute('aria-pressed',x===b));update();}));
+  update();
+}
+
+/* ---------- Vaas: boomdiagram ---------- */
+function initVaas(){
+  let q='RR';
+  function update(){
+    const r=Math.max(0,Math.min(9,Math.round(+$('#v-r').value||0))),b=Math.max(0,Math.min(9,Math.round(+$('#v-b').value||0)));
+    const rep=$('input[name="v-rep"]:checked').value==='1';
+    const N=r+b,N2=rep?N:N-1;
+    if(N<1||N2<1){$('#v-out').textContent=rep?'Leg minstens één knikker in de vaas.':'Zonder terugleggen heb je minstens twee knikkers nodig.';$('#mmd-vaas').innerHTML='';$('#mmd-vaas')._code=null;return;}
+    const r2R=rep?r:r-1,b2B=rep?b:b-1,den=N*N2;
+    const L={RR:r*r2R,RB:r*b,BR:b*r,BB:b*b2B};
+    const favs={RR:['RR'],same:['RR','BB'],one:['RB','BR'],min1:['RR','RB','BR']}[q];
+    const names={RR:'twee rode',same:'twee dezelfde kleur',one:'precies één rode',min1:'minstens één rode'};
+    const num=favs.reduce((s,k)=>s+L[k],0);
+    $('#v-out').innerHTML=`P(${names[q]}) = ${favs.map(k=>L[k]+'/'+den).join(' + ')} = <b>${frac(num,den)}</b> ≈ ${fmt(num/den)}`+
+      (q==='min1'?`<br><span class="note">Sneller via het complement: 1 − P(twee blauwe) = 1 − ${L.BB}/${den}</span>`:'');
+    const leaf=(id,t,a,b2,n)=>`${id}["${t}<br/>${a} × ${b2} = ${frac(n,den)}"]`;
+    const code=`flowchart LR
+  V(("vaas<br/>${r} rood, ${b} blauw")) -->|"${r}/${N}"| R["rood"]
+  V -->|"${b}/${N}"| B["blauw"]
+  R -->|"${r2R}/${N2}"| ${leaf('RR','rood, rood',r+'/'+N,r2R+'/'+N2,L.RR)}
+  R -->|"${b}/${N2}"| ${leaf('RB','rood, blauw',r+'/'+N,b+'/'+N2,L.RB)}
+  B -->|"${r}/${N2}"| ${leaf('BR','blauw, rood',b+'/'+N,r+'/'+N2,L.BR)}
+  B -->|"${b2B}/${N2}"| ${leaf('BB','blauw, blauw',b+'/'+N,b2B+'/'+N2,L.BB)}
+  classDef red fill:#fde2df,stroke:#c8412f,color:#17213a
+  classDef blue fill:#dde7fb,stroke:#2f63c8,color:#17213a
+  class R red
+  class B blue
+  ${HIT}
+  class ${favs.join(',')} hit`;
+    drawMermaid($('#mmd-vaas'),code);
+  }
+  ['#v-r','#v-b'].forEach(s=>$(s).addEventListener('change',update));
+  $$('input[name="v-rep"]').forEach(i=>i.addEventListener('change',update));
+  $$('#v-q [data-q]').forEach(bt=>bt.addEventListener('click',()=>{q=bt.dataset.q;$$('#v-q [data-q]').forEach(x=>x.setAttribute('aria-pressed',x===bt));update();}));
+  update();
+}
+
+/* ======================================================
+   06.14 Steekproeven (p5.js + Fermat)
+   ====================================================== */
+function initSteekproef(){
+  const host=$('#p5-sample');
+  if(!window.p5){host.innerHTML='<p class="err">p5.js kon niet laden.</p>';return;}
+  const COLS=30,ROWS=20,pop=[];
+  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){const pr=0.18+0.58*(c/(COLS-1));pop.push({c,r,yes:Math.random()<pr});}
+  const trueP=pop.filter(x=>x.yes).length/pop.length;
+  $('#sp-true').textContent=pctf(trueP);
+  const COLORS={aselect:()=>C.teal,gemak:()=>C.marker,vrijwillig:()=>C.warm};
+  const NAMES={aselect:'aselect',gemak:'gemak',vrijwillig:'vrijwillig'};
+  const results={aselect:[],gemak:[],vrijwillig:[]};
+  let sample=new Set(),lastP=null;
+  const n=()=>+$('#sp-n').value, method=()=>$('#sp-method').value;
+  function take(){
+    const k=n(),m=method();let idx=[];
+    if(m==='aselect')idx=S.shuffle(pop.map((_,i)=>i)).slice(0,k);
+    else if(m==='gemak'){const order=S.shuffle(pop.map((_,i)=>i)).sort((i,j)=>pop[i].c-pop[j].c);idx=order.slice(0,k);}
+    else{for(const i of S.shuffle(pop.map((_,i)=>i))){if(Math.random()<(pop[i].yes?0.6:0.15))idx.push(i);if(idx.length>=k)break;}}
+    const ph=idx.filter(i=>pop[i].yes).length/idx.length;
+    results[m].push(ph);return {idx,ph};
+  }
+  function summary(){
+    const rows=Object.keys(results).map(m=>{const a=results[m];
+      return `<tr${m===method()?' class="sel"':''}><td>${NAMES[m]}</td><td>${a.length}</td><td>${a.length?pctf(S.mean(a)):'–'}</td><td>${a.length>1?fmt(100*S.sd(a),1)+' pp':'–'}</td></tr>`;}).join('');
+    $('#sp-table').innerHTML=`<thead><tr><th>methode</th><th>steekproeven</th><th>gemiddeld ja</th><th>spreiding s</th></tr></thead><tbody>${rows}</tbody>`;
+    $('#sp-last').textContent=lastP===null?'–':pctf(lastP);
+  }
+  const sk=new p5(p=>{
+    let W,H,wide;
+    const size=()=>{W=Math.max(280,host.clientWidth);wide=W>=640;H=wide?360:W*0.62+230;};
+    p.setup=()=>{size();p.createCanvas(W,H);p.noLoop();p.textFont('Segoe UI');};
+    p.draw=()=>{
+      readColors();p.clear();
+      const popW=wide?W*0.52:W,popH=wide?H-40:W*0.62;
+      const cs=Math.min(popW/COLS,(popH-10)/ROWS),ox=(popW-cs*COLS)/2,oy=4;
+      const hasS=sample.size>0;
+      pop.forEach((x,i)=>{
+        const cx=ox+x.c*cs+cs/2,cy=oy+x.r*cs+cs/2,inS=sample.has(i);
+        p.strokeWeight(1.2);
+        const col=C.ink;
+        if(x.yes){p.fill(col);p.stroke(col);}else{p.noFill();p.stroke(col);}
+        p.drawingContext.globalAlpha=hasS&&!inS?0.22:0.9;
+        p.circle(cx,cy,cs*0.55);
+        p.drawingContext.globalAlpha=1;
+        if(inS){p.noFill();p.stroke(C.marker);p.strokeWeight(2.4);p.circle(cx,cy,cs*0.95);}
+      });
+      p.noStroke();p.fill(C.muted);p.textSize(12);
+      p.textAlign(p.LEFT,p.TOP);p.text('1ste jaar',ox,oy+ROWS*cs+6);
+      p.textAlign(p.RIGHT,p.TOP);p.text('6de jaar',ox+COLS*cs,oy+ROWS*cs+6);
+      p.textAlign(p.CENTER,p.TOP);p.text('← schoolpoort',ox+COLS*cs/2,oy+ROWS*cs+6);
+      /* dotplot van steekproefproporties */
+      const gx=wide?W*0.56:20,gw=wide?W*0.44-16:W-36,gy=wide?14:popH+40,gh=wide?H-60:H-popH-84;
+      const X=v=>gx+v*gw;
+      p.stroke(C.muted);p.strokeWeight(1);p.line(gx,gy+gh,gx+gw,gy+gh);
+      p.noStroke();p.fill(C.muted);p.textAlign(p.CENTER,p.TOP);p.textSize(12);
+      for(let t=0;t<=10;t+=2){p.text(t*10+'%',X(t/10),gy+gh+6);}
+      p.text('aandeel ja in elke steekproef',gx+gw/2,gy+gh+24);
+      const arr=results[method()],bins=new Map(),bw=0.02;
+      const maxStack=Math.max(1,...[...arr.reduce((mp,v)=>{const b=Math.round(v/bw);mp.set(b,(mp.get(b)||0)+1);return mp;},new Map()).values()]);
+      const d=Math.min(gw*bw*0.95,(gh-8)/maxStack);
+      p.fill(COLORS[method()]());
+      arr.forEach(v=>{const b=Math.round(v/bw);const k=bins.get(b)||0;bins.set(b,k+1);p.circle(X(b*bw),gy+gh-d/2-k*d,d*0.9);});
+      p.stroke(C.ink);p.strokeWeight(2);p.drawingContext.setLineDash([5,4]);p.line(X(trueP),gy,X(trueP),gy+gh);p.drawingContext.setLineDash([]);
+      p.noStroke();p.fill(C.ink);p.textAlign(trueP>0.6?p.RIGHT:p.LEFT,p.TOP);p.textSize(13);
+      p.text(' werkelijk '+pctf(trueP,0)+' ',X(trueP),gy);
+      if(!arr.length){p.fill(C.muted);p.textAlign(p.CENTER,p.CENTER);p.text('Neem een steekproef om hier stippen te zien.',gx+gw/2,gy+gh/2);}
+    };
+    new ResizeObserver(()=>{const w=W;size();if(w!==W){p.resizeCanvas(W,H);p.redraw();}}).observe(host);
+  },host);
+  const clear=()=>{Object.keys(results).forEach(k=>results[k]=[]);sample=new Set();lastP=null;summary();sk.redraw();};
+  $('#sp-one').addEventListener('click',()=>{const r=take();sample=new Set(r.idx);lastP=r.ph;summary();sk.redraw();});
+  $('#sp-many').addEventListener('click',()=>{let r;for(let i=0;i<100;i++)r=take();sample=new Set(r.idx);lastP=r.ph;summary();sk.redraw();});
+  $('#sp-clear').addEventListener('click',clear);
+  $('#sp-n').addEventListener('input',()=>{$('#sp-n-out').textContent=n();});
+  $('#sp-n').addEventListener('change',clear);
+  $('#sp-method').addEventListener('change',()=>{sample=new Set();lastP=null;summary();sk.redraw();});
+  summary();
+}
+
+/* ======================================================
+   JSXGraph helpers
+   ====================================================== */
+const JXOPT={axis:false,showCopyright:false,showNavigation:false,showInfobox:false,pan:{enabled:false},zoom:{enabled:false},keepAspectRatio:false,resize:{enabled:false}};
+function jxAxis(b,from,to,name,labelOpt){
+  return b.create('axis',[from,to],{name,withLabel:!!name,strokeColor:C.muted,highlight:false,fixed:true,lastArrow:false,
+    label:Object.assign({strokeColor:C.ink,fontSize:13,highlight:false},labelOpt||{}),
+    ticks:{strokeColor:C.line,strokeOpacity:1,majorHeight:-1,minorTicks:0,highlight:false,label:{strokeColor:C.muted,fontSize:12,highlight:false}}});
+}
+function jxResize(el,getBoard){
+  new ResizeObserver(()=>{const b=getBoard();if(!b)return;const w=el.parentElement.clientWidth,h=el.clientHeight;if(!w||!h)return;
+    b.resizeContainer(w,h,false,true);if(b._bb)b.setBoundingBox(b._bb,false);b.fullUpdate();}).observe(el.parentElement);
+}
+
+/* ======================================================
+   06.15 Samenhang en causaliteit
+   ====================================================== */
+function initSamenhang(){
+  const weeks=[];
+  for(let w=1;w<=52;w++){
+    const T=15+11*Math.sin(2*Math.PI*(w-14)/52)+S.norm(0,2.2);
+    weeks.push({T:+T.toFixed(1),I:Math.round(Math.max(15,40+12*T+S.norm(0,30))),Z:Math.round(Math.max(0,2+1.1*T+S.norm(0,4)))});
+  }
+  const Ts=weeks.map(d=>d.T),tmin=Math.min(...Ts),tmax=Math.max(...Ts);
+  const rng=$('#sc-a');rng.min=Math.floor(tmin);rng.max=Math.ceil(tmax)-4;rng.value=Math.round((tmin+tmax)/2-2);
+  const tcol=T=>mix(C.cold.length===7?C.cold:'#2f63c8',C.warm.length===7?C.warm:'#c8412f',(T-tmin)/(tmax-tmin));
+  const sc={board:null,pts:[]};
+  const el=$('#jxg-scatter');
+  function build(){
+    if(!window.JXG){el.innerHTML='<p class="err">JSXGraph kon niet laden.</p>';return;}
+    readColors();
+    if(sc.board)JXG.JSXGraph.freeBoard(sc.board);
+    const xmax=Math.max(...weeks.map(d=>d.I))*1.08,ymax=Math.max(...weeks.map(d=>d.Z))*1.15;
+    const bb=[-xmax*0.11,ymax,xmax,-ymax*0.12];
+    const b=JXG.JSXGraph.initBoard('jxg-scatter',Object.assign({boundingbox:bb},JXOPT));b._bb=bb;
+    jxAxis(b,[0,0],[1,0],'ijs verkocht (liter per week)',{position:'rt',offset:[-6,16],anchorX:'right'});
+    jxAxis(b,[0,0],[0,1],'zonnebrand (patiënten)',{position:'rt',offset:[10,-4],anchorY:'top'});
+    sc.pts=weeks.map(d=>b.create('point',[d.I,d.Z],{name:'',withLabel:false,size:4,fixed:true,highlight:false,strokeWidth:1,strokeColor:C.surface,fillColor:C.teal}));
+    sc.board=b;style();
+  }
+  function style(){
+    if(!sc.board)return;
+    const colorBy=$('#sc-color').checked,win=$('#sc-win').checked,a=+rng.value;
+    $('#sc-legend').hidden=!colorBy;$('#sc-a-field').hidden=!win;
+    $('#sc-a-out').textContent=`${a} °C en ${a+4} °C`;
+    const inW=d=>!win||(d.T>=a&&d.T<a+4);
+    sc.board.suspendUpdate();
+    weeks.forEach((d,i)=>sc.pts[i].setAttribute({fillColor:colorBy?tcol(d.T):C.teal,fillOpacity:inW(d)?0.95:0.12,strokeOpacity:inW(d)?1:0.1}));
+    sc.board.unsuspendUpdate();
+    $('#sc-r').textContent=fmt(S.corr(weeks.map(d=>d.I),weeks.map(d=>d.Z)),2);
+    const sub=weeks.filter(inW);
+    $('#sc-rw').textContent=!win?'zet het venster aan':sub.length<5?`te weinig weken (${sub.length})`:fmt(S.corr(sub.map(d=>d.I),sub.map(d=>d.Z)),2)+` (${sub.length} weken)`;
+  }
+  ['#sc-color','#sc-win'].forEach(s=>$(s).addEventListener('change',style));rng.addEventListener('input',style);
+  build();jxResize(el,()=>sc.board);themeHooks.push(build);
+
+  /* verklaringen */
+  const FB={
+    A:['nok','Onwaarschijnlijk. Kijk naar de weken met ongeveer dezelfde temperatuur: dan verdwijnt het verband bijna. IJs zelf verbrandt je huid niet.'],
+    B:['nok','Omgekeerde causaliteit is soms een goede verklaring, maar hier is het mechanisme niet geloofwaardig en het verband verdwijnt bij gelijke temperatuur.'],
+    C:['ok','Juist. Zon en warmte doen de ijsverkoop stijgen én zorgen voor meer zonnebrand. Zo\'n derde variabele heet een verstorende variabele: ze verklaart de samenhang zonder dat ijs zonnebrand veroorzaakt.'],
+    D:['nok','Bij 52 weken en een correlatie rond 0,8 of hoger is toeval erg onwaarschijnlijk. Er is echt samenhang, alleen geen rechtstreekse oorzaak.']
+  };
+  const CODE={
+    A:'flowchart LR\n  I["ijs eten"] ==>|"veroorzaakt?"| Z["zonnebrand"]',
+    B:'flowchart LR\n  Z["zonnebrand"] ==>|"veroorzaakt?"| I["ijs eten"]',
+    C:'flowchart TD\n  T(("zon en warmte")) --> I["ijs eten"]\n  T --> Z["zonnebrand"]\n  I -.-|"enkel samenhang"| Z\n  classDef hit fill:#fde68a,stroke:#f59e0b,color:#92400e\n  class T hit',
+    D:'flowchart LR\n  I["ijs eten"] -.-|"toevallig samen?"| Z["zonnebrand"]'
+  };
+  function cause(){const v=$('input[name="cause"]:checked').value;const [cls,t]=FB[v];
+    const fbx=$('#cause-fb');fbx.className='feedback show '+(cls==='ok'?'correct':'hint-box');fbx.innerHTML=`<strong>${cls==='ok'?'Sterk argument.':'Twijfelachtig.'}</strong> ${t}`;
+    drawMermaid($('#mmd-cause'),CODE[v]);}
+  $$('input[name="cause"]').forEach(i=>i.addEventListener('change',cause));cause();
+
+  /* scenariokaarten */
+  const cards=[
+    {c:'Leerlingen die elke dag ontbijten, halen gemiddeld betere punten.',a:'samen',u:'Enkel samenhang. Mogelijke verstorende variabelen: genoeg slaap, een vaste dagstructuur thuis. Om oorzaak aan te tonen heb je een experiment nodig.'},
+    {c:'Hoe meer brandweerlieden er bij een brand zijn, hoe groter de schade.',a:'samen',u:'Enkel samenhang. De grootte van de brand bepaalt zowel het aantal brandweerlieden als de schade.'},
+    {c:'In gemeenten met meer ooievaars worden meer baby\'s geboren.',a:'samen',u:'Enkel samenhang. Grotere, landelijke gemeenten hebben zowel meer ooievaars als meer inwoners en dus meer geboortes.'},
+    {c:'Een tuinder verdeelt 200 plantjes door loting in twee groepen. De groep met meststof groeit gemiddeld 8 cm meer.',a:'oorzaak',u:'Oorzaak is aannemelijk. Door de loting (randomisatie) verschillen de groepen alleen door toeval en de meststof. Dit is een gerandomiseerd experiment.'}
+  ];
+  $('#cards').innerHTML=cards.map((k,i)=>`<div class="question-block"><p class="question">${k.c}</p>
+    <div class="ctl"><button class="btn" data-card="${i}" data-a="oorzaak">Oorzaak en gevolg</button><button class="btn" data-card="${i}" data-a="samen">Enkel samenhang</button></div>
+    <div class="feedback" id="fb${i}"></div></div>`).join('');
+  $$('[data-card]').forEach(b=>b.addEventListener('click',()=>{const k=cards[+b.dataset.card];const ok=b.dataset.a===k.a;
+    const fb=$('#fb'+b.dataset.card);fb.className='feedback show '+(ok?'correct':'wrong');fb.innerHTML=`<strong>${ok?'Juist.':'Nog niet.'}</strong> ${k.u}`;
+    $$(`[data-card="${b.dataset.card}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));}));
+}
+
+/* ======================================================
+   06.16 Normale verdeling
+   ====================================================== */
+function initNormal(){
+  const r1=x=>Math.round(x*10)/10;
+  const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const GEN={
+    jongens:{unit:'cm',gen:()=>arr(300,()=>r1(S.norm(176,7)))},
+    appels:{unit:'g',gen:()=>arr(250,()=>r1(S.norm(185,18)))},
+    wacht:{unit:'min',gen:()=>arr(300,()=>r1(-3*Math.log(1-Math.random())))},
+    gemengd:{unit:'cm',gen:()=>arr(300,i=>r1(i%2?S.norm(178,6):S.norm(161,6)))}
+  };
+  const cache={};
+  const MODEL={1:0.6827,2:0.9545,3:0.9973};
+  const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+  const NL={key:'jongens',bins:14,k:1,board:null};
+  const el=$('#jxg-normal'),muR=$('#nl-mu'),sgR=$('#nl-sg');
+  function loadSet(){
+    if(!cache[NL.key])cache[NL.key]=GEN[NL.key].gen();
+    const d=NL.data=cache[NL.key];
+    NL.xbar=S.mean(d);NL.s=S.sd(d);NL.med=S.median(d);
+    NL.lo=Math.min(...d);NL.hi=Math.max(...d);NL.range=NL.hi-NL.lo;
+    NL.minS=NL.range/40;
+    NL.mu=NL.xbar+0.9*NL.s;NL.sigma=NL.s*0.6; /* bewust scheef: laat leerlingen passen */
+    muR.min=NL.lo;muR.max=NL.hi;muR.step=NL.range/300;sgR.min=NL.minS;sgR.max=NL.range/2;sgR.step=NL.range/600;
+    const u=GEN[NL.key].unit;
+    $('#nl-n').textContent=d.length;$('#nl-xbar').textContent=fmt(NL.xbar,2)+' '+u;$('#nl-s').textContent=fmt(NL.s,2)+' '+u;$('#nl-med').textContent=fmt(NL.med,2)+' '+u;
+    verdict();
+  }
+  function build(){
+    if(!window.JXG){el.innerHTML='<p class="err">JSXGraph kon niet laden.</p>';return;}
+    readColors();
+    if(NL.board)JXG.JSXGraph.freeBoard(NL.board);
+    const d=NL.data,nb=NL.bins,w=NL.range/nb||1;
+    const counts=new Array(nb).fill(0);d.forEach(x=>{counts[Math.min(nb-1,Math.floor((x-NL.lo)/w))]++;});
+    const dens=counts.map(c=>c/(d.length*w));
+    const peak=Math.max(...dens,pdf(NL.xbar,NL.xbar,NL.s));
+    const xmin=NL.lo-0.12*NL.range,xmax=NL.hi+0.12*NL.range,ymax=peak*1.3,ymin=-peak*0.26;
+    const bb=[xmin,ymax,xmax,ymin];NL.yh=-peak*0.15;
+    const b=JXG.JSXGraph.initBoard('jxg-normal',Object.assign({boundingbox:bb},JXOPT));b._bb=bb;
+    jxAxis(b,[0,0],[1,0],GEN[NL.key].unit,{position:'rt',offset:[-6,16],anchorX:'right'});
+    b.suspendUpdate();
+    dens.forEach((h,i)=>{const x0=NL.lo+i*w,x1=x0+w;
+      b.create('polygon',[[x0,0],[x1,0],[x1,h],[x0,h]],{fillColor:C.cold,fillOpacity:0.22,highlight:false,fixed:true,hasInnerPoints:false,
+        vertices:{visible:false,fixed:true},borders:{strokeColor:C.cold,strokeOpacity:0.55,strokeWidth:1,highlight:false,fixed:true}});});
+    const f=x=>pdf(x,NL.mu,NL.sigma);
+    const area=b.create('curve',[[],[]],{fillColor:C.marker,fillOpacity:0.45,strokeWidth:0,highlight:false});
+    area.updateDataArray=function(){const a=NL.mu-NL.k*NL.sigma,c=NL.mu+NL.k*NL.sigma,xs=[a],ys=[0];
+      for(let i=0;i<=90;i++){const x=a+(c-a)*i/90;xs.push(x);ys.push(f(x));}xs.push(c);ys.push(0);this.dataX=xs;this.dataY=ys;};
+    b.create('functiongraph',[f,xmin,xmax],{strokeColor:C.warm,strokeWidth:3,highlight:false});
+    const seg=(xf,dash)=>b.create('segment',[[xf,0],[()=>xf(),()=>f(xf())]],{strokeColor:C.ink,strokeWidth:1.5,dash,highlight:false,fixed:true,point1:{visible:false},point2:{visible:false}});
+    seg(()=>NL.mu,2);seg(()=>NL.mu-NL.sigma,1);seg(()=>NL.mu+NL.sigma,1);
+    [-1,1].forEach(s=>b.create('point',[()=>NL.mu+s*NL.sigma,()=>f(NL.mu+s*NL.sigma)],{name:'',withLabel:false,size:4,fillColor:C.surface,strokeColor:C.ink,strokeWidth:2,fixed:true,highlight:false}));
+    b.create('text',[()=>NL.mu+NL.sigma+0.015*NL.range,()=>f(NL.mu+NL.sigma),'buigpunt'],{fontSize:13,strokeColor:C.ink,anchorY:'bottom',fixed:true,highlight:false});
+    b.create('text',[()=>NL.mu,()=>f(NL.mu)*0.4,()=>'model: '+fmt(100*MODEL[NL.k],1)+'%'],{fontSize:14,strokeColor:'#ffffff',anchorX:'middle',fixed:true,highlight:false,cssStyle:'font-weight:700;background:#f59e0b;padding:2px 8px;border-radius:12px'});
+    b.unsuspendUpdate();
+    const hl=b.create('line',[[xmin,NL.yh],[xmax,NL.yh]],{visible:false,fixed:true});
+    const muH=b.create('glider',[NL.mu,NL.yh,hl],{name:'μ',size:8,fillColor:C.warm,strokeColor:C.surface,strokeWidth:2,highlight:false,showInfobox:false,
+      label:{offset:[-5,-18],strokeColor:C.ink,fontSize:15,highlight:false}});
+    const sgH=b.create('glider',[NL.mu+NL.sigma,NL.yh,hl],{name:'μ + σ',size:8,fillColor:C.teal,strokeColor:C.surface,strokeWidth:2,highlight:false,showInfobox:false,
+      label:{offset:[-14,-18],strokeColor:C.ink,fontSize:15,highlight:false}});
+    muH.on('drag',()=>{NL.mu=Math.min(Math.max(muH.X(),NL.lo),NL.hi);sgH.moveTo([NL.mu+NL.sigma,NL.yh]);sync(false);});
+    sgH.on('drag',()=>{NL.sigma=Math.min(Math.max(sgH.X()-NL.mu,NL.minS),NL.range/2);sync(false);});
+    muH.on('up',()=>sync(true));sgH.on('up',()=>sync(true));
+    NL.board=b;NL.muH=muH;NL.sgH=sgH;sync(true);
+  }
+  function sync(moveHandles){
+    if(moveHandles&&NL.board){NL.muH.moveTo([NL.mu,NL.yh]);NL.sgH.moveTo([NL.mu+NL.sigma,NL.yh]);}
+    const u=GEN[NL.key].unit;
+    muR.value=NL.mu;sgR.value=NL.sigma;
+    $('#nl-mu-out').textContent=fmt(NL.mu,1)+' '+u;$('#nl-sg-out').textContent=fmt(NL.sigma,2)+' '+u;
+    if(NL.board)NL.board.update();
+    table();
+  }
+  const within=(m,s,k)=>NL.data.filter(x=>x>=m-k*s&&x<=m+k*s).length/NL.data.length;
+  function table(){
+    const rows=[1,2,3].map(k=>`<tr${k===NL.k?' class="sel"':''}><td>μ ± ${k}σ</td><td>${pctf(within(NL.mu,NL.sigma,k))}</td><td>${fmt(100*MODEL[k],1)}%</td></tr>`).join('');
+    $('#nl-table').innerHTML=`<thead><tr><th>interval</th><th>data in interval</th><th>normaal model</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+  function verdict(){
+    const diffs=[1,2,3].map(k=>Math.abs(within(NL.xbar,NL.s,k)-MODEL[k])*100);
+    const md=Math.max(...diffs),skew=Math.abs(NL.xbar-NL.med)/NL.s;
+    let t;
+    if(md<3.5&&skew<0.12)t='<b>Het normale model past goed.</b> Met μ = x̄ en σ = s liggen de percentages dicht bij 68, 95 en 99,7, en gemiddelde en mediaan vallen bijna samen.';
+    else if(md<7&&skew<0.2)t='<b>Twijfelachtig.</b> Het model benadert de data ruwweg, maar sommige percentages wijken merkbaar af. Kijk goed naar de vorm van het histogram.';
+    else t='<b>Het normale model past niet.</b> '+(skew>=0.2?'Het gemiddelde ligt duidelijk naast de mediaan: de verdeling is scheef.':'De percentages wijken sterk af van 68, 95 en 99,7. Kijk of het histogram één top heeft.');
+    $('#nl-verdict').className='feedback show '+(md<3.5&&skew<0.12?'correct':(md<7&&skew<0.2?'hint-box':'wrong'));$('#nl-verdict').innerHTML=t+` <span class="note">(grootste afwijking: ${fmt(md,1)} procentpunt)</span>`;
+  }
+  $('#nl-set').addEventListener('change',()=>{NL.key=$('#nl-set').value;loadSet();build();});
+  muR.addEventListener('input',()=>{NL.mu=+muR.value;sync(true);});
+  sgR.addEventListener('input',()=>{NL.sigma=+sgR.value;sync(true);});
+  $('#nl-fit').addEventListener('click',()=>{NL.mu=NL.xbar;NL.sigma=NL.s;sync(true);});
+  $('#nl-k').addEventListener('change',()=>{NL.k=+$('#nl-k').value;sync(false);});
+  $('#nl-bins').addEventListener('input',()=>{NL.bins=+$('#nl-bins').value;$('#nl-bins-out').textContent=NL.bins;build();});
+  loadSet();build();jxResize(el,()=>NL.board);themeHooks.push(build);
+
+  drawMermaid($('#mmd-normal'),`flowchart TD
+  A["Teken een histogram van de data"] --> B{"Eén top en ongeveer symmetrisch?"}
+  B -- nee --> X["Normaal model niet gebruiken"]
+  B -- ja --> C{"x̄ ongeveer gelijk aan de mediaan?"}
+  C -- nee --> X
+  C -- ja --> D["Kies μ = x̄ en σ = s"]
+  D --> E{"Ongeveer 68%, 95% en 99,7% in μ ± σ, μ ± 2σ en μ ± 3σ?"}
+  E -- nee --> X
+  E -- ja --> F["Normaal model is bruikbaar"]
+  classDef ok fill:#d6f2e0,stroke:#1f7a3d,color:#17213a
+  classDef no fill:#fbdcd9,stroke:#b3261e,color:#17213a
+  class F ok
+  class X no`);
+}
+
+/* ---------- nav highlight ---------- */
+function initNav(){
+  const links=$$('.goalnav a');
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+  $$('section.goal').forEach(s=>io.observe(s));
+}
+
+/* ---------- start ---------- */
+(async function(){
+  readColors();mermaidInit();initNav();
+  safe(initEventUI);safe(initThree,$('#three-box'));safe(initFreq,$('#p5-freq'));
+  evChanged();
+  safe(initKruistabel,$('#mmd-kt'));safe(initVaas,$('#mmd-vaas'));
+  await loadFermat();
+  safe(initSteekproef,$('#p5-sample'));safe(initSamenhang,$('#jxg-scatter'));safe(initNormal,$('#jxg-normal'));
+  let tt;matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{clearTimeout(tt);tt=setTimeout(()=>{readColors();themeHooks.forEach(f=>safe(f));if(sim.p5)sim.p5.redraw();},60);});
+  new MutationObserver(()=>{readColors();themeHooks.forEach(f=>safe(f));}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verloop van een derdegraadsfunctie</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraph.css">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #d1d5db;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--dark);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fafafa;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 8px 0; font-size: 2.2em; line-height: 1.2; }
+  header .subtitle { font-size: 1.05em; opacity: 0.95; margin: 4px 0; }
+  header .warning {
+    background: rgba(255,255,255,0.2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 0.9em;
+    font-style: italic;
+  }
+
+  /* ===== SECTIES ===== */
+  section {
+    background: white;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--secondary);
+  }
+  section h2 {
+    color: var(--primary);
+    border-bottom: 2px solid var(--light);
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  section h3 { color: var(--secondary); margin-top: 25px; }
+  @media (max-width: 600px) { section { padding: 20px 16px; } header { padding: 22px; } header h1 { font-size: 1.7em; } }
+
+  /* ===== LEERDOELEN-LIJST ===== */
+  .goal-list { list-style: none; padding: 0; }
+  .goal-list li {
+    background: var(--light);
+    margin: 10px 0;
+    padding: 12px 15px;
+    border-left: 4px solid var(--success);
+    border-radius: 4px;
+  }
+  .goal-list li strong { color: var(--primary); }
+
+  /* ===== VISUALISATIE ===== */
+  .visualization {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+  }
+  .visualization h4 { margin-top: 0; color: var(--primary); }
+  .formule {
+    font-size: 1.6em; font-weight: 700; color: var(--primary);
+    margin: 4px 0 12px; font-variant-numeric: tabular-nums;
+  }
+  #jxgbox {
+    width: 100%; aspect-ratio: 16 / 10; max-height: 70vh;
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+  .controls {
+    background: var(--light);
+    padding: 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+  }
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  .controls label.check { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; }
+  .controls input[type="range"] { width: 150px; accent-color: var(--secondary); }
+  .controls output { font-weight: 700; color: var(--primary); }
+  .streep { display: inline-block; width: 24px; height: 0; }
+  .instructions {
+    background: #dbeafe;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--secondary);
+  }
+
+  /* ===== KNOPPEN ===== */
+  .btn {
+    background: var(--secondary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin: 5px 5px 5px 0;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--primary); }
+  .btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btn.update-btn { background: var(--primary); }
+  .btn.update-btn:hover { background: var(--secondary); }
+
+  /* ===== FEEDBACK ===== */
+  .feedback { margin-top: 10px; padding: 10px; border-radius: 4px; }
+  .feedback.wrong { background: #fee2e2; color: #991b1b; }
+  .hidden { display: none !important; }
+
+  /* ===== KENMERKENDE PUNTEN ===== */
+  .kenmerken { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kenmerk { background: var(--light); padding: 12px 15px; border-radius: 4px; border-left: 4px solid var(--border); }
+  .kenmerk strong { display: block; color: var(--primary); }
+  .kenmerk span { font-variant-numeric: tabular-nums; }
+  .kenmerk.k-max { border-left-color: var(--danger); }
+  .kenmerk.k-min { border-left-color: var(--success); }
+  .kenmerk.k-buig { border-left-color: var(--primary); }
+
+  /* ===== TABELLEN ===== */
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 15px 0; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid var(--border); padding: 10px; text-align: center; white-space: nowrap; }
+  th { background: var(--light); color: var(--primary); text-align: left; font-style: italic; }
+  td.punt { background: #dbeafe; font-weight: 700; }
+  .pijl { font-size: 1.35em; line-height: 1; }
+  .hol, .etiket { display: block; font-size: 0.8em; color: #6b7280; font-weight: 400; }
+
+  /* ===== MISCONCEPTIES ===== */
+  .misconception {
+    background: #fef3c7;
+    border-left: 5px solid var(--accent);
+    padding: 15px 20px;
+    margin: 15px 0;
+    border-radius: 6px;
+  }
+  .misconception h4 { color: #92400e; margin-top: 0; }
+  .misconception .fix {
+    background: #d1fae5;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+    border-left: 3px solid var(--success);
+  }
+
+  /* ===== EXIT-TICKET ===== */
+  .exit-ticket {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-left: 5px solid var(--accent);
+    padding: 20px 25px;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  .exit-ticket h3 { color: #92400e; margin-top: 0; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #6b7280;
+    font-size: 0.9em;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+  footer a { color: var(--secondary); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ===== ICOONTJES (via CSS ::before) ===== */
+  header h1::before { content: "📐 "; }
+  header .warning::before { content: "⚠️ "; }
+  #leerdoelen h2::before { content: "🎯 "; }
+  #deel1 h2::before { content: "📚 "; }
+  #deel2 h2::before { content: "📚 "; }
+  #misconcepties h2::before { content: "⚠️ "; }
+  #exit h2::before { content: "🎯 "; }
+  .visualization h4::before { content: "🔍 "; }
+  .btn.update-btn::before { content: "🔄 "; }
+  .feedback.wrong::before { content: "❌ "; }
+  .note-rationale::before { content: "💡 "; }
+  .note-context::before { content: "📎 "; }
+  .note-warning::before { content: "⚠️ "; }
+
+  @media print {
+    header { background: var(--primary); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section { break-inside: avoid; box-shadow: none; }
+    .controls, .btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Verloop van een derdegraadsfunctie</h1>
+  <p class="subtitle">Extrema en buigpunt van f(x) = ax³ + bx² + cx + d, interactief met JSXGraph</p>
+  <p class="warning">Gemaakt met AI. Controleer altijd alle antwoorden op mogelijke fouten.</p>
+</header>
+
+<section id="leerdoelen">
+  <h2>Leerdoelen</h2>
+  <ul class="goal-list">
+    <li><strong>Leerdoel 1:</strong> de leerling bepaalt de extrema van een derdegraadsfunctie met de eerste afgeleide.</li>
+    <li><strong>Leerdoel 2:</strong> de leerling bepaalt het buigpunt met de tweede afgeleide.</li>
+    <li><strong>Leerdoel 3:</strong> de leerling stelt een volledig tekenschema op en leest er het verloop van de grafiek uit af.</li>
+  </ul>
+</section>
+
+<section id="deel1">
+  <h2>Deel 1: Grafiek verkennen</h2>
+
+  <div class="instructions">
+    <strong>Werkwijze:</strong> verschuif de coëfficiënten a, b, c en d en kijk hoe het maximum, het minimum en het buigpunt meebewegen. Sleep in de grafiek om te verschuiven en scrol om te zoomen.
+  </div>
+
+  <div class="visualization">
+    <h4>Grafiek van f</h4>
+    <div class="formule" id="formule">f(x) = x³ − 3x + 1</div>
+    <div id="jxgbox" class="jxgbox"></div>
+
+    <div class="controls">
+      <label for="sa">a = <output id="oa">1</output><input id="sa" type="range" min="-3" max="3" step="0.5" value="1"></label>
+      <label for="sb">b = <output id="ob">0</output><input id="sb" type="range" min="-6" max="6" step="0.5" value="0"></label>
+      <label for="sc">c = <output id="oc">−3</output><input id="sc" type="range" min="-12" max="12" step="0.5" value="-3"></label>
+      <label for="sd">d = <output id="od">1</output><input id="sd" type="range" min="-10" max="10" step="0.5" value="1"></label>
+    </div>
+    <div class="feedback wrong hidden" id="waarschuwing">Met a = 0 is dit geen derdegraadsfunctie meer. Kies een andere waarde voor a.</div>
+
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="toonFp"> <span class="streep" style="border-top:3px dashed #f59e0b"></span> f′</label>
+      <label class="check"><input type="checkbox" id="toonFpp"> <span class="streep" style="border-top:3px dotted #1f2937"></span> f″</label>
+      <label class="check"><input type="checkbox" id="toonRaak" checked> <span class="streep" style="border-top:2px solid #6b7280"></span> buigraaklijn</label>
+      <label class="check"><input type="checkbox" id="toonProj" checked> <span class="streep" style="border-top:1px dashed #6b7280"></span> hulplijnen</label>
+    </div>
+
+    <div>
+      <button class="btn" data-preset="1,0,-3,1">Twee extrema</button>
+      <button class="btn" data-preset="-1,0,3,0">a negatief</button>
+      <button class="btn" data-preset="1,0,0,0">Terraspunt</button>
+      <button class="btn" data-preset="1,0,1,0">Geen extrema</button>
+      <button class="btn" data-preset="1,-3,-9,5">Grote waarden</button>
+      <button class="btn update-btn" id="passend">Venster passend maken</button>
+    </div>
+  </div>
+
+  <h3>Kenmerkende punten</h3>
+  <div class="kenmerken" id="kenmerken"></div>
+
+  <h3>Tekenschema</h3>
+  <div class="table-wrap"><table id="schema"></table></div>
+
+  <h3>Berekening</h3>
+  <div id="berekening"></div>
+</section>
+
+<section id="deel2">
+  <h2>Deel 2: Zo vind je extrema en buigpunten</h2>
+  <p class="note-context"><strong>Aansluiting bij voorkennis:</strong> de afgeleide van een derdegraadsfunctie is een tweedegraadsfunctie. Wat je weet over de discriminant van een vierkantsvergelijking gebruik je hier opnieuw.</p>
+
+  <h3>Extrema</h3>
+  <p>De extrema liggen waar de eerste afgeleide f′(x) nul wordt én van teken wisselt. De discriminant van f′ bepaalt hoeveel extrema er zijn: twee als D &gt; 0, geen als D ≤ 0. Wisselt f′ van + naar −, dan stijgt de grafiek eerst en daalt ze daarna: een maximum. Wisselt f′ van − naar +, dan is het een minimum.</p>
+
+  <h3>Buigpunt</h3>
+  <p>Het buigpunt ligt waar de tweede afgeleide f″(x) nul wordt en van teken wisselt. Daar gaat de grafiek over van hol naar bol of omgekeerd. Elke derdegraadsfunctie heeft precies één buigpunt, bij x = −b / (3a).</p>
+  <p class="note-rationale"><em>Het buigpunt ligt altijd precies midden tussen de twee extrema (als die er zijn). Controleer dit met de schuifregelaars.</em></p>
+</section>
+
+<section id="misconcepties">
+  <h2>Misconcepties</h2>
+  <div class="misconception">
+    <h4>Misconceptie: f′(x) = 0 betekent altijd een extremum</h4>
+    <p>Leerlingen denken dat elke nulwaarde van de eerste afgeleide een maximum of minimum oplevert.</p>
+    <div class="fix">
+      <strong>Correctie:</strong> er is pas een extremum als f′ ook van teken wisselt. Bij f(x) = x³ is f′(0) = 0, maar f′ blijft positief: je krijgt een terraspunt. Probeer het met de knop "Terraspunt".
+    </div>
+  </div>
+  <div class="misconception">
+    <h4>Misconceptie: het buigpunt is het punt waar de grafiek de x-as snijdt</h4>
+    <p>Omdat bij f(x) = x³ het buigpunt in de oorsprong ligt, denken leerlingen dat dit altijd zo is.</p>
+    <div class="fix">
+      <strong>Correctie:</strong> het buigpunt hangt af van f″, niet van de nulwaarden van f. Verander d en kijk hoe het buigpunt omhoog of omlaag schuift.
+    </div>
+  </div>
+</section>
+
+<section id="exit">
+  <h2>Exit-ticket</h2>
+  <div class="exit-ticket">
+    <h3>Reflectievraag</h3>
+    <p>Welke voorwaarde op a, b en c zorgt ervoor dat een derdegraadsfunctie géén extrema heeft? Leg uit met de discriminant van f′ en controleer je antwoord met de grafiek.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.8.0/distrib/jsxgraphcore.js"></script>
+<script>
+(function () {
+  var KLEUR = { f: "#3b82f6", fp: "#f59e0b", fpp: "#1f2937", max: "#ef4444", min: "#10b981", buig: "#1e3a8a", hulp: "#6b7280" };
+  var S = { a: 1, b: 0, c: -3, d: 1, geldig: true, extr: [], xb: 0, D: 0 };
+  var EPS = 1e-9;
+
+  function F(x)   { return ((S.a * x + S.b) * x + S.c) * x + S.d; }
+  function Fp(x)  { return (3 * S.a * x + 2 * S.b) * x + S.c; }
+  function Fpp(x) { return 6 * S.a * x + 2 * S.b; }
+
+  function fmt(n) {
+    var v = Math.round(n * 100) / 100;
+    if (Math.abs(v) < 1e-12) v = 0;
+    return String(v).replace(".", ",").replace("-", "−");
+  }
+  function coord(x, y) { return "(" + fmt(x) + " ; " + fmt(y) + ")"; }
+
+  var MACHT = ["", "x", "x²", "x³"];
+  function veelterm(coefs, machten) {
+    var s = "";
+    for (var i = 0; i < coefs.length; i++) {
+      var c = coefs[i], m = machten[i];
+      if (Math.abs(c) < EPS) continue;
+      var abs = Math.abs(c);
+      var deel = (abs === 1 && m > 0 ? "" : fmt(abs)) + MACHT[m];
+      if (s === "") s = (c < 0 ? "−" : "") + deel;
+      else s += (c < 0 ? " − " : " + ") + deel;
+    }
+    return s === "" ? "0" : s;
+  }
+
+  var board = JXG.JSXGraph.initBoard("jxgbox", {
+    boundingbox: [-4, 5, 4, -4], axis: true, showCopyright: false, showNavigation: true,
+    keepaspectratio: false, pan: { enabled: true, needShift: false }, zoom: { wheel: true, needShift: false },
+    defaultAxes: { x: { ticks: { minorTicks: 0 } }, y: { ticks: { minorTicks: 0 } } }
+  });
+
+  var grafF   = board.create("functiongraph", [F],   { strokeColor: KLEUR.f, strokeWidth: 3.5, highlight: false });
+  var grafFp  = board.create("functiongraph", [Fp],  { strokeColor: KLEUR.fp, strokeWidth: 2, dash: 2, visible: false, highlight: false });
+  var grafFpp = board.create("functiongraph", [Fpp], { strokeColor: KLEUR.fpp, strokeWidth: 2, dash: 1, visible: false, highlight: false });
+  var raak    = board.create("functiongraph", [function (x) { return F(S.xb) + Fp(S.xb) * (x - S.xb); }],
+                             { strokeColor: KLEUR.hulp, strokeWidth: 1.5, highlight: false });
+
+  function maakPunt(kleur, getX, anchorY, tekst) {
+    var p = board.create("point", [getX, function () { return F(getX()); }],
+      { name: "", size: 5, fillColor: kleur, strokeColor: "#fff", strokeWidth: 2, highlight: false, showInfobox: false });
+    var t = board.create("text", [getX, function () { return F(getX()); }, tekst],
+      { anchorX: "middle", anchorY: anchorY, fontSize: 14, highlight: false, fixed: true,
+        cssStyle: "padding:8px 6px; font-weight:700; color:" + kleur + "; font-family:'Segoe UI',Tahoma,sans-serif; white-space:nowrap" });
+    var hx = board.create("segment", [p, [getX, 0]], { strokeColor: KLEUR.hulp, dash: 2, strokeWidth: 1, highlight: false });
+    var hy = board.create("segment", [p, [0, function () { return F(getX()); }]], { strokeColor: KLEUR.hulp, dash: 2, strokeWidth: 1, highlight: false });
+    return { p: p, t: t, hulp: [hx, hy] };
+  }
+
+  var PMax  = maakPunt(KLEUR.max,  function () { return S.maxX; }, "bottom", function () { return "max " + coord(S.maxX, F(S.maxX)); });
+  var PMin  = maakPunt(KLEUR.min,  function () { return S.minX; }, "top",    function () { return "min " + coord(S.minX, F(S.minX)); });
+  var PBuig = maakPunt(KLEUR.buig, function () { return S.xb; },   "top",    function () { return "buigpunt " + coord(S.xb, F(S.xb)); });
+
+  function zichtbaar(obj, aan) {
+    obj.p.setAttribute({ visible: aan });
+    obj.t.setAttribute({ visible: aan });
+    var proj = aan && document.getElementById("toonProj").checked;
+    obj.hulp.forEach(function (h) { h.setAttribute({ visible: proj }); });
+  }
+
+  function analyse() {
+    S.geldig = Math.abs(S.a) > EPS;
+    S.extr = []; S.maxX = NaN; S.minX = NaN;
+    if (!S.geldig) return;
+    S.xb = -S.b / (3 * S.a);
+    S.D = 4 * S.b * S.b - 12 * S.a * S.c;
+    if (Math.abs(S.D) < EPS) S.D = 0;
+    if (S.D > 0) {
+      var r = Math.sqrt(S.D);
+      var x1 = (-2 * S.b - r) / (6 * S.a), x2 = (-2 * S.b + r) / (6 * S.a);
+      S.extr = [Math.min(x1, x2), Math.max(x1, x2)];
+      S.extr.forEach(function (x) { if (Fpp(x) < 0) S.maxX = x; else S.minX = x; });
+    }
+  }
+
+  function teken(v) { return Math.abs(v) < 1e-7 ? "0" : (v > 0 ? "+" : "−"); }
+
+  function schema() {
+    var tbl = document.getElementById("schema");
+    if (!S.geldig) { tbl.innerHTML = "<tr><td>Geen derdegraadsfunctie (a = 0).</td></tr>"; return; }
+    var pts = S.extr.concat([S.xb]).sort(function (p, q) { return p - q; });
+    pts = pts.filter(function (x, i) { return i === 0 || Math.abs(x - pts[i - 1]) > 1e-7; });
+
+    var kol = [];
+    for (var i = 0; i <= pts.length; i++) {
+      var links = i === 0 ? pts[0] - 1 : pts[i - 1];
+      var rechts = i === pts.length ? pts[pts.length - 1] + 1 : pts[i];
+      kol.push({ type: "int", x: (links + rechts) / 2 });
+      if (i < pts.length) kol.push({ type: "punt", x: pts[i] });
+    }
+
+    var rx = "<tr><th>x</th>", r1 = "<tr><th>f′(x)</th>", r2 = "<tr><th>f″(x)</th>", rf = "<tr><th>f(x)</th>";
+    kol.forEach(function (k) {
+      var cls = k.type === "punt" ? ' class="punt"' : "";
+      var d1 = Fp(k.x), d2 = Fpp(k.x);
+      rx += "<td" + cls + ">" + (k.type === "punt" ? fmt(k.x) : "") + "</td>";
+      r1 += "<td" + cls + ">" + teken(d1) + "</td>";
+      r2 += "<td" + cls + ">" + teken(d2) + "</td>";
+      if (k.type === "int") {
+        rf += '<td><span class="pijl">' + (d1 > 0 ? "↗" : "↘") + '</span><span class="hol">' + (d2 > 0 ? "hol ∪" : "bol ∩") + "</span></td>";
+      } else {
+        var et;
+        if (Math.abs(d2) < 1e-7) et = Math.abs(d1) < 1e-7 ? "terraspunt" : "buigpunt";
+        else et = d2 < 0 ? "maximum" : "minimum";
+        rf += '<td class="punt">' + fmt(F(k.x)) + '<span class="etiket">' + et + "</span></td>";
+      }
+    });
+    tbl.innerHTML = rx + "</tr>" + r1 + "</tr>" + r2 + "</tr>" + rf + "</tr>";
+  }
+
+  function kenmerken() {
+    var box = document.getElementById("kenmerken");
+    if (!S.geldig) { box.innerHTML = ""; return; }
+    var h = "";
+    if (!isNaN(S.maxX)) h += '<div class="kenmerk k-max"><strong>Maximum</strong><span>' + coord(S.maxX, F(S.maxX)) + "</span></div>";
+    if (!isNaN(S.minX)) h += '<div class="kenmerk k-min"><strong>Minimum</strong><span>' + coord(S.minX, F(S.minX)) + "</span></div>";
+    var terras = S.D === 0;
+    h += '<div class="kenmerk k-buig"><strong>' + (terras ? "Terraspunt (buigpunt met horizontale raaklijn)" : "Buigpunt") +
+         "</strong><span>" + coord(S.xb, F(S.xb)) + "</span></div>";
+    if (S.extr.length === 0) h += '<div class="kenmerk"><strong>Extrema</strong><span>geen, want D ' + (S.D === 0 ? "= 0" : "&lt; 0") + "</span></div>";
+    box.innerHTML = h;
+  }
+
+  function berekening() {
+    var box = document.getElementById("berekening");
+    if (!S.geldig) { box.innerHTML = ""; return; }
+    var a = S.a, b = S.b, c = S.c;
+    var h = "<p>f′(x) = <strong>" + veelterm([3 * a, 2 * b, c], [2, 1, 0]) + "</strong></p>";
+    h += "<p>f″(x) = <strong>" + veelterm([6 * a, 2 * b], [1, 0]) + "</strong></p>";
+    h += "<p>Discriminant van f′: D = (" + fmt(2 * b) + ")² − 4 · " + fmt(3 * a) + " · " + fmt(c) + " = <strong>" + fmt(S.D) + "</strong>";
+    if (S.D > 0) h += ", dus f′ heeft twee nulwaarden: x = " + fmt(S.extr[0]) + " en x = " + fmt(S.extr[1]) + ".</p>";
+    else if (S.D === 0) h += ", dus f′ heeft één dubbele nulwaarde zonder tekenwissel: geen extrema.</p>";
+    else h += ", dus f′ heeft geen nulwaarden: geen extrema.</p>";
+    h += "<p>f″(x) = 0 geeft x = −b / (3a) = <strong>" + fmt(S.xb) + "</strong>, en f(" + fmt(S.xb) + ") = " + fmt(F(S.xb)) + ".</p>";
+    box.innerHTML = h;
+  }
+
+  function formule() {
+    document.getElementById("formule").textContent = "f(x) = " + veelterm([S.a, S.b, S.c, S.d], [3, 2, 1, 0]);
+  }
+
+  function bijwerken() {
+    analyse();
+    document.getElementById("waarschuwing").classList.toggle("hidden", S.geldig);
+    grafFp.setAttribute({ visible: document.getElementById("toonFp").checked });
+    grafFpp.setAttribute({ visible: document.getElementById("toonFpp").checked });
+    raak.setAttribute({ visible: S.geldig && document.getElementById("toonRaak").checked });
+    zichtbaar(PMax, S.geldig && !isNaN(S.maxX));
+    zichtbaar(PMin, S.geldig && !isNaN(S.minX));
+    zichtbaar(PBuig, S.geldig);
+    board.update();
+    formule(); schema(); kenmerken(); berekening();
+  }
+
+  function passend() {
+    if (!S.geldig) return;
+    var xs = S.extr.concat([S.xb]);
+    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+    var mid = (xmin + xmax) / 2, half = Math.max((xmax - xmin) / 2 * 1.8, 2.5);
+    var keyYs = xs.map(F).concat([0]);
+    var ylo = Math.min.apply(null, keyYs), yhi = Math.max.apply(null, keyYs);
+    var span = Math.max(yhi - ylo, 2);
+    board.setBoundingBox([mid - half, yhi + span * 0.45, mid + half, ylo - span * 0.45], false);
+  }
+
+  ["a", "b", "c", "d"].forEach(function (k) {
+    var s = document.getElementById("s" + k), o = document.getElementById("o" + k);
+    s.addEventListener("input", function () {
+      S[k] = parseFloat(s.value);
+      o.textContent = fmt(S[k]);
+      bijwerken();
+    });
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-preset").split(",").map(parseFloat);
+      ["a", "b", "c", "d"].forEach(function (k, i) {
+        S[k] = v[i];
+        document.getElementById("s" + k).value = v[i];
+        document.getElementById("o" + k).textContent = fmt(v[i]);
+      });
+      bijwerken();
+      passend();
+    });
+  });
+
+  document.getElementById("passend").addEventListener("click", passend);
+  ["toonFp", "toonFpp", "toonRaak", "toonProj"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", bijwerken);
+  });
+
+  bijwerken();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Combinatieleer: tenues van een voetbalploeg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbfbf8;
+    --ink: #1d2b3a;
+    --soft: #5a6878;
+    --line: #d9dde3;
+    --rood: #d6392f;
+    --geel: #f2c230;
+    --groen: #2e8b4a;
+    --panel: #ffffff;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #16202b; --ink: #eef1f5; --soft: #a7b3c1; --line: #2f3d4c; --panel: #1d2935;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #16202b; --ink: #eef1f5; --soft: #a7b3c1; --line: #2f3d4c; --panel: #1d2935;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  main { max-width: 52rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  .prose { max-width: 40rem; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 1rem; }
+  h2 { font-size: 1.4rem; margin: 3rem 0 0.75rem; }
+  p { margin: 0 0 1rem; }
+  .opgave {
+    border-left: 4px solid var(--groen);
+    padding: 0.25rem 0 0.25rem 1rem;
+    margin: 1.5rem 0;
+  }
+  .opgave ul { margin: 0.5rem 0; padding-left: 1.25rem; }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+  th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; }
+  td.num { font-weight: 700; text-align: right; }
+  .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: -0.05em; margin-right: 0.2em; border: 1px solid rgba(0,0,0,.25); }
+  .r { background: var(--rood); } .g { background: var(--geel); } .n { background: var(--groen); }
+
+  .product {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem;
+    font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 700; margin: 1.5rem 0 0.5rem;
+  }
+  .product span.op { color: var(--soft); font-weight: 400; }
+
+  .diagram {
+    overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+  .diagram pre.mermaid { margin: 0; min-width: 34rem; background: transparent; }
+  .fallback { color: var(--soft); font-size: 0.95rem; }
+
+  /* De 18 tenues */
+  .tenues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 1.25rem 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .tenue { text-align: center; font-size: 0.85rem; color: var(--soft); }
+  .tenue svg { width: 3.4rem; height: auto; display: block; margin: 0 auto 0.3rem; }
+  .tenue b { color: var(--ink); display: block; font-size: 0.95rem; }
+  .groep-truitje { grid-column: 1 / -1; font-weight: 700; margin-top: 0.5rem; border-bottom: 1px solid var(--line); padding-bottom: 0.25rem; }
+  .groep-truitje:first-child { margin-top: 0; }
+
+  @media print {
+    .diagram { border: none; padding: 0; }
+    h2 { break-after: avoid; }
+    .tenues { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="prose">
+    <h1>Hoeveel tenues kan een voetbalploeg samenstellen?</h1>
+
+    <div class="opgave">
+      <p><strong>Opgave.</strong> Voor het aankleden van een voetbalploeg kan er gekozen worden uit:</p>
+      <ul>
+        <li>rood, geel of groen voor de truitjes;</li>
+        <li>rood of geel voor de broek;</li>
+        <li>rood, geel of groen voor de kousen.</li>
+      </ul>
+      <p>Hoeveel verschillende tenues kunnen er worden samengesteld?</p>
+    </div>
+
+    <h2>Beslissingsboom</h2>
+    <p>Een tenue stel je samen in drie opeenvolgende keuzes. Bij elke stap vertakt de boom verder.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Stap</th><th>Keuze</th><th>Mogelijkheden</th><th style="text-align:right">Aantal</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Truitje</td><td><span class="dot r"></span>rood, <span class="dot g"></span>geel, <span class="dot n"></span>groen</td><td class="num">3</td></tr>
+        <tr><td>2</td><td>Broek</td><td><span class="dot r"></span>rood, <span class="dot g"></span>geel</td><td class="num">2</td></tr>
+        <tr><td>3</td><td>Kousen</td><td><span class="dot r"></span>rood, <span class="dot g"></span>geel, <span class="dot n"></span>groen</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose">
+    <p style="margin-top:1.25rem">De keuzes zijn onafhankelijk van elkaar: de kleur van het truitje verandert niets aan de mogelijke kleuren voor de broek of de kousen. Daarom mag je de <strong>productregel</strong> gebruiken.</p>
+    <div class="product" aria-label="3 maal 2 maal 3 is 18">
+      <span>3</span><span class="op">×</span><span>2</span><span class="op">×</span><span>3</span><span class="op">=</span><span>18</span>
+    </div>
+    <p><strong>Antwoord: er kunnen 18 verschillende tenues worden samengesteld.</strong></p>
+
+    <h2>Boomdiagram</h2>
+    <p>Elk pad van links (start) naar rechts (eindblad) is precies één tenue.</p>
+  </div>
+
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  S((Tenue))
+
+  S --> T1[Truitje rood]
+  S --> T2[Truitje geel]
+  S --> T3[Truitje groen]
+
+  T1 --> B11[Broek rood]
+  T1 --> B12[Broek geel]
+  T2 --> B21[Broek rood]
+  T2 --> B22[Broek geel]
+  T3 --> B31[Broek rood]
+  T3 --> B32[Broek geel]
+
+  B11 --> K1["Kousen rood (1)"]
+  B11 --> K2["Kousen geel (2)"]
+  B11 --> K3["Kousen groen (3)"]
+  B12 --> K4["Kousen rood (4)"]
+  B12 --> K5["Kousen geel (5)"]
+  B12 --> K6["Kousen groen (6)"]
+  B21 --> K7["Kousen rood (7)"]
+  B21 --> K8["Kousen geel (8)"]
+  B21 --> K9["Kousen groen (9)"]
+  B22 --> K10["Kousen rood (10)"]
+  B22 --> K11["Kousen geel (11)"]
+  B22 --> K12["Kousen groen (12)"]
+  B31 --> K13["Kousen rood (13)"]
+  B31 --> K14["Kousen geel (14)"]
+  B31 --> K15["Kousen groen (15)"]
+  B32 --> K16["Kousen rood (16)"]
+  B32 --> K17["Kousen geel (17)"]
+  B32 --> K18["Kousen groen (18)"]
+
+  classDef rood fill:#d6392f,stroke:#922b21,color:#fff
+  classDef geel fill:#f2c230,stroke:#b7950b,color:#000
+  classDef groen fill:#2e8b4a,stroke:#1e6b36,color:#fff
+
+  class T1,B11,B21,B31,K1,K4,K7,K10,K13,K16 rood
+  class T2,B12,B22,B32,K2,K5,K8,K11,K14,K17 geel
+  class T3,K3,K6,K9,K12,K15,K18 groen
+</pre>
+    <p class="fallback" id="fallback" hidden>Het boomdiagram kon niet getekend worden. Open deze pagina met een internetverbinding, dan wordt de Mermaid-bibliotheek geladen.</p>
+  </div>
+
+  <div class="prose">
+    <p style="margin-top:1rem">Je ziet de productregel ook in de vorm van de boom. Er zijn 3 takken voor het truitje. Elk daarvan splitst in 2 voor de broek (samen 6 takken). Elk van die 6 splitst opnieuw in 3 voor de kousen: 18 eindbladen.</p>
+
+    <h2>Alle 18 tenues op een rij</h2>
+    <p>Dezelfde nummering als in het boomdiagram.</p>
+  </div>
+
+  <div class="tenues" id="tenues"></div>
+</main>
+
+<script>
+  // Overzicht van de 18 tenues opbouwen
+  (function () {
+    var kleuren = [
+      { naam: "rood", hex: "#d6392f" },
+      { naam: "geel", hex: "#f2c230" },
+      { naam: "groen", hex: "#2e8b4a" }
+    ];
+    var broeken = kleuren.slice(0, 2);
+    var box = document.getElementById("tenues");
+    var nr = 0;
+
+    function figuur(t, b, k) {
+      return '<svg viewBox="0 0 60 92" aria-hidden="true">' +
+        '<path d="M14 4 L24 4 Q30 10 36 4 L46 4 L58 16 L50 24 L46 20 L46 44 L14 44 L14 20 L10 24 L2 16 Z" fill="' + t.hex + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' +
+        '<path d="M14 46 L46 46 L46 62 L32 62 L30 56 L28 62 L14 62 Z" fill="' + b.hex + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' +
+        '<rect x="16" y="66" width="10" height="22" rx="2" fill="' + k.hex + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' +
+        '<rect x="34" y="66" width="10" height="22" rx="2" fill="' + k.hex + '" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>' +
+        '</svg>';
+    }
+
+    var html = "";
+    kleuren.forEach(function (t) {
+      html += '<div class="groep-truitje">Truitje ' + t.naam + '</div>';
+      broeken.forEach(function (b) {
+        kleuren.forEach(function (k) {
+          nr++;
+          html += '<div class="tenue">' + figuur(t, b, k) +
+            '<b>' + nr + '</b>' + t.naam + ' / ' + b.naam + ' / ' + k.naam + '</div>';
+        });
+      });
+    });
+    box.innerHTML = html;
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  try {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default", flowchart: { useMaxWidth: false } });
+  } catch (e) {
+    document.getElementById("fallback").hidden = false;
+  }
+</script>
+</body>
+</html>
