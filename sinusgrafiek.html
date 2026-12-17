@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Van eenheidscirkel naar sinusgrafiek</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#16213a;--muted:#5a6478;--line:#c9cfdb;--blue:#1f5fbf;--red:#d1342f;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#12161f;--ink:#e8ebf2;--muted:#9aa4b8;--line:#3a4358;--blue:#6aa3ff;--red:#ff6b64;--card:#1a2030}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,"Iowan Old Style",serif}
+main{max-width:760px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .75rem;font-weight:600}
+p{margin:0 0 1rem;max-width:62ch}
+.lead{color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1.75rem 0}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:15px/1.4 system-ui,sans-serif}
+.controls input{flex:1;min-width:140px;accent-color:var(--blue)}
+button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#out{font-weight:600;min-width:11.5em;text-align:right;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;margin-top:.5rem}
+svg text{font:12px system-ui,sans-serif;fill:var(--muted)}
+ol{padding-left:1.25rem;max-width:62ch}
+li{margin-bottom:.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Van eenheidscirkel naar sinusgrafiek</h1>
+<p class="lead">Een punt draait met constante snelheid over een cirkel met straal 1. Houd alleen de hoogte van dat punt bij en je krijgt de sinusgrafiek.</p>
+
+<div class="panel">
+<div class="controls">
+<button id="play" aria-label="Afspelen of pauzeren">Afspelen</button>
+<label for="ang">Hoek θ</label>
+<input type="range" id="ang" min="0" max="360" value="50" step="1">
+<span id="out"></span>
+</div>
+<svg viewBox="0 0 680 300" role="img" aria-label="Eenheidscirkel en sinusgrafiek">
+<line x1="20" y1="150" x2="200" y2="150" stroke="var(--line)"/>
+<line x1="110" y1="40" x2="110" y2="260" stroke="var(--line)"/>
+<circle cx="110" cy="150" r="80" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<line x1="250" y1="150" x2="650" y2="150" stroke="var(--line)"/>
+<line x1="260" y1="60" x2="260" y2="240" stroke="var(--line)"/>
+<g stroke="var(--line)"><line x1="355" y1="145" x2="355" y2="155"/><line x1="450" y1="145" x2="450" y2="155"/><line x1="545" y1="145" x2="545" y2="155"/><line x1="640" y1="145" x2="640" y2="155"/></g>
+<text x="355" y="172" text-anchor="middle">90°</text>
+<text x="450" y="172" text-anchor="middle">180°</text>
+<text x="545" y="172" text-anchor="middle">270°</text>
+<text x="640" y="172" text-anchor="middle">360°</text>
+<text x="248" y="74" text-anchor="end">1</text>
+<text x="248" y="234" text-anchor="end">−1</text>
+<text x="110" y="276" text-anchor="middle">eenheidscirkel (r = 1)</text>
+<text x="450" y="276" text-anchor="middle">y = sin(θ)</text>
+<path id="curve" d="" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+<path id="arc" d="" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+<line id="radius" stroke="var(--ink)" stroke-width="1.5"/>
+<line id="sinseg" stroke="var(--red)" stroke-width="3"/>
+<line id="link" stroke="var(--red)" stroke-width="1" stroke-dasharray="4 4"/>
+<circle id="p1" r="6" fill="var(--ink)"/>
+<circle id="p2" r="6" fill="var(--red)"/>
+</svg>
+</div>
+
+<ol>
+<li>De zwarte stip draait over de cirkel. De hoek θ is de draaiing vanaf de positieve x-as.</li>
+<li>De rode lijn op de cirkel is de hoogte van de stip boven de x-as. Bij straal 1 is die hoogte gelijk aan sin(θ).</li>
+<li>De stippellijn neemt die hoogte mee naar rechts, waar de horizontale as de hoek θ is.</li>
+<li>Terwijl de stip rondgaat, tekent de rode stip de blauwe kromme.</li>
+</ol>
+<p>Bij 90° is de sinus 1, bij 180° is hij 0, bij 270° is hij −1 en bij 360° begint de golf opnieuw. Meet je in plaats van de hoogte de horizontale afstand tot de y-as, dan krijg je de cosinus: dezelfde golf, 90° opgeschoven.</p>
+</main>
+<script>
+var cx=110,cy=150,r=80,gx=260,W=380;
+var a=document.getElementById('ang'),out=document.getElementById('out'),btn=document.getElementById('play');
+var t=null,playing=false;
+function set(id,o){var e=document.getElementById(id);for(var k in o)e.setAttribute(k,o[k]);}
+function upd(){
+var d=+a.value,th=d*Math.PI/180,s=Math.sin(th);
+var px=cx+r*Math.cos(th),py=cy-r*s,gxp=gx+d/360*W,pts='';
+for(var i=0;i<=d;i+=2){pts+=(i==0?'M':'L')+(gx+i/360*W).toFixed(1)+' '+(cy-r*Math.sin(i*Math.PI/180)).toFixed(1)+' ';}
+pts+='L'+gxp.toFixed(1)+' '+py.toFixed(1);
+set('curve',{d:pts});
+var ar=22,ex=cx+ar*Math.cos(th),ey=cy-ar*s;
+set('arc',{d:d<1?'':'M'+(cx+ar)+' '+cy+' A'+ar+' '+ar+' 0 '+(d>180?1:0)+' 0 '+ex.toFixed(1)+' '+ey.toFixed(1)});
+set('radius',{x1:cx,y1:cy,x2:px,y2:py});
+set('sinseg',{x1:px,y1:cy,x2:px,y2:py});
+set('link',{x1:px,y1:py,x2:gxp,y2:py});
+set('p1',{cx:px,cy:py});
+set('p2',{cx:gxp,cy:py});
+out.textContent='θ = '+d+'°   sin θ = '+s.toFixed(2).replace('.',',');
+}
+function stop(){playing=false;clearInterval(t);btn.textContent='Afspelen';}
+a.addEventListener('input',function(){stop();upd();});
+btn.addEventListener('click',function(){
+if(playing){stop();return;}
+playing=true;btn.textContent='Pauzeer';
+if(+a.value>=360)a.value=0;
+t=setInterval(function(){var v=+a.value+2;if(v>=360){v=360;stop();}a.value=v;upd();},30);
+});
+upd();
+</script>
+</body>
+</html>
