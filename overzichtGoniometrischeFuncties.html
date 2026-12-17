@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goniometrische functies</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[
+    {left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},
+    {left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}
+  ],throwOnError:false});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.0/distrib/jsxgraphcore.js"></script>
+
+<style>
+:root {
+  --primary:#1e3a8a; --secondary:#3b82f6; --accent:#f59e0b;
+  --success:#10b981; --danger:#ef4444; --purple:#8b5cf6;
+  --light:#f3f4f6; --dark:#1f2937; --border:#d1d5db;
+}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:var(--dark);
+  max-width:1100px;margin:0 auto;padding:20px;background:#fafafa}
+
+/* KEUZEMENU BOVENAAN */
+.topic-menu{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.topic-btn{flex:1;min-width:160px;text-align:center;padding:11px 14px;
+  background:white;color:var(--primary);text-decoration:none;
+  border:2px solid var(--border);border-radius:8px;font-weight:600;font-size:0.92em;
+  transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.topic-btn:hover{background:var(--secondary);color:white;border-color:var(--secondary);
+  transform:translateY(-1px);box-shadow:0 3px 8px rgba(59,130,246,0.25)}
+.topic-btn.active{background:var(--primary);color:white;border-color:var(--primary);
+  box-shadow:0 3px 8px rgba(30,58,138,0.35)}
+
+header{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;
+  padding:30px;border-radius:12px;margin-bottom:30px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+header h1{margin:0 0 8px 0;font-size:2.2em}
+header h1::before{content:"📐 "}
+header .subtitle{font-size:1.05em;opacity:0.95;margin:4px 0}
+header .ai-warning{background:rgba(255,255,255,0.18);padding:8px 14px;border-radius:6px;
+  margin:12px 0 4px 0;font-size:0.88em;font-style:italic;
+  border-left:3px solid rgba(255,255,255,0.6)}
+header .ai-warning::before{content:"⚠️ ";font-style:normal}
+
+nav{background:white;padding:15px 20px;border-radius:10px;margin-bottom:25px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:var(--secondary);text-decoration:none;font-weight:600;padding:5px 12px;
+  border-radius:20px;transition:all 0.2s;font-size:0.9em}
+nav a:hover{background:var(--secondary);color:white}
+
+section{background:white;padding:25px 30px;margin-bottom:25px;border-radius:10px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);border-left:5px solid var(--secondary)}
+section h2{color:var(--primary);border-bottom:2px solid var(--light);padding-bottom:10px;margin-top:0}
+section h3{color:var(--secondary);margin-top:25px}
+
+#inl h2::before{content:"📖 "}
+#sin h2::before{content:"🌊 "}
+#cos h2::before{content:"〰️ "}
+#tan h2::before{content:"📏 "}
+#cot h2::before{content:"📐 "}
+#sino h2::before{content:"🎛️ "}
+#oef h2::before{content:"✏️ "}
+
+.definitie,.eigenschap,.voorbeeld,.opmerking,.waarschuwing{padding:15px 20px;margin:15px 0;border-radius:6px}
+.definitie{background:#dbeafe;border-left:4px solid var(--primary)}
+.eigenschap{background:#d1fae5;border-left:4px solid var(--success)}
+.voorbeeld{background:#fef3c7;border-left:4px solid var(--accent);padding:12px 18px;margin:12px 0}
+.opmerking{background:#f3f4f6;border-left:4px solid #6b7280;padding:12px 18px;margin:12px 0;font-size:0.95em}
+.waarschuwing{background:#fee2e2;border-left:4px solid var(--danger)}
+.definitie h4,.eigenschap h4,.voorbeeld h4,.opmerking h4,.waarschuwing h4{
+  margin:0 0 8px 0;font-size:0.95em;text-transform:uppercase;letter-spacing:0.5px}
+.definitie h4{color:var(--primary)} .definitie h4::before{content:"📖 "}
+.eigenschap h4{color:#065f46} .eigenschap h4::before{content:"🎯 "}
+.voorbeeld h4{color:#78350f;font-size:0.9em} .voorbeeld h4::before{content:"📌 "}
+.opmerking h4{color:#374151;font-size:0.9em} .opmerking h4::before{content:"💬 "}
+.waarschuwing h4{color:#991b1b} .waarschuwing h4::before{content:"⚠️ "}
+.definitie p:last-child,.eigenschap p:last-child,.voorbeeld p:last-child,.opmerking p:last-child,.waarschuwing p:last-child{margin-bottom:0}
+.definitie ul,.eigenschap ul{margin:8px 0}
+.definitie li,.eigenschap li{margin:4px 0}
+
+.formule{text-align:center;padding:12px 0;margin:10px 0}
+.katex{text-transform:none !important}
+
+.visualization{background:white;border:1px solid var(--border);border-radius:8px;padding:15px;margin:20px 0}
+.visualization h4{margin:0 0 10px 0;color:var(--primary)}
+.visualization h4::before{content:"🔍 "}
+.instructions{background:#dbeafe;padding:10px 15px;border-radius:6px;font-size:0.9em;
+  margin-bottom:12px;border-left:3px solid var(--secondary)}
+.instructions::before{content:"💡 "}
+.jxgbox{width:100%;height:400px;background:#fff;border:1px solid var(--border);
+  border-radius:6px;margin:0 auto;touch-action:none}
+.controls{background:var(--light);padding:12px 15px;border-radius:6px;
+  margin:12px 0 0 0;display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:0.92em}
+.controls .value{color:var(--primary);font-weight:700}
+.controls .ctrl{display:flex;align-items:center;gap:6px;min-width:180px;flex:1}
+.controls .ctrl label{font-weight:600;color:var(--dark);min-width:22px}
+.controls input[type="range"]{flex:1;min-width:100px;accent-color:var(--secondary)}
+.controls .num{display:inline-block;min-width:40px;text-align:right;font-family:monospace}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 12px;background:#f9fafb;
+  border:1px solid var(--border);border-radius:6px;margin-top:10px;font-size:0.85em}
+.legend .item{display:flex;align-items:center;gap:5px}
+.legend .dot{display:inline-block;width:12px;height:12px;border-radius:50%;
+  border:2px solid white;box-shadow:0 0 0 1px currentColor}
+
+.kenmerken{margin-top:10px;padding:10px 14px;background:#f9fafb;
+  border-left:3px solid var(--secondary);border-radius:4px;font-size:0.92em}
+.kenmerken .row{margin:3px 0}
+.kenmerken b{color:var(--primary)}
+
+.question-block{background:#f9fafb;border:1px solid var(--border);
+  padding:18px 22px;margin:15px 0;border-radius:6px}
+.question-block p.question{font-weight:600;margin:0 0 8px 0;color:var(--primary)}
+.question-block .duration{display:inline-block;background:var(--accent);color:white;
+  padding:2px 10px;border-radius:12px;font-size:0.8em;font-weight:bold;margin-left:10px}
+.btn{background:var(--secondary);color:white;border:none;padding:8px 16px;
+  border-radius:4px;cursor:pointer;font-size:0.9em;margin:8px 5px 0 0;
+  transition:background 0.2s;font-family:inherit}
+.btn:hover{background:var(--primary)}
+.btn.solution{background:var(--success)} .btn.solution::before{content:"✅ "}
+.btn.solution:hover{background:#059669}
+.feedback{margin-top:12px;padding:12px 15px;border-radius:4px;display:none}
+.feedback.show{display:block}
+.feedback.solution{background:#d1fae5;color:#065f46;border-left:3px solid var(--success)}
+.feedback.solution::before{content:"💡 ";font-weight:bold}
+
+footer{text-align:center;padding:20px;color:#6b7280;font-size:0.9em;
+  border-top:1px solid var(--border);margin-top:30px}
+footer a{color:var(--secondary);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+
+@media (max-width:640px){
+  body{padding:10px} header{padding:20px} header h1{font-size:1.6em}
+  section{padding:18px 20px} .jxgbox{height:340px} .controls{gap:12px}
+  .topic-btn{min-width:calc(50% - 4px);flex:0 1 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- KEUZEMENU BOVENAAN -->
+<div class="topic-menu">
+  <a href="goniometrische_functies.html" class="topic-btn active">📐 Goniometrisch</a>
+  <a href="cyclometrische_functies.html" class="topic-btn">↩️ Cyclometrisch</a>
+  <a href="exponentiele_functies.html" class="topic-btn">📈 Exponentieel</a>
+  <a href="logaritmische_functies.html" class="topic-btn">📉 Logaritmisch</a>
+</div>
+
+<header>
+  <h1>Goniometrische functies</h1>
+  <p class="subtitle">Sinus, cosinus, tangens, cotangens en de algemene sinoïde</p>
+  <p class="ai-warning">Formularium gemaakt met AI. Controleer de antwoorden altijd op mogelijke fouten.</p>
+</header>
+
+<nav>
+  <a href="#inl">📖 Inleiding</a>
+  <a href="#sin">🌊 Sinus</a>
+  <a href="#cos">〰️ Cosinus</a>
+  <a href="#tan">📏 Tangens</a>
+  <a href="#cot">📐 Cotangens</a>
+  <a href="#sino">🎛️ Sinoïde</a>
+  <a href="#oef">✏️ Oefeningen</a>
+</nav>
+
+<!-- ============================= §1 INLEIDING ============================= -->
+<section id="inl">
+  <h2>1. Inleiding</h2>
+
+  <p>De goniometrische functies zijn <strong>transcendente</strong> functies (geen algebraïsche): ze zijn gedefinieerd via de goniometrische cirkel. Voor elke reële $x$ (opgevat als hoek in radialen) definiëren we:</p>
+  <p class="formule">$$P_x = (\cos x,\; \sin x) \quad\text{op de eenheidscirkel},$$</p>
+  <p>waaruit dan volgt: $\tan x = \dfrac{\sin x}{\cos x}$ en $\cot x = \dfrac{\cos x}{\sin x}$.</p>
+
+  <div class="opmerking">
+    <h4>Kenmerken die we systematisch berekenen</h4>
+    <p>Voor elke functie zoeken we haar <strong>domein</strong> en <strong>bereik</strong>, haar <strong>periode</strong>, haar <strong>nulpunten</strong>, het <strong>snijpunt met de $y$-as</strong>, <strong>extreme waarden</strong> (max/min) en <strong>buigpunten</strong>. Ook de eventuele <strong>asymptoten</strong> (bij tan en cot).</p>
+  </div>
+</section>
+
+<!-- ============================= §2 SINUS ============================= -->
+<section id="sin">
+  <h2>2. De sinusfunctie: $f(x) = \sin x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>$\sin x$ is de $y$-coördinaat van het beeldpunt op de goniometrische cirkel voor hoek $x$ (in radialen).</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $[-1, 1]$ &nbsp;·&nbsp; Periode: $2\pi$ &nbsp;·&nbsp; <em>Oneven functie</em>: $\sin(-x) = -\sin x$.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, 0)$.</li>
+      <li>Nulpunten: $x = k\pi$ met $k \in \mathbb{Z}$ &nbsp; ($\ldots,-2\pi,-\pi,0,\pi,2\pi,\ldots$).</li>
+      <li>Maxima: $y = 1$ op $x = \dfrac{\pi}{2} + 2k\pi$.</li>
+      <li>Minima: $y = -1$ op $x = -\dfrac{\pi}{2} + 2k\pi = \dfrac{3\pi}{2} + 2k\pi$.</li>
+      <li>Buigpunten: $x = k\pi$ (samenvallend met de nulpunten); de kromming wisselt daar van teken.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\sin 0 = 0, \; \sin \dfrac{\pi}{2} = 1, \; \sin \pi = 0, \; \sin \dfrac{3\pi}{2} = -1, \; \sin 2\pi = 0.$</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 2.1 — Grafiek van $y = \sin x$</h4>
+    <div class="instructions">De grafiek is een golf tussen $-1$ en $1$ met periode $2\pi$. Alle kenmerken zijn gemarkeerd: nulpunten, extrema en buigpunten (nulpunten vallen samen met de buigpunten).</div>
+    <div id="app-sin" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten (= buigpunten)</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extrema</div>
+    </div>
+    <div class="kenmerken" id="sin-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §3 COSINUS ============================= -->
+<section id="cos">
+  <h2>3. De cosinusfunctie: $f(x) = \cos x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p>$\cos x$ is de $x$-coördinaat van het beeldpunt op de goniometrische cirkel voor hoek $x$.</p>
+    <p>Domein: $\mathbb{R}$ &nbsp;·&nbsp; Bereik: $[-1, 1]$ &nbsp;·&nbsp; Periode: $2\pi$ &nbsp;·&nbsp; <em>Even functie</em>: $\cos(-x) = \cos x$.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, 1)$.</li>
+      <li>Nulpunten: $x = \dfrac{\pi}{2} + k\pi$.</li>
+      <li>Maxima: $y = 1$ op $x = 2k\pi$.</li>
+      <li>Minima: $y = -1$ op $x = \pi + 2k\pi$.</li>
+      <li>Buigpunten: $x = \dfrac{\pi}{2} + k\pi$ (samenvallend met de nulpunten).</li>
+    </ul>
+  </div>
+
+  <div class="opmerking">
+    <h4>Verband met sinus</h4>
+    <p>$\cos x = \sin\!\left(x + \dfrac{\pi}{2}\right)$: de cosinusgrafiek is de sinusgrafiek, $\dfrac{\pi}{2}$ naar links verschoven.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 3.1 — Grafiek van $y = \cos x$</h4>
+    <div class="instructions">Vergelijk met de sinusgrafiek — dezelfde vorm, maar begint op $y = 1$ in plaats van $y = 0$.</div>
+    <div id="app-cos" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten (= buigpunten)</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as (= max)</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extrema</div>
+    </div>
+    <div class="kenmerken" id="cos-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §4 TANGENS ============================= -->
+<section id="tan">
+  <h2>4. De tangensfunctie: $f(x) = \tan x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p class="formule">$$\tan x \;=\; \dfrac{\sin x}{\cos x}, \quad\text{gedefinieerd voor}\quad x \ne \dfrac{\pi}{2} + k\pi.$$</p>
+    <p>Domein: $\mathbb{R} \setminus \left\{\dfrac{\pi}{2} + k\pi\right\}$ &nbsp;·&nbsp; Bereik: $\mathbb{R}$ &nbsp;·&nbsp; Periode: $\pi$ &nbsp;·&nbsp; <em>Oneven functie</em>.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, 0)$.</li>
+      <li>Nulpunten: $x = k\pi$.</li>
+      <li>Extrema: <em>geen</em> (strikt stijgend op elk deeldomein).</li>
+      <li>Buigpunten: $x = k\pi$ (vallen samen met de nulpunten).</li>
+      <li>Verticale asymptoten: $x = \dfrac{\pi}{2} + k\pi$.</li>
+    </ul>
+  </div>
+
+  <div class="voorbeeld">
+    <h4>Voorbeeld</h4>
+    <p>$\tan 0 = 0, \; \tan \dfrac{\pi}{4} = 1, \; \tan \dfrac{\pi}{3} = \sqrt{3}$. Nabij $\dfrac{\pi}{2}$ groeit $\tan x$ zonder bovengrens.</p>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 4.1 — Grafiek van $y = \tan x$</h4>
+    <div class="instructions">Verticale asymptoten (grijze streepjes) op $x = \pm\pi/2, \pm 3\pi/2, \ldots$. Tussen elke twee asymptoten stijgt de grafiek van $-\infty$ naar $+\infty$.</div>
+    <div id="app-tan" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten (= buigpunten)</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">verticale asymptoten</span></div>
+    </div>
+    <div class="kenmerken" id="tan-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §5 COTANGENS ============================= -->
+<section id="cot">
+  <h2>5. De cotangensfunctie: $f(x) = \cot x$</h2>
+
+  <div class="definitie">
+    <h4>Definitie</h4>
+    <p class="formule">$$\cot x \;=\; \dfrac{\cos x}{\sin x} \;=\; \dfrac{1}{\tan x}, \quad x \ne k\pi.$$</p>
+    <p>Domein: $\mathbb{R} \setminus \{k\pi\}$ &nbsp;·&nbsp; Bereik: $\mathbb{R}$ &nbsp;·&nbsp; Periode: $\pi$ &nbsp;·&nbsp; <em>Oneven functie</em>.</p>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: <em>geen</em> ($0$ zit niet in het domein).</li>
+      <li>Nulpunten: $x = \dfrac{\pi}{2} + k\pi$.</li>
+      <li>Extrema: <em>geen</em> (strikt dalend op elk deeldomein).</li>
+      <li>Buigpunten: $x = \dfrac{\pi}{2} + k\pi$ (vallen samen met de nulpunten).</li>
+      <li>Verticale asymptoten: $x = k\pi$.</li>
+    </ul>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 5.1 — Grafiek van $y = \cot x$</h4>
+    <div class="instructions">De grafiek is als een gespiegelde tangens: verticale asymptoten waar $\sin x = 0$, en tussen elke twee asymptoten daalt de curve van $+\infty$ naar $-\infty$.</div>
+    <div id="app-cot" class="jxgbox"></div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten (= buigpunten)</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">verticale asymptoten</span></div>
+    </div>
+    <div class="kenmerken" id="cot-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §6 ALGEMENE SINOÏDE ============================= -->
+<section id="sino">
+  <h2>6. Algemene sinoïde: $f(x) = A \sin(Bx + C) + D$</h2>
+
+  <div class="definitie">
+    <h4>Definitie · algemene sinoïde</h4>
+    <p>De algemene sinoïde is een geschaalde en verschoven sinus:</p>
+    <p class="formule">$$f(x) = A \sin(Bx + C) + D.$$</p>
+    <ul>
+      <li>$|A|$ &mdash; de <strong>amplitude</strong> (afstand van middellijn tot top).</li>
+      <li>$\dfrac{2\pi}{|B|}$ &mdash; de <strong>periode</strong>.</li>
+      <li>$-\dfrac{C}{B}$ &mdash; de <strong>faseverschuiving</strong> (horizontaal, positief naar links).</li>
+      <li>$D$ &mdash; de <strong>verticale verschuiving</strong> (middellijn: $y = D$).</li>
+    </ul>
+  </div>
+
+  <div class="eigenschap">
+    <h4>Kenmerken</h4>
+    <ul>
+      <li>Snijpunt $y$-as: $(0, A\sin C + D)$.</li>
+      <li>Nulpunten: als $|D/A| \le 1$; anders geen.</li>
+      <li>Maxima: $y = D + |A|$; minima: $y = D - |A|$.</li>
+      <li>Buigpunten: op de middellijn $y = D$.</li>
+    </ul>
+  </div>
+
+  <div class="visualization">
+    <h4>Applet 6.1 — De algemene sinoïde interactief</h4>
+    <div class="instructions">Beweeg de vier schuifknoppen om te zien hoe amplitude, periode, faseverschuiving en verticale verschuiving inwerken. De grijze streepjeslijnen tonen de middellijn en de extreem-lijnen $y = D \pm |A|$.</div>
+    <div id="app-sino" class="jxgbox"></div>
+    <div class="controls">
+      <div class="ctrl"><label for="s-A">$A=$</label><input id="s-A" type="range" min="-3" max="3" step="0.1" value="2"><span class="num value" id="s-A-val">2.0</span></div>
+      <div class="ctrl"><label for="s-B">$B=$</label><input id="s-B" type="range" min="0.2" max="3" step="0.1" value="1"><span class="num value" id="s-B-val">1.0</span></div>
+      <div class="ctrl"><label for="s-C">$C=$</label><input id="s-C" type="range" min="-3.14" max="3.14" step="0.05" value="0"><span class="num value" id="s-C-val">0.0</span></div>
+      <div class="ctrl"><label for="s-D">$D=$</label><input id="s-D" type="range" min="-3" max="3" step="0.1" value="0"><span class="num value" id="s-D-val">0.0</span></div>
+    </div>
+    <div class="legend">
+      <div class="item"><span class="dot" style="background:var(--success);color:var(--success)"></span> nulpunten</div>
+      <div class="item"><span class="dot" style="background:var(--accent);color:var(--accent)"></span> snijpunt $y$-as</div>
+      <div class="item"><span class="dot" style="background:var(--danger);color:var(--danger)"></span> extrema</div>
+      <div class="item"><span style="border-left:2px dashed #6b7280;padding-left:4px">middellijn / extremen</span></div>
+    </div>
+    <div class="kenmerken" id="s-ken"></div>
+  </div>
+</section>
+
+<!-- ============================= §7 OEFENINGEN ============================= -->
+<section id="oef">
+  <h2>7. Oefeningen</h2>
+
+  <div class="question-block">
+    <p class="question">Oefening 1 <span class="duration">basis</span></p>
+    <p>Geef alle nulpunten van $\sin x$ en $\cos x$ in het interval $[0, 2\pi]$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      $\sin x = 0$: $x = 0, \pi, 2\pi$. Dus drie nulpunten.
+      <br>$\cos x = 0$: $x = \dfrac{\pi}{2}, \dfrac{3\pi}{2}$. Dus twee nulpunten.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 2 <span class="duration">basis</span></p>
+    <p>Wat is de periode van $f(x) = \sin(3x)$? En van $g(x) = \tan(2x)$?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Sinus heeft periode $2\pi$; bij $\sin(3x)$ wordt dit $\dfrac{2\pi}{3}$.
+      <br>Tangens heeft periode $\pi$; bij $\tan(2x)$ wordt dit $\dfrac{\pi}{2}$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 3 <span class="duration">middel</span></p>
+    <p>Bepaal amplitude, periode en verticale verschuiving van $f(x) = 3\sin(2x) + 1$.</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Amplitude $= |3| = 3$. Periode $= \dfrac{2\pi}{|2|} = \pi$. Verticale verschuiving $D = 1$: de middellijn is $y = 1$.
+      <br>Maximum: $y = 1 + 3 = 4$. Minimum: $y = 1 - 3 = -2$.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <p class="question">Oefening 4 <span class="duration">redeneren</span></p>
+    <p>Waarom heeft $\tan x$ geen extrema, ook al gaat de functie van $-\infty$ naar $+\infty$?</p>
+    <button class="btn solution" onclick="toggleFeedback(this)">Toon oplossing</button>
+    <div class="feedback solution">
+      Op elk deeldomein $\left(-\dfrac{\pi}{2} + k\pi,\; \dfrac{\pi}{2} + k\pi\right)$ is $\tan x$ <em>strikt stijgend</em>. Ze bereikt op geen enkel punt een lokaal maximum of minimum: aan de rand van elk deeldomein loopt de functie naar $\pm\infty$ zonder een waarde daar aan te nemen (die $x$-waarden zitten niet in het domein). Dus: geen lokale, en zeker geen globale extrema.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+</footer>
+
+<script>
+function fmt(x,n=2){if(!isFinite(x))return '∞';if(Math.abs(x)<1e-10)return '0';return(Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toFixed(n);}
+function drawMarker(board,x,y,color,size=4){return board.create('point',[x,y],{name:'',size:size,color:color,fillColor:color,strokeColor:'white',strokeWidth:2,fixed:true,withLabel:false,highlight:false});}
+function toggleFeedback(btn){const fb=btn.nextElementSibling;fb.classList.toggle('show');btn.textContent=fb.classList.contains('show')?'Verberg oplossing':'Toon oplossing';if(fb.classList.contains('show')&&window.renderMathInElement)renderMathInElement(fb,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+
+const PI=Math.PI;
+function piLabel(v){const r=v/PI;if(Math.abs(r)<1e-6)return '0';if(Math.abs(r-Math.round(r))<1e-6){const n=Math.round(r);return (n===1?'π':(n===-1?'-π':n+'π'));}const d=Math.round(1/(r-Math.floor(r)));if(Math.abs(1/d-(r-Math.floor(r)))<0.01){const num=Math.round(r*d);return num+'π/'+d;}return v.toFixed(2);}
+
+/* ================= SINUS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-sin',{boundingbox:[-2*PI-0.5,1.7,2*PI+0.5,-1.7],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:PI/2,drawLabels:true,label:{fontSize:9,offset:[-6,-10]},generateLabelText:function(t){return piLabel(t.usrCoords[1]);}}},y:{ticks:{ticksDistance:0.5,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  b.create('functiongraph',[Math.sin,-2*PI-0.5,2*PI+0.5],{strokeColor:'#3b82f6',strokeWidth:2.5});
+  drawMarker(b,0,0,'#f59e0b');
+  for(let k=-2;k<=2;k++){drawMarker(b,k*PI,0,'#10b981');}
+  for(let k=-2;k<=2;k++){drawMarker(b,PI/2+2*k*PI,1,'#ef4444',5);drawMarker(b,-PI/2+2*k*PI,-1,'#ef4444',5);}
+  document.getElementById('sin-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> ℝ &nbsp;·&nbsp; <b>Bereik:</b> [-1, 1] &nbsp;·&nbsp; <b>Periode:</b> 2π</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, 0)</div>`+
+    `<div class="row"><b>Nulpunten:</b> x = kπ (k ∈ ℤ)</div>`+
+    `<div class="row"><b>Maxima:</b> y = 1 op x = π/2 + 2kπ &nbsp;·&nbsp; <b>Minima:</b> y = -1 op x = -π/2 + 2kπ</div>`+
+    `<div class="row"><b>Buigpunten:</b> x = kπ (samenvallend met nulpunten)</div>`;
+})();
+
+/* ================= COSINUS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-cos',{boundingbox:[-2*PI-0.5,1.7,2*PI+0.5,-1.7],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:PI/2,drawLabels:true,label:{fontSize:9,offset:[-6,-10]},generateLabelText:function(t){return piLabel(t.usrCoords[1]);}}},y:{ticks:{ticksDistance:0.5,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  b.create('functiongraph',[Math.cos,-2*PI-0.5,2*PI+0.5],{strokeColor:'#3b82f6',strokeWidth:2.5});
+  drawMarker(b,0,1,'#f59e0b');
+  for(let k=-2;k<=2;k++){drawMarker(b,PI/2+k*PI,0,'#10b981');}
+  for(let k=-1;k<=1;k++){drawMarker(b,2*k*PI,1,'#ef4444',5);drawMarker(b,PI+2*k*PI,-1,'#ef4444',5);}
+  document.getElementById('cos-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> ℝ &nbsp;·&nbsp; <b>Bereik:</b> [-1, 1] &nbsp;·&nbsp; <b>Periode:</b> 2π</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, 1) — meteen ook een maximum</div>`+
+    `<div class="row"><b>Nulpunten:</b> x = π/2 + kπ</div>`+
+    `<div class="row"><b>Maxima:</b> y = 1 op x = 2kπ &nbsp;·&nbsp; <b>Minima:</b> y = -1 op x = π + 2kπ</div>`+
+    `<div class="row"><b>Buigpunten:</b> x = π/2 + kπ</div>`;
+})();
+
+/* ================= TANGENS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-tan',{boundingbox:[-2*PI-0.5,6,2*PI+0.5,-6],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:PI/2,drawLabels:true,label:{fontSize:9,offset:[-6,-10]},generateLabelText:function(t){return piLabel(t.usrCoords[1]);}}},y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  // Teken tangens per interval, tussen asymptoten
+  for(let k=-2;k<=2;k++){
+    const xa=-PI/2+k*PI+0.02, xb=PI/2+k*PI-0.02;
+    b.create('functiongraph',[Math.tan,xa,xb],{strokeColor:'#3b82f6',strokeWidth:2.5});
+    b.create('line',[[PI/2+k*PI,-10],[PI/2+k*PI,10]],{strokeColor:'#6b7280',strokeWidth:1,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false});
+  }
+  drawMarker(b,0,0,'#f59e0b');
+  for(let k=-2;k<=2;k++){drawMarker(b,k*PI,0,'#10b981');}
+  document.getElementById('tan-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> ℝ \\ {π/2 + kπ} &nbsp;·&nbsp; <b>Bereik:</b> ℝ &nbsp;·&nbsp; <b>Periode:</b> π</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> (0, 0)</div>`+
+    `<div class="row"><b>Nulpunten:</b> x = kπ</div>`+
+    `<div class="row"><b>Extrema:</b> geen (strikt stijgend op elk deeldomein)</div>`+
+    `<div class="row"><b>Buigpunten:</b> x = kπ &nbsp;·&nbsp; <b>Asymptoten:</b> x = π/2 + kπ</div>`;
+})();
+
+/* ================= COTANGENS ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-cot',{boundingbox:[-2*PI-0.5,6,2*PI+0.5,-6],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:PI/2,drawLabels:true,label:{fontSize:9,offset:[-6,-10]},generateLabelText:function(t){return piLabel(t.usrCoords[1]);}}},y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  for(let k=-2;k<=2;k++){
+    const xa=k*PI+0.02, xb=PI+k*PI-0.02;
+    b.create('functiongraph',[function(x){return 1/Math.tan(x);},xa,xb],{strokeColor:'#3b82f6',strokeWidth:2.5});
+    b.create('line',[[k*PI,-10],[k*PI,10]],{strokeColor:'#6b7280',strokeWidth:1,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false});
+  }
+  for(let k=-2;k<=2;k++){drawMarker(b,PI/2+k*PI,0,'#10b981');}
+  document.getElementById('cot-ken').innerHTML=
+    `<div class="row"><b>Domein:</b> ℝ \\ {kπ} &nbsp;·&nbsp; <b>Bereik:</b> ℝ &nbsp;·&nbsp; <b>Periode:</b> π</div>`+
+    `<div class="row"><b>Snijpunt y-as:</b> geen (0 buiten domein)</div>`+
+    `<div class="row"><b>Nulpunten:</b> x = π/2 + kπ</div>`+
+    `<div class="row"><b>Extrema:</b> geen (strikt dalend op elk deeldomein)</div>`+
+    `<div class="row"><b>Buigpunten:</b> x = π/2 + kπ &nbsp;·&nbsp; <b>Asymptoten:</b> x = kπ</div>`;
+})();
+
+/* ================= ALGEMENE SINOÏDE ================= */
+(function(){
+  const b=JXG.JSXGraph.initBoard('app-sino',{boundingbox:[-2*PI-0.5,5,2*PI+0.5,-5],axis:true,grid:true,showNavigation:false,showCopyright:false,
+    defaultAxes:{x:{ticks:{ticksDistance:PI/2,drawLabels:true,label:{fontSize:9,offset:[-6,-10]},generateLabelText:function(t){return piLabel(t.usrCoords[1]);}}},y:{ticks:{ticksDistance:1,drawLabels:true,label:{fontSize:10,offset:[-14,-4]}}}}});
+  let dyn=[];
+  function clr(){dyn.forEach(el=>b.removeObject(el));dyn=[];}
+  function draw(){
+    const A=parseFloat(document.getElementById('s-A').value);
+    const B=parseFloat(document.getElementById('s-B').value);
+    const C=parseFloat(document.getElementById('s-C').value);
+    const D=parseFloat(document.getElementById('s-D').value);
+    document.getElementById('s-A-val').textContent=A.toFixed(1);
+    document.getElementById('s-B-val').textContent=B.toFixed(1);
+    document.getElementById('s-C-val').textContent=C.toFixed(2);
+    document.getElementById('s-D-val').textContent=D.toFixed(1);
+    clr();
+    const f=x=>A*Math.sin(B*x+C)+D;
+    dyn.push(b.create('functiongraph',[f,-2*PI-0.5,2*PI+0.5],{strokeColor:'#3b82f6',strokeWidth:2.5}));
+    // middellijn
+    dyn.push(b.create('line',[[-10,D],[10,D]],{strokeColor:'#6b7280',strokeWidth:1,dash:2,straightFirst:true,straightLast:true,fixed:true,highlight:false}));
+    dyn.push(b.create('line',[[-10,D+Math.abs(A)],[10,D+Math.abs(A)]],{strokeColor:'#6b7280',strokeWidth:0.8,dash:1,straightFirst:true,straightLast:true,fixed:true,highlight:false}));
+    dyn.push(b.create('line',[[-10,D-Math.abs(A)],[10,D-Math.abs(A)]],{strokeColor:'#6b7280',strokeWidth:0.8,dash:1,straightFirst:true,straightLast:true,fixed:true,highlight:false}));
+    // y-intercept
+    dyn.push(drawMarker(b,0,f(0),'#f59e0b'));
+    // Nulpunten: sin(Bx+C) = -D/A, dus Bx+C = arcsin(-D/A) + 2kπ of π-arcsin(-D/A) + 2kπ
+    if(Math.abs(A)>1e-6 && Math.abs(D/A)<=1){
+      const alpha=Math.asin(-D/A);
+      for(let k=-3;k<=3;k++){
+        const x1=(alpha+2*k*PI-C)/B;
+        const x2=(PI-alpha+2*k*PI-C)/B;
+        if(x1>=-2*PI-0.5 && x1<=2*PI+0.5) dyn.push(drawMarker(b,x1,0,'#10b981'));
+        if(x2>=-2*PI-0.5 && x2<=2*PI+0.5) dyn.push(drawMarker(b,x2,0,'#10b981'));
+      }
+    }
+    // Extrema: Bx+C = π/2 + kπ
+    for(let k=-3;k<=3;k++){
+      const xe=(PI/2+k*PI-C)/B;
+      if(xe>=-2*PI-0.5 && xe<=2*PI+0.5){
+        const ye=f(xe);
+        dyn.push(drawMarker(b,xe,ye,'#ef4444',5));
+      }
+    }
+    const periode=2*PI/Math.abs(B);
+    const faseV=-C/B;
+    document.getElementById('s-ken').innerHTML=
+      `<div class="row"><b>Voorschrift:</b> f(x) = ${A.toFixed(1)}·sin(${B.toFixed(1)}·x + ${C.toFixed(2)}) + ${D.toFixed(1)}</div>`+
+      `<div class="row"><b>Amplitude:</b> ${Math.abs(A).toFixed(2)} &nbsp;·&nbsp; <b>Periode:</b> ${fmt(periode,3)} ≈ ${fmt(periode/PI,3)}·π</div>`+
+      `<div class="row"><b>Faseverschuiving:</b> ${fmt(faseV,3)} &nbsp;·&nbsp; <b>Middellijn:</b> y = ${D.toFixed(1)}</div>`+
+      `<div class="row"><b>Snijpunt y-as:</b> (0, ${fmt(f(0))})</div>`+
+      `<div class="row"><b>Extrema:</b> maximum y = ${(D+Math.abs(A)).toFixed(2)}, minimum y = ${(D-Math.abs(A)).toFixed(2)}</div>`+
+      `<div class="row"><b>Nulpunten:</b> ${Math.abs(A)>1e-6 && Math.abs(D/A)<=1 ? 'oneindig veel (op de tekening groen aangeduid)' : 'geen (grafiek raakt de x-as niet)'}</div>`;
+  }
+  ['s-A','s-B','s-C','s-D'].forEach(id=>document.getElementById(id).addEventListener('input',draw));
+  draw();
+})();
+</script>
+
+</body>
+</html>
