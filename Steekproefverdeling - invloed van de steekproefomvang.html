@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steekproefverdeling</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,strict:false});"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.10.1/distrib/jsxgraphcore.js"></script>
+<style>
+:root{color-scheme:light;--inkt:#172a3a;--blauw:#1d5c8f;--geel:#f2c14e;--vlak:#eef4f7}
+body{margin:0;background:#fff;color:var(--inkt);font:17px/1.6 "Trebuchet MS",Verdana,sans-serif}
+main{max-width:52rem;margin:auto;padding:1.5rem}
+h1,h2,h3{line-height:1.25;font-family:Georgia,serif}
+h1{border-bottom:5px solid var(--geel);padding-bottom:.2rem;margin-top:3rem}
+h2{border-bottom:5px solid var(--geel);padding-bottom:.2rem;margin-top:3rem}
+h3{color:var(--blauw)}
+.waar{border:2px solid var(--inkt);background:#fdf0c8;padding:.6rem 1rem;font-weight:bold}
+.waarom{border-left:5px solid var(--blauw);background:var(--vlak);padding:.5rem 1rem}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #889;padding:.4rem .6rem;text-align:left;vertical-align:top}
+.tabel{overflow-x:auto}
+.q>li::after{content:" (WD3_06.01.05)";font-size:.8em;color:#456}
+input,select,button{font:inherit;padding:.3rem .6rem;border:1px solid var(--blauw);border-radius:4px}
+input{width:6rem}button{background:var(--blauw);color:#fff;cursor:pointer}
+#bord{width:100%;height:340px;background:#fff}
+.po{display:none}.lijn{border-bottom:1px solid #555;height:2em}
+.opslaan{margin:2rem 0;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+@page{size:A4 portrait;margin:2cm}
+@media print{
+body{font-size:11pt}main{max-width:none;padding:0}
+.scherm{display:none!important}.po{display:block}
+h2,h3{break-after:avoid}li,tr,table,figure,.blok,.waarom,.waar{break-inside:avoid}
+#oplossingen{break-before:page}
+}
+</style>
+</head>
+<body>
+<main>
+
+
+<section>
+<h1>Steekproefverdeling</h1>
+<h2>Simulatie: wat doet de steekproefgrootte?</h2>
+<div class="scherm">
+<p>Kies \(n\) en klik op de knop. De balken tonen 500 steekproeven uit de kaartjes, de kromme is de normale benadering. Bij \(n=1\) zie je de populatie zelf, die niet normaal is.</p>
+<label>Steekproefgrootte <select id="n"><option>1</option><option selected>4</option><option>16</option><option>36</option></select></label>
+<button type="button" id="trek">Trek 500 steekproeven</button>
+<p id="uit" role="status"></p>
+<div id="bord" class="jxgbox"></div>
+</div>
+<figure class="po" id="figuur"></figure>
+</section>
+
+
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const se = n => Math.SQRT2 / Math.sqrt(n);
+const f = (x, n) => Math.exp(-((x-7)**2) / (2*se(n)**2)) / (se(n)*Math.sqrt(2*Math.PI));
+const komma = x => x.toFixed(2).replace('.', ',');
+
+/* stilstaande figuur voor de afdruk */
+$('figuur').innerHTML = [4,16,36].map(n => {
+  let p = '';
+  for (let x = 0; x <= 10; x += 0.05) p += (20+x*17).toFixed(1) + ',' + (130-f(x,n)*65).toFixed(1) + ' ';
+  return `<svg viewBox="0 0 205 155" width="32%" font-size="9"><path d="M20 5V130H195" fill="none" stroke="#000"/><polyline points="${p}" fill="none" stroke="#000"/>` +
+    [0,5,7,9].map(x => `<text x="${20+x*17}" y="140" text-anchor="middle">${x}</text>`).join('') +
+    `<text x="14" y="68">1</text><path d="M18 65h4" stroke="#000"/><text x="2" y="10">dichtheid</text><text x="105" y="152" text-anchor="middle">gemiddelde (uur), n = ${n}</text></svg>`;
+}).join('');
+
+/* interactieve grafiek */
+if (!window.JXG) { $('uit').textContent = 'De grafiek kon niet laden. Controleer de internetverbinding.'; return; }
+const bord = JXG.JSXGraph.initBoard('bord', {boundingbox:[-0.8,2.1,10.6,-0.25], axis:true, showCopyright:false, showNavigation:false});
+bord.create('text', [8, -0.18, 'gemiddelde (uur)'], {fixed:true});
+bord.create('text', [0.15, 2.0, 'dichtheid'], {fixed:true});
+let vorige = [];
+function teken() {
+  const n = +$('n').value, telling = {};
+  for (let s = 0; s < 500; s++) {
+    let som = 0;
+    for (let i = 0; i < n; i++) som += 5 + Math.floor(Math.random()*5);
+    const k = Math.round(som/n*4) / 4;
+    telling[k] = (telling[k] || 0) + 1;
+  }
+  bord.removeObject(vorige);
+  vorige = Object.entries(telling).map(([k, c]) => {
+    const x = +k, h = c/500/0.25;
+    return bord.create('polygon', [[x-0.12,0],[x+0.12,0],[x+0.12,h],[x-0.12,h]], {fillColor:'#f2c14e', fillOpacity:0.7, vertices:{visible:false}, fixed:true, highlight:false});
+  });
+  vorige.push(bord.create('functiongraph', [x => f(x,n), 0, 10], {strokeColor:'#1d5c8f', strokeWidth:2, highlight:false}));
+  $('uit').textContent = `n = ${n}: gemiddelde 7 uur, standaardafwijking van de steekproefgemiddelden ≈ ${komma(se(n))} uur.`;
+}
+$('n').onchange = teken;
+$('trek').onclick = teken;
+teken();
+})();
+</script>
+</body>
+</html>
