@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Matrixvermenigvuldiging — interactieve demonstratie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<style>
+  :root{
+    --primary: #1e3a8a;
+    --secondary: #3b82f6;
+    --accent: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light: #f3f4f6;
+    --dark: #1f2937;
+    --border: #d1d5db;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height:1.6;
+    color:var(--dark);
+    max-width:1000px;
+    margin:0 auto;
+    padding:20px;
+    background:#fafafa;
+  }
+
+  header{
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color:white;
+    padding:30px;
+    border-radius:12px;
+    margin-bottom:30px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1{ margin:0 0 8px 0; font-size:2.2em; }
+  header h1::before{ content:"📐 "; }
+  header .sub{
+    margin:4px 0 0 0;
+    font-size:1.02em;
+    opacity:0.95;
+    line-height:1.5;
+    max-width:60ch;
+  }
+  header .warning{
+    background: rgba(255,255,255,0.2);
+    padding:8px 12px;
+    border-radius:6px;
+    margin-top:14px;
+    font-size:0.9em;
+    font-style:italic;
+  }
+  header .warning::before{ content:"⚠️ "; }
+
+  section.step-section{
+    background:white;
+    padding:25px 30px;
+    margin-bottom:25px;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.05);
+    border-left:5px solid var(--secondary);
+  }
+  section.step-section h2{
+    color:var(--primary);
+    border-bottom:2px solid var(--light);
+    padding-bottom:10px;
+    margin-top:0;
+    font-size:1.3em;
+  }
+
+  .dims-panel{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:28px;
+  }
+  .dim-group label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    color:#6b7280;
+    letter-spacing:0.06em;
+    margin-bottom:8px;
+    text-transform:uppercase;
+  }
+  .dim-row{ display:flex; align-items:center; gap:10px; }
+  .stepper{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    font-size:11px;
+    color:#6b7280;
+  }
+  .stepper input{
+    width:56px;
+    background:var(--light);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--dark);
+    font-family:'Courier New', monospace;
+    font-size:16px;
+    padding:8px 6px;
+    text-align:center;
+  }
+  .stepper input:focus{ outline:2px solid var(--secondary); outline-offset:1px; }
+
+  .btn{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border-radius:6px;
+    border:none;
+    background:var(--secondary);
+    color:white;
+    padding:10px 18px;
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.08s ease;
+  }
+  .btn:hover:not(:disabled){ background:var(--primary); }
+  .btn:active:not(:disabled){ transform:scale(0.97); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .btn-primary{ background:var(--secondary); }
+  .btn-cta{ background:var(--accent); }
+  .btn-cta:hover:not(:disabled){ background:#c67909; }
+  .btn-ghost{ background:transparent; color:var(--dark); border:1px solid var(--border); }
+  .btn-ghost:hover:not(:disabled){ background:var(--light); }
+
+  .error-msg{
+    font-size:13.5px;
+    color:#991b1b;
+    background:#fee2e2;
+    border-left:3px solid var(--danger);
+    border-radius:6px;
+    padding:12px 16px;
+    line-height:1.5;
+  }
+  .error-msg::before{ content:"⚠️ "; }
+
+  .inputs-panel{
+    display:flex;
+    gap:36px;
+    flex-wrap:wrap;
+  }
+  .matrix-input-block{ flex:0 0 auto; }
+  .matrix-label{
+    font-family:'Courier New', monospace;
+    font-weight:700;
+    font-size:13px;
+    color:var(--secondary);
+    margin-bottom:10px;
+    letter-spacing:0.06em;
+  }
+  #gridB .matrix-label{ color:var(--accent); }
+  .cell-grid{
+    position:relative;
+    display:inline-grid;
+    gap:6px;
+    background:white;
+    padding:14px 22px;
+    margin:0 14px;
+    border-radius:2px;
+  }
+  .cell-grid::before, .cell-grid::after{
+    content:'';
+    position:absolute;
+    top:-8px;
+    bottom:-8px;
+    width:12px;
+  }
+  .cell-grid::before{
+    left:-11px;
+    border-left:3px solid var(--dark);
+    border-top:3px solid var(--dark);
+    border-bottom:3px solid var(--dark);
+  }
+  .cell-grid::after{
+    right:-11px;
+    border-right:3px solid var(--dark);
+    border-top:3px solid var(--dark);
+    border-bottom:3px solid var(--dark);
+  }
+  .cell-grid input{
+    width:50px;
+    height:38px;
+    text-align:center;
+    background:var(--light);
+    border:1px solid var(--border);
+    border-radius:4px;
+    color:var(--dark);
+    font-family:'Courier New', monospace;
+    font-size:14px;
+  }
+  #gridA .cell-grid input:focus{ outline:2px solid var(--secondary); outline-offset:0; }
+  #gridB .cell-grid input:focus{ outline:2px solid var(--accent); outline-offset:0; }
+  .cell-grid input:disabled{ opacity:0.6; }
+
+  .action-row{ display:flex; flex-direction:column; gap:12px; margin-top:20px; }
+
+  .canvas-holder{ overflow-x:auto; }
+  .canvas-holder canvas{ display:block; margin:0 auto; border-radius:8px; border:1px solid var(--border); }
+
+  .anim-controls{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .progress-label{
+    font-family:'Courier New', monospace;
+    font-size:13px;
+    color:#6b7280;
+    margin-left:auto;
+  }
+
+  .hidden{ display:none !important; }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    color:#6b7280;
+    font-size:0.9em;
+    border-top:1px solid var(--border);
+    margin-top:30px;
+  }
+  footer a{ color:var(--secondary); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  @media (prefers-reduced-motion: reduce){
+    .btn{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>Matrixvermenigvuldiging</h1>
+    <p class="warning">Gemaakt met AI. Controleer altijd alle antwoorden op mogelijke fouten.</p>
+  </header>
+
+  <section class="step-section">
+    <h2>1. Kies de afmetingen</h2>
+    <div class="dims-panel">
+      <div class="dim-group">
+        <label>Matrix A</label>
+        <div class="dim-row">
+          <div class="stepper">rijen <input id="rowsA" type="number" min="1" max="6" value="2"></div>
+          <div class="stepper">kolommen <input id="colsA" type="number" min="1" max="6" value="3"></div>
+        </div>
+      </div>
+      <div class="dim-group">
+        <label>Matrix B</label>
+        <div class="dim-row">
+          <div class="stepper">rijen <input id="rowsB" type="number" min="1" max="6" value="3"></div>
+          <div class="stepper">kolommen <input id="colsB" type="number" min="1" max="6" value="2"></div>
+        </div>
+      </div>
+      <button id="genBtn" class="btn btn-primary">Genereer matrices</button>
+    </div>
+    <div id="dimsInfo" class="error-msg hidden" style="margin-top:16px;"></div>
+  </section>
+
+  <section id="matrixStepSection" class="step-section hidden">
+    <h2>2. Vul de matrices in</h2>
+    <div id="inputSection" class="inputs-panel">
+      <div class="matrix-input-block" id="gridA">
+        <div class="matrix-label">MATRIX A</div>
+      </div>
+      <div class="matrix-input-block" id="gridB">
+        <div class="matrix-label">MATRIX B</div>
+      </div>
+    </div>
+    <div class="action-row" id="actionRow">
+      <button id="multiplyBtn" class="btn btn-cta">Vermenigvuldig A × B</button>
+      <div id="multError" class="error-msg hidden"></div>
+    </div>
+  </section>
+
+  <section id="resultStepSection" class="step-section hidden">
+    <h2>3. Stap-voor-stap resultaat</h2>
+    <div id="canvasHolder" class="canvas-holder"></div>
+    <div class="anim-controls" id="animControls">
+      <button id="stepBtn" class="btn">Volgende stap →</button>
+      <button id="playBtn" class="btn">▶ Automatisch afspelen</button>
+      <button id="resetBtn" class="btn btn-ghost">↺ Opnieuw beginnen</button>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Copyright Ivan De Winne — <a href="https://www.mathelo.net" target="_blank" rel="noopener">www.mathelo.net</a></p>
+  </footer>
+</div>
+
+<script>
+/* ---------- state ---------- */
+const state = {
+  rowsA:0, colsA:0, rowsB:0, colsB:0,
+  matA:null, matB:null, matC:null,
+  i:0, j:0, k:0,
+  terms:[],
+  lastCell:null,
+  done:false,
+  playing:false,
+  playTimer:null,
+  active:false /* true once multiplication animation started */
+};
+
+/* ---------- DOM refs ---------- */
+const $ = id => document.getElementById(id);
+const genBtn = $('genBtn');
+const dimsInfo = $('dimsInfo');
+const matrixStepSection = $('matrixStepSection');
+const inputSection = $('inputSection');
+const gridA = $('gridA');
+const gridB = $('gridB');
+const actionRow = $('actionRow');
+const multiplyBtn = $('multiplyBtn');
+const multError = $('multError');
+const resultStepSection = $('resultStepSection');
+const canvasHolder = $('canvasHolder');
+const animControls = $('animControls');
+const stepBtn = $('stepBtn');
+const playBtn = $('playBtn');
+const resetBtn = $('resetBtn');
+const progressLabel = $('progressLabel');
+
+function clampDim(v){
+  v = parseInt(v,10);
+  if(isNaN(v)) v = 1;
+  return Math.min(6, Math.max(1, v));
+}
+
+function buildInputGrid(container, rows, cols, labelText, labelClass){
+  container.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'matrix-label';
+  label.textContent = labelText;
+  container.appendChild(label);
+  const grid = document.createElement('div');
+  grid.className = 'cell-grid';
+  grid.style.gridTemplateColumns = `repeat(${cols}, 50px)`;
+  const inputs = [];
+  for(let r=0; r<rows; r++){
+    const rowArr = [];
+    for(let c=0; c<cols; c++){
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.value = Math.floor(Math.random()*10) - 3; /* range -3..6 */
+      inp.dataset.r = r;
+      inp.dataset.c = c;
+      grid.appendChild(inp);
+      rowArr.push(inp);
+    }
+    inputs.push(rowArr);
+  }
+  container.appendChild(grid);
+  return inputs;
+}
+
+let gridAInputs = null, gridBInputs = null;
+
+genBtn.addEventListener('click', () => {
+  const rowsA = clampDim($('rowsA').value);
+  const colsA = clampDim($('colsA').value);
+  const rowsB = clampDim($('rowsB').value);
+  const colsB = clampDim($('colsB').value);
+  $('rowsA').value = rowsA; $('colsA').value = colsA;
+  $('rowsB').value = rowsB; $('colsB').value = colsB;
+
+  state.rowsA = rowsA; state.colsA = colsA;
+  state.rowsB = rowsB; state.colsB = colsB;
+  state.active = false;
+  state.done = false;
+  stopPlaying();
+
+  gridAInputs = buildInputGrid(gridA, rowsA, colsA, 'MATRIX A');
+  gridBInputs = buildInputGrid(gridB, rowsB, colsB, 'MATRIX B');
+
+  inputSection.classList.remove('hidden');
+  actionRow.classList.remove('hidden');
+  matrixStepSection.classList.remove('hidden');
+  resultStepSection.classList.add('hidden');
+  multError.classList.add('hidden');
+  canvasHolder.classList.add('hidden');
+  animControls.classList.add('hidden');
+
+  if(colsA !== rowsB){
+    dimsInfo.classList.remove('hidden');
+    dimsInfo.textContent = `Let op: A heeft ${colsA} kolom(men) en B heeft ${rowsB} rij(en). Voor vermenigvuldiging moet het aantal kolommen van A gelijk zijn aan het aantal rijen van B.`;
+  } else {
+    dimsInfo.classList.add('hidden');
+  }
+});
+
+function readMatrix(inputs, rows, cols){
+  const m = [];
+  for(let r=0; r<rows; r++){
+    const row = [];
+    for(let c=0; c<cols; c++) row.push(parseInt(inputs[r][c].value,10) || 0);
+    m.push(row);
+  }
+  return m;
+}
+
+function setInputsDisabled(inputs, disabled){
+  inputs.forEach(row => row.forEach(inp => inp.disabled = disabled));
+}
+
+multiplyBtn.addEventListener('click', () => {
+  if(state.colsA !== state.rowsB){
+    multError.classList.remove('hidden');
+    multError.textContent = `Fout: kan A (${state.rowsA}×${state.colsA}) niet vermenigvuldigen met B (${state.rowsB}×${state.colsB}). Het aantal kolommen van A (${state.colsA}) moet gelijk zijn aan het aantal rijen van B (${state.rowsB}).`;
+    canvasHolder.classList.add('hidden');
+    animControls.classList.add('hidden');
+    resultStepSection.classList.add('hidden');
+    return;
+  }
+  multError.classList.add('hidden');
+
+  state.matA = readMatrix(gridAInputs, state.rowsA, state.colsA);
+  state.matB = readMatrix(gridBInputs, state.rowsB, state.colsB);
+  state.matC = Array.from({length:state.rowsA}, () => Array(state.colsB).fill(null));
+  state.i = 0; state.j = 0; state.k = 0;
+  state.terms = [];
+  state.lastCell = null;
+  state.done = false;
+  state.active = true;
+
+  setInputsDisabled(gridAInputs, true);
+  setInputsDisabled(gridBInputs, true);
+
+  canvasHolder.classList.remove('hidden');
+  animControls.classList.remove('hidden');
+  resultStepSection.classList.remove('hidden');
+  stepBtn.disabled = false;
+  playBtn.disabled = false;
+  updateProgressLabel();
+  ensureCanvas();
+});
+
+function stepOnce(){
+  if(!state.active || state.done) return;
+  const {matA, matB, i, j, k} = state;
+  const a = matA[i][k], b = matB[k][j];
+  const term = a*b;
+  state.terms.push({a,b,term});
+  state.k++;
+  if(state.k === state.colsA){
+    const sum = state.terms.reduce((s,t) => s+t.term, 0);
+    state.matC[i][j] = sum;
+    state.lastCell = {i, j, terms: state.terms.slice(), sum};
+    state.terms = [];
+    state.k = 0;
+    state.j++;
+    if(state.j === state.colsB){
+      state.j = 0;
+      state.i++;
+    }
+    if(state.i === state.rowsA){
+      state.done = true;
+    }
+  }
+  updateProgressLabel();
+}
+
+function updateProgressLabel(){
+  if(state.done){
+    progressLabel.textContent = 'Alle elementen van C zijn berekend.';
+    stepBtn.disabled = true;
+    playBtn.disabled = true;
+    stopPlaying();
+  } else {
+    progressLabel.textContent =
+      `Bezig met C[${state.i+1},${state.j+1}] — term ${state.k+1} van ${state.colsA}`;
+  }
+}
+
+stepBtn.addEventListener('click', stepOnce);
+
+function stopPlaying(){
+  state.playing = false;
+  if(state.playTimer){ clearInterval(state.playTimer); state.playTimer = null; }
+  playBtn.textContent = '▶ Automatisch afspelen';
+}
+
+playBtn.addEventListener('click', () => {
+  if(state.playing){
+    stopPlaying();
+    return;
+  }
+  state.playing = true;
+  playBtn.textContent = '❙❙ Pauzeer';
+  state.playTimer = setInterval(() => {
+    if(state.done){ stopPlaying(); return; }
+    stepOnce();
+  }, 850);
+});
+
+resetBtn.addEventListener('click', () => {
+  location.reload();
+});
+
+/* ---------- p5.js visualisation ---------- */
+let p5Instance = null;
+
+function ensureCanvas(){
+  if(p5Instance){ p5Instance.remove(); p5Instance = null; }
+  canvasHolder.innerHTML = '';
+  p5Instance = new p5(sketch, canvasHolder);
+}
+
+const COL = {
+  bg: [255,255,255],
+  ink: [31,41,55],
+  muted: [107,114,128],
+  amber: [59,130,246],
+  teal: [245,158,11],
+  coral: [16,185,129],
+  line: [31,41,55]
+};
+
+const sketch = (p) => {
+  let CELL = 52;
+  let layout = {};
+
+  function computeLayout(){
+    const {rowsA, colsA, rowsB, colsB} = state;
+    const padSide = 26, padTop = 20, gapAB = 64, labelH = 26;
+    const widthA = colsA*CELL, widthB = colsB*CELL;
+    const heightA = rowsA*CELL, heightB = rowsB*CELL;
+    const topRowH = Math.max(heightA, heightB);
+
+    const xA = padSide + 22;
+    const yTop = padTop + labelH + 14;
+    const xB = xA + widthA + gapAB;
+
+    const formulaY = yTop + topRowH + 46;
+    const formulaH = 56;
+
+    const widthC = colsB*CELL, heightC = rowsA*CELL;
+    const yC = formulaY + formulaH + 40;
+    const xC = padSide + 22;
+
+    const w = Math.max(xB + widthB + padSide + 22, xC + widthC + padSide + 22, 560);
+    const h = yC + heightC + 40;
+
+    layout = {padSide, padTop, gapAB, labelH, widthA, widthB, heightA, heightB,
+      topRowH, xA, yTop, xB, formulaY, formulaH, widthC, heightC, yC, xC, w, h};
+  }
+
+  p.setup = () => {
+    computeLayout();
+    const cnv = p.createCanvas(layout.w, layout.h);
+    cnv.parent(canvasHolder);
+    p.frameRate(30);
+  };
+
+  p.draw = () => {
+    if(!state.active) return;
+    computeLayout();
+    if(p.width !== layout.w || p.height !== layout.h) p.resizeCanvas(layout.w, layout.h);
+
+    p.background(...COL.bg);
+
+    drawMatrixLabel('A', layout.xA, layout.yTop - 14, COL.amber);
+    drawMatrixLabel('B', layout.xB, layout.yTop - 14, COL.teal);
+    drawMatrixLabel('C = A × B', layout.xC, layout.yC - 14, COL.coral);
+
+    drawBracket(layout.xA - 10, layout.yTop - 4, layout.widthA + 20, layout.heightA + 8);
+    drawBracket(layout.xB - 10, layout.yTop - 4, layout.widthB + 20, layout.heightB + 8);
+    drawBracket(layout.xC - 10, layout.yC - 4, layout.widthC + 20, layout.heightC + 8);
+
+    drawMatrixA();
+    drawMatrixB();
+    drawFormulaStrip();
+    drawMatrixC();
+  };
+
+  function drawMatrixLabel(txt, x, y, col){
+    p.push();
+    p.noStroke();
+    p.fill(...col);
+    p.textFont('Courier New');
+    p.textSize(13);
+    p.textAlign(p.LEFT, p.BOTTOM);
+    p.text(txt, x, y);
+    p.pop();
+  }
+
+  function drawBracket(x, y, w, h){
+    p.push();
+    p.stroke(31,41,55,90);
+    p.strokeWeight(1.6);
+    p.noFill();
+    const tick = 9;
+    // left bracket
+    p.line(x, y, x, y+h);
+    p.line(x, y, x+tick, y);
+    p.line(x, y+h, x+tick, y+h);
+    // right bracket
+    p.line(x+w, y, x+w, y+h);
+    p.line(x+w, y, x+w-tick, y);
+    p.line(x+w, y+h, x+w-tick, y+h);
+    p.pop();
+  }
+
+  function cellRect(x,y){
+    return [x, y, CELL, CELL];
+  }
+
+  function drawValueCell(x, y, val, opts={}){
+    const {highlight, active, faded, textCol} = opts;
+    p.push();
+    if(highlight){
+      p.noStroke();
+      p.fill(highlight[0], highlight[1], highlight[2], active ? 130 : 55);
+      p.rect(x+2, y+2, CELL-4, CELL-4, 6);
+    }
+    p.noFill();
+    p.stroke(31,41,55, faded ? 30 : 70);
+    p.strokeWeight(1);
+    p.rect(x+2, y+2, CELL-4, CELL-4, 6);
+
+    p.noStroke();
+    p.fill(textCol ? textCol : (faded ? [156,163,175] : COL.ink));
+    p.textFont('Courier New');
+    p.textSize(15);
+    p.textAlign(p.CENTER, p.CENTER);
+    p.text(val, x+CELL/2, y+CELL/2+1);
+    p.pop();
+  }
+
+  function drawMatrixA(){
+    const {matA, rowsA, colsA, i, k, terms, done} = state;
+    for(let r=0; r<rowsA; r++){
+      for(let c=0; c<colsA; c++){
+        const x = layout.xA + c*CELL, y = layout.yTop + r*CELL;
+        const inRow = !done && r === i;
+        const isActive = inRow && c === k;
+        drawValueCell(x, y, matA[r][c], {
+          highlight: inRow ? COL.amber : null,
+          active: isActive
+        });
+      }
+    }
+  }
+
+  function drawMatrixB(){
+    const {matB, rowsB, colsB, j, k, done} = state;
+    for(let r=0; r<rowsB; r++){
+      for(let c=0; c<colsB; c++){
+        const x = layout.xB + c*CELL, y = layout.yTop + r*CELL;
+        const inCol = !done && c === j;
+        const isActive = inCol && r === k;
+        drawValueCell(x, y, matB[r][c], {
+          highlight: inCol ? COL.teal : null,
+          active: isActive
+        });
+      }
+    }
+  }
+
+  function drawMatrixC(){
+    const {matC, rowsA, colsB, i, j, done} = state;
+    for(let r=0; r<rowsA; r++){
+      for(let c=0; c<colsB; c++){
+        const x = layout.xC + c*CELL, y = layout.yC + r*CELL;
+        const val = matC[r][c];
+        const isCurrent = !done && r === i && c === j;
+        if(val === null && !isCurrent){
+          drawValueCell(x, y, '·', {faded:true});
+        } else if(isCurrent){
+          const pulse = (Math.sin(p.frameCount*0.12)+1)/2;
+          p.push();
+          p.noStroke();
+          p.fill(COL.coral[0], COL.coral[1], COL.coral[2], 60 + pulse*80);
+          p.rect(x+2, y+2, CELL-4, CELL-4, 6);
+          p.pop();
+          drawValueCell(x, y, val === null ? '' : val, {});
+        } else {
+          drawValueCell(x, y, val, {textCol: COL.ink});
+        }
+      }
+    }
+  }
+
+  function drawFormulaStrip(){
+    const y = layout.formulaY;
+    p.push();
+    p.noStroke();
+    p.fill(...COL.muted);
+    p.textFont('Courier New');
+    p.textSize(11);
+    p.textAlign(p.LEFT, p.TOP);
+    p.text('BEREKENING', layout.xA, y - 4);
+    p.pop();
+
+    const boxY = y + 12;
+    const boxH = 30;
+    p.push();
+    p.noFill();
+    p.stroke(31,41,55,40);
+    p.rect(layout.xA, boxY, layout.w - layout.xA - layout.padSide - 22, boxH, 8);
+    p.pop();
+
+    let str = '';
+    let target = null;
+    if(state.terms.length > 0){
+      target = {i: state.i, j: state.j};
+      str = state.terms.map(t => `${t.a}×${t.b}`).join('  +  ');
+      if(state.terms.length < state.colsA) str += '  + …';
+    } else if(state.lastCell){
+      target = {i: state.lastCell.i, j: state.lastCell.j};
+      str = state.lastCell.terms.map(t => `${t.a}×${t.b}`).join('  +  ') + `   =   ${state.lastCell.sum}`;
+    } else {
+      str = 'Klik op “Volgende stap” om te beginnen.';
+    }
+
+    p.push();
+    p.noStroke();
+    p.fill(...COL.ink);
+    p.textFont('Courier New');
+    p.textSize(14);
+    p.textAlign(p.LEFT, p.CENTER);
+    let prefix = target ? `C[${target.i+1},${target.j+1}] = ` : '';
+    p.text(prefix + str, layout.xA + 14, boxY + boxH/2 + 1);
+    p.pop();
+  }
+};
+</script>
+</body>
+</html>
